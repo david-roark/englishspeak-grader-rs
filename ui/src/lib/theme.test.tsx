@@ -11,38 +11,40 @@ import {
 
 function ThemeProbe() {
   const {
-    surface,
-    accent,
+    theme,
+    colorScheme,
     fontFamily,
     fontWeight,
-    customTextEnabled,
-    setSurface,
-    setCustomAccentHex,
-    setCustomTextHex,
+    fontSize,
+    setTheme,
     setFontFamily,
     setFontWeight,
+    setFontSize,
     resetTheme,
   } = useTheme();
 
   return (
     <div>
       <span data-testid="state">
-        {`${surface}|${accent}|${fontFamily}|${fontWeight}|${customTextEnabled}`}
+        {`${theme}|${colorScheme}|${fontFamily}|${fontWeight}|${fontSize}`}
       </span>
-      <button type="button" onClick={() => setSurface("sepia")}>
+      <button type="button" onClick={() => setTheme("sepia")}>
         Sepia
       </button>
-      <button type="button" onClick={() => setCustomAccentHex("#10b981")}>
-        CustomAccent
+      <button type="button" onClick={() => setTheme("midnight")}>
+        Midnight
       </button>
-      <button type="button" onClick={() => setCustomTextHex("#3f362c")}>
-        CustomText
+      <button type="button" onClick={() => setTheme("forest")}>
+        Forest
       </button>
       <button type="button" onClick={() => setFontFamily("lexend")}>
         Lexend
       </button>
       <button type="button" onClick={() => setFontWeight("semibold")}>
         Semibold
+      </button>
+      <button type="button" onClick={() => setFontSize(18)}>
+        Font18
       </button>
       <button type="button" onClick={resetTheme}>
         Reset
@@ -63,7 +65,25 @@ describe("theme preferences & provider", () => {
     expect(loadThemePreferences()).toEqual(DEFAULT_THEME);
   });
 
-  it("applies surface presets, custom accent, custom text, font, and weight to documentElement", () => {
+  it("migrates legacy mode and surface preferences cleanly", () => {
+    window.localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ mode: "dark", surface: "auto", fontSize: 18 })
+    );
+    expect(loadThemePreferences()).toEqual({
+      ...DEFAULT_THEME,
+      theme: "dark",
+      fontSize: 18,
+    });
+
+    window.localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ mode: "system", surface: "sepia" })
+    );
+    expect(loadThemePreferences().theme).toBe("sepia");
+  });
+
+  it("applies fixed theme presets, font, weight, and fontSize to documentElement", () => {
     render(
       <ThemeProvider>
         <ThemeProbe />
@@ -71,19 +91,16 @@ describe("theme preferences & provider", () => {
     );
 
     fireEvent.click(screen.getByText("Sepia"));
-    expect(document.documentElement.dataset.surface).toBe("sepia");
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("sepia");
+    expect(document.documentElement.dataset.colorScheme).toBe("light");
 
-    fireEvent.click(screen.getByText("CustomAccent"));
-    expect(document.documentElement.dataset.accent).toBe("custom");
-    expect(
-      document.documentElement.style.getPropertyValue("--accent-solid")
-    ).toBe("#10b981");
+    fireEvent.click(screen.getByText("Midnight"));
+    expect(document.documentElement.dataset.theme).toBe("midnight");
+    expect(document.documentElement.dataset.colorScheme).toBe("dark");
 
-    fireEvent.click(screen.getByText("CustomText"));
-    expect(
-      document.documentElement.style.getPropertyValue("--color-slate-900")
-    ).toBe("#3f362c");
+    fireEvent.click(screen.getByText("Forest"));
+    expect(document.documentElement.dataset.theme).toBe("forest");
+    expect(document.documentElement.dataset.colorScheme).toBe("dark");
 
     fireEvent.click(screen.getByText("Lexend"));
     expect(
@@ -96,9 +113,13 @@ describe("theme preferences & provider", () => {
       document.documentElement.style.getPropertyValue("--app-font-weight")
     ).toBe("600");
 
+    fireEvent.click(screen.getByText("Font18"));
+    expect(document.documentElement.dataset.fontSize).toBe("18");
+    expect(document.documentElement.style.fontSize).toBe("18px");
+
     fireEvent.click(screen.getByText("Reset"));
     expect(screen.getByTestId("state").textContent).toBe(
-      "auto|indigo|be_vietnam|normal|false"
+      "light|light|be_vietnam|normal|16"
     );
   });
 });

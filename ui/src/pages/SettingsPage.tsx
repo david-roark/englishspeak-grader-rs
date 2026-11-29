@@ -8,13 +8,10 @@ import {
   Info,
   KeyRound,
   Minus,
-  Monitor,
-  Moon,
   Palette,
   Plus,
   RotateCcw,
   Save,
-  Sun,
   Trash2,
   Type,
 } from "lucide-react";
@@ -28,21 +25,12 @@ import {
   FONT_SIZE_PRESETS,
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
-  THEME_ACCENTS,
   THEME_FONT_WEIGHTS,
   THEME_FONTS,
-  THEME_MODES,
-  THEME_SURFACES,
+  THEME_PRESETS,
   useTheme,
-  type ThemeMode,
 } from "../lib/theme";
 import type { AppBootstrap, GradingAssignment } from "../lib/types";
-
-const MODE_ICON_MAP: Record<ThemeMode, typeof Sun> = {
-  system: Monitor,
-  light: Sun,
-  dark: Moon,
-};
 
 interface SettingsPageProps {
   bootstrap: AppBootstrap;
@@ -78,26 +66,12 @@ export function SettingsPage({
   const [assignmentMsg, setAssignmentMsg] = useState("");
   const [assignmentErr, setAssignmentErr] = useState("");
   const {
-    mode,
-    surface,
-    customCanvasHex,
-    customCardHex,
-    accent,
-    customAccentHex,
-    customTextEnabled,
-    customTextHex,
+    theme,
     fontFamily,
     customFontFamily,
     fontWeight,
     fontSize,
-    resolvedMode,
-    setMode,
-    setSurface,
-    setCustomSurfaceColors,
-    setAccent,
-    setCustomAccentHex,
-    setCustomTextEnabled,
-    setCustomTextHex,
+    setTheme,
     setFontFamily,
     setCustomFontFamily,
     setFontWeight,
@@ -138,7 +112,7 @@ export function SettingsPage({
   return (
     <div className="space-y-4">
       {/* Segmented Settings Navigation */}
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1">
+      <div className="flex flex-wrap gap-1.5 rounded-xl border border-line bg-muted p-1">
         {SETTINGS_TABS.map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -149,13 +123,13 @@ export function SettingsPage({
               onClick={() => setActiveTab(t.id)}
               className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition ${
                 active
-                  ? "bg-white text-indigo-700 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-card text-accent-text shadow-xs"
+                  : "text-ink-secondary hover:text-ink"
               }`}
             >
               <Icon
                 className={`h-3.5 w-3.5 shrink-0 ${
-                  active ? "text-indigo-600" : "text-slate-400"
+                  active ? "text-accent-text" : "text-ink-subtle"
                 }`}
               />
               <span>{t.label}</span>
@@ -166,13 +140,13 @@ export function SettingsPage({
 
       {/* Tab 1: System & API Settings */}
       {activeTab === "system" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <KeyRound className="h-4 w-4 text-indigo-600" />
+        <div className="rounded-xl border border-line bg-card p-5 shadow-xs">
+          <div className="border-b border-line-subtle pb-3">
+            <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+              <KeyRound className="h-4 w-4 text-accent-text" />
               Cài đặt hệ thống &amp; Gemini API
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 break-all">
+            <p className="mt-0.5 text-xs text-ink-muted break-all">
               Database SQLite: <code>{bootstrap.db_path}</code>{" "}
               ({bootstrap.is_portable ? "Chế độ Portable" : "Thư mục chuẩn hệ điều hành"})
             </p>
@@ -180,10 +154,10 @@ export function SettingsPage({
 
           <div className="mt-4 grid gap-3.5 md:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-600">
+              <label className="block text-xs font-semibold text-ink-secondary">
                 Gemini API Key{" "}
                 {bootstrap.has_api_key && (
-                  <span className="text-emerald-600">
+                  <span className="text-success-text">
                     (Đang lưu: {bootstrap.masked_api_key})
                   </span>
                 )}
@@ -198,13 +172,13 @@ export function SettingsPage({
                       ? "Nhập key mới để thay thế..."
                       : "Dán key từ https://aistudio.google.com"
                   }
-                  className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm"
+                  className="min-w-0 flex-1 rounded-lg border border-line px-3 py-1.5 text-sm"
                 />
                 {bootstrap.has_api_key && (
                   <button
                     type="button"
                     onClick={() => void handleSaveAppSettings(true)}
-                    className="shrink-0 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                    className="shrink-0 rounded-lg border border-danger-border px-2.5 py-1.5 text-xs font-medium text-danger-text hover:bg-danger-soft"
                   >
                     Xóa key
                   </button>
@@ -213,19 +187,19 @@ export function SettingsPage({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600">
+              <label className="block text-xs font-semibold text-ink-secondary">
                 Model mặc định khi mở app
               </label>
               <input
                 type="text"
                 value={defaultModel}
                 onChange={(e) => setDefaultModel(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm"
+                className="mt-1 w-full rounded-lg border border-line px-3 py-1.5 text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600">
+              <label className="block text-xs font-semibold text-ink-secondary">
                 Cấp độ quan sát mặc định
               </label>
               <SelectField
@@ -242,7 +216,7 @@ export function SettingsPage({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600">
+              <label className="block text-xs font-semibold text-ink-secondary">
                 Thư mục lưu Excel / Video nén / MP3
               </label>
               <div className="mt-1 flex gap-2">
@@ -250,7 +224,7 @@ export function SettingsPage({
                   type="text"
                   value={exportDir}
                   onChange={(e) => setExportDir(e.target.value)}
-                  className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm"
+                  className="min-w-0 flex-1 rounded-lg border border-line px-3 py-1.5 text-sm"
                 />
                 <button
                   type="button"
@@ -258,7 +232,7 @@ export function SettingsPage({
                     const dir = await api.pickFolder("Chọn thư mục xuất file");
                     if (dir) setExportDir(dir);
                   }}
-                  className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink-secondary hover:bg-hover"
                 >
                   <FolderOpen className="h-4 w-4" />
                 </button>
@@ -266,9 +240,9 @@ export function SettingsPage({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-xs font-semibold text-slate-600">
+              <label className="block text-xs font-semibold text-ink-secondary">
                 Đường dẫn FFmpeg{" "}
-                <span className="font-normal text-slate-500">
+                <span className="font-normal text-ink-muted">
                   (Đang dùng: {bootstrap.ffmpeg_path ?? "Chưa tìm thấy"})
                 </span>
               </label>
@@ -278,7 +252,7 @@ export function SettingsPage({
                   value={ffmpegCustom}
                   onChange={(e) => setFfmpegCustom(e.target.value)}
                   placeholder="Để trống để tự tìm sidecar hoặc PATH"
-                  className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm"
+                  className="min-w-0 flex-1 rounded-lg border border-line px-3 py-1.5 text-sm"
                 />
                 <button
                   type="button"
@@ -286,7 +260,7 @@ export function SettingsPage({
                     const file = await api.pickExecutable("Chọn binary ffmpeg");
                     if (file) setFfmpegCustom(file);
                   }}
-                  className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink-secondary hover:bg-hover"
                 >
                   Chọn file
                 </button>
@@ -295,21 +269,21 @@ export function SettingsPage({
           </div>
 
           {settingsErr && (
-            <div className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <div className="mt-3 rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger-text">
               ⚠️ {settingsErr}
             </div>
           )}
           {settingsMsg && (
-            <div className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+            <div className="mt-3 rounded-lg bg-success-soft px-3 py-2 text-xs text-success-text">
               {settingsMsg}
             </div>
           )}
 
-          <div className="mt-4 flex justify-end border-t border-slate-100 pt-3">
+          <div className="mt-4 flex justify-end border-t border-line-subtle pt-3">
             <button
               type="button"
               onClick={() => void handleSaveAppSettings(false)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-inverse hover:bg-accent-hover"
             >
               <Save className="h-4 w-4" />
               Lưu cài đặt
@@ -320,21 +294,21 @@ export function SettingsPage({
 
       {/* Tab 2: Theme & Appearance Settings */}
       {activeTab === "appearance" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="rounded-xl border border-line bg-card p-5 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle pb-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <Palette className="h-4 w-4 text-indigo-600" />
+              <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+                <Palette className="h-4 w-4 text-accent-text" />
                 Giao diện &amp; Theme
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Áp dụng tức thì và lưu tự động trên máy.
               </p>
             </div>
             <button
               type="button"
               onClick={resetTheme}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-ink-secondary hover:bg-hover"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Mặc định
@@ -344,237 +318,82 @@ export function SettingsPage({
           <div className="mt-4 grid gap-5 lg:grid-cols-2">
             <div className="space-y-4">
               <div>
-                <div className="text-xs font-semibold text-slate-600">
-                  Chế độ hiển thị{" "}
-                  {mode === "system" && (
-                    <span className="font-normal text-slate-500">
-                      (Hệ thống: {resolvedMode === "dark" ? "Tối" : "Sáng"})
-                    </span>
-                  )}
+                <div className="text-xs font-semibold text-ink-secondary">
+                  Bộ chủ đề cố định (Theme &amp; Bảng màu)
                 </div>
-                <div className="mt-1.5 grid gap-2 sm:grid-cols-3">
-                  {THEME_MODES.map((item) => {
-                    const Icon = MODE_ICON_MAP[item.id];
-                    const selected = mode === item.id;
+                <p className="mt-0.5 text-[11px] text-ink-muted">
+                  Mỗi chủ đề khóa sẵn nền, chữ và màu nhấn chuẩn tương phản.
+                </p>
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {THEME_PRESETS.map((item) => {
+                    const selected = theme === item.id;
                     return (
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => setMode(item.id)}
+                        onClick={() => setTheme(item.id)}
                         title={item.description}
-                        className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition ${
+                        className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
                           selected
-                            ? "border-indigo-400 bg-indigo-50/70"
-                            : "border-slate-200 hover:bg-slate-50"
-                        }`}
-                      >
-                        <div
-                          className={`shrink-0 rounded-lg p-1.5 ${
-                            selected
-                              ? "bg-indigo-600 text-white"
-                              : "bg-slate-100 text-slate-600"
-                          }`}
-                        >
-                          <Icon className="h-3.5 w-3.5" />
-                        </div>
-                        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-900">
-                          {item.label}
-                        </span>
-                        {selected && (
-                          <Check className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-semibold text-slate-600">
-                  Màu nền hiển thị (Surface Theme)
-                </div>
-                <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {THEME_SURFACES.map((item) => {
-                    const selected = surface === item.id;
-                    const canvasColor =
-                      item.id === "custom" ? customCanvasHex : item.canvasSwatch;
-                    const cardColor =
-                      item.id === "custom" ? customCardHex : item.cardSwatch;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setSurface(item.id)}
-                        title={item.description}
-                        className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition ${
-                          selected
-                            ? "border-indigo-400 bg-indigo-50/70"
-                            : "border-slate-200 hover:bg-slate-50"
+                            ? "border-accent-border-strong bg-accent-soft/70"
+                            : "border-line hover:bg-hover"
                         }`}
                       >
                         <span
-                          className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-black/15"
-                          style={{ backgroundColor: canvasColor }}
+                          className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/15"
+                          style={{ backgroundColor: item.canvasSwatch }}
                         >
                           <span
-                            className="h-3 w-3 rounded-xs border border-black/10"
-                            style={{ backgroundColor: cardColor }}
-                          />
+                            className="flex h-4 w-4 items-center justify-center rounded-sm border border-black/10"
+                            style={{ backgroundColor: item.cardSwatch }}
+                          >
+                            <span
+                              className="h-2 w-2 rounded-full"
+                              style={{ backgroundColor: item.accentSwatch }}
+                            />
+                          </span>
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-xs font-semibold text-slate-900">
+                          <div className="truncate text-xs font-semibold text-ink">
                             {item.label}
                           </div>
-                          <div className="truncate text-[10px] text-slate-500">
+                          <div className="truncate text-[11px] text-ink-muted">
                             {item.description}
                           </div>
                         </div>
                         {selected && (
-                          <Check className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
+                          <Check className="h-3.5 w-3.5 shrink-0 text-accent-text" />
                         )}
                       </button>
                     );
                   })}
                 </div>
-
-                {surface === "custom" && (
-                  <div className="mt-2.5 grid grid-cols-1 gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/30 p-3 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700">
-                        Màu nền chính (Canvas)
-                      </label>
-                      <div className="mt-1 flex items-center gap-2">
-                        <input
-                          type="color"
-                          value={customCanvasHex}
-                          onChange={(e) =>
-                            setCustomSurfaceColors(e.target.value, customCardHex)
-                          }
-                          aria-label="Chọn màu nền chính"
-                          className="h-8 w-10 cursor-pointer rounded border border-slate-200 bg-transparent p-0.5"
-                        />
-                        <input
-                          type="text"
-                          value={customCanvasHex}
-                          onChange={(e) =>
-                            setCustomSurfaceColors(e.target.value, customCardHex)
-                          }
-                          className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs focus:border-indigo-400 focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700">
-                        Màu thẻ &amp; khung (Card)
-                      </label>
-                      <div className="mt-1 flex items-center gap-2">
-                        <input
-                          type="color"
-                          value={customCardHex}
-                          onChange={(e) =>
-                            setCustomSurfaceColors(customCanvasHex, e.target.value)
-                          }
-                          aria-label="Chọn màu thẻ và khung"
-                          className="h-8 w-10 cursor-pointer rounded border border-slate-200 bg-transparent p-0.5"
-                        />
-                        <input
-                          type="text"
-                          value={customCardHex}
-                          onChange={(e) =>
-                            setCustomSurfaceColors(customCanvasHex, e.target.value)
-                          }
-                          className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs focus:border-indigo-400 focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
 
-              <div>
-                <div className="text-xs font-semibold text-slate-600">
-                  Bảng màu chủ đạo
+              {/* Live Theme Preview */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-subtle px-3 py-2.5">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="font-semibold text-ink-secondary">Thử màu:</span>
+                  <span className="rounded-full bg-accent-soft px-2 py-0.5 font-medium text-accent-text">
+                    Nổi bật
+                  </span>
+                  <span className="rounded-full bg-success-soft px-2 py-0.5 font-medium text-success-text">
+                    Tốt
+                  </span>
+                  <span className="rounded-full bg-warning-soft px-2 py-0.5 font-medium text-warning-strong">
+                    Lưu ý
+                  </span>
+                  <span className="rounded-full bg-danger-soft px-2 py-0.5 font-medium text-danger-text">
+                    Cảnh báo
+                  </span>
                 </div>
-                <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {THEME_ACCENTS.map((item) => {
-                    const selected = accent === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setAccent(item.id)}
-                        title={item.description}
-                        className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition ${
-                          selected
-                            ? "border-indigo-400 bg-indigo-50/70"
-                            : "border-slate-200 hover:bg-slate-50"
-                        }`}
-                      >
-                        <span
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-black/10"
-                          style={{ backgroundColor: item.swatch }}
-                        >
-                          {selected && <Check className="h-3 w-3 text-white" />}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-slate-900">
-                            {item.label}
-                          </div>
-                          <div className="truncate text-[11px] text-slate-500">
-                            {item.description}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Custom Accent Color Picker */}
-                <div
-                  className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition ${
-                    accent === "custom"
-                      ? "border-indigo-400 bg-indigo-50/60"
-                      : "border-slate-200 bg-slate-50/60"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setAccent("custom")}
-                    className="flex items-center gap-2 text-left"
-                  >
-                    <span
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-black/15"
-                      style={{ backgroundColor: customAccentHex }}
-                    >
-                      {accent === "custom" && (
-                        <Check className="h-3 w-3 text-white" />
-                      )}
-                    </span>
-                    <div>
-                      <div className="text-xs font-semibold text-slate-900">
-                        Tự chọn màu chủ đạo
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        Tự sinh đủ dải sắc độ sáng/tối từ mã HEX
-                      </div>
-                    </div>
-                  </button>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={customAccentHex}
-                      onChange={(e) => setCustomAccentHex(e.target.value)}
-                      aria-label="Chọn màu chủ đạo tùy chỉnh"
-                      className="h-8 w-10 cursor-pointer rounded border border-slate-200 bg-transparent p-0.5"
-                    />
-                    <input
-                      type="text"
-                      value={customAccentHex}
-                      onChange={(e) => setCustomAccentHex(e.target.value)}
-                      aria-label="Mã HEX màu chủ đạo"
-                      className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs focus:border-indigo-400 focus:outline-none"
-                    />
-                  </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="rounded-lg border border-accent-border bg-card px-2 py-0.5 text-[11px] font-semibold text-accent-text">
+                    Phụ
+                  </span>
+                  <span className="rounded-lg bg-accent px-2.5 py-0.5 text-[11px] font-bold text-inverse">
+                    Chính
+                  </span>
                 </div>
               </div>
             </div>
@@ -583,11 +402,11 @@ export function SettingsPage({
               {/* Font Size Controls */}
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                    <Type className="h-3.5 w-3.5 text-indigo-600" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+                    <Type className="h-3.5 w-3.5 text-accent-text" />
                     Kích thước font chữ
                   </span>
-                  <span className="rounded bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700">
+                  <span className="rounded bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-bold text-accent-text">
                     {fontSize} px
                   </span>
                 </div>
@@ -597,7 +416,7 @@ export function SettingsPage({
                     type="button"
                     disabled={fontSize <= MIN_FONT_SIZE}
                     onClick={() => stepFontSize(-1)}
-                    className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                    className="inline-flex items-center gap-0.5 rounded-lg border border-line px-2 py-1 text-xs font-semibold text-ink-secondary hover:bg-hover disabled:opacity-40"
                     title="Giảm cỡ chữ"
                   >
                     <Minus className="h-3 w-3" />
@@ -611,13 +430,13 @@ export function SettingsPage({
                     value={fontSize}
                     onChange={(e) => setFontSize(Number(e.target.value))}
                     aria-label="Kích thước font chữ"
-                    className="min-w-0 flex-1 accent-indigo-600"
+                    className="min-w-0 flex-1 accent-accent"
                   />
                   <button
                     type="button"
                     disabled={fontSize >= MAX_FONT_SIZE}
                     onClick={() => stepFontSize(1)}
-                    className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                    className="inline-flex items-center gap-0.5 rounded-lg border border-line px-2 py-1 text-xs font-semibold text-ink-secondary hover:bg-hover disabled:opacity-40"
                     title="Tăng cỡ chữ"
                   >
                     <Plus className="h-3 w-3" />
@@ -636,12 +455,12 @@ export function SettingsPage({
                         title={p.description}
                         className={`rounded-lg border px-2 py-1.5 text-center transition ${
                           selected
-                            ? "border-indigo-400 bg-indigo-50 font-semibold text-indigo-800"
-                            : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                            ? "border-accent-border-strong bg-accent-soft font-semibold text-accent-strong"
+                            : "border-line text-ink-secondary hover:bg-hover"
                         }`}
                       >
                         <div className="text-xs">{p.label}</div>
-                        <div className="font-mono text-[10px] text-slate-500">
+                        <div className="font-mono text-[10px] text-ink-muted">
                           {p.size}px
                         </div>
                       </button>
@@ -650,69 +469,9 @@ export function SettingsPage({
                 </div>
               </div>
 
-              {/* Custom Text Color */}
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-600">
-                    Màu chữ hiển thị
-                  </span>
-                  <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() => setCustomTextEnabled(false)}
-                      className={`rounded-md px-2 py-0.5 font-semibold transition ${
-                        !customTextEnabled
-                          ? "bg-white text-indigo-700 shadow-2xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      Tự động
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCustomTextEnabled(true)}
-                      className={`rounded-md px-2 py-0.5 font-semibold transition ${
-                        customTextEnabled
-                          ? "bg-white text-indigo-700 shadow-2xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      Tự chọn
-                    </button>
-                  </div>
-                </div>
-                {customTextEnabled ? (
-                  <div className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/30 px-3 py-2">
-                    <span className="text-[11px] text-slate-600">
-                      Tự pha chữ chính &amp; chữ phụ theo màu bạn chọn:
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="color"
-                        value={customTextHex}
-                        onChange={(e) => setCustomTextHex(e.target.value)}
-                        aria-label="Chọn màu chữ tùy chỉnh"
-                        className="h-7 w-9 cursor-pointer rounded border border-slate-200 bg-transparent p-0.5"
-                      />
-                      <input
-                        type="text"
-                        value={customTextHex}
-                        onChange={(e) => setCustomTextHex(e.target.value)}
-                        aria-label="Mã HEX màu chữ"
-                        className="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 font-mono text-xs focus:border-indigo-400 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    Đang tự động cân chỉnh màu chữ theo độ sáng của màu nền.
-                  </p>
-                )}
-              </div>
-
               {/* Font Family */}
               <div>
-                <div className="text-xs font-semibold text-slate-600">
+                <div className="text-xs font-semibold text-ink-secondary">
                   Font chữ
                 </div>
                 <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
@@ -730,14 +489,14 @@ export function SettingsPage({
                         }}
                         className={`rounded-lg border px-2.5 py-1.5 text-left transition ${
                           selected
-                            ? "border-indigo-400 bg-indigo-50/70"
-                            : "border-slate-200 hover:bg-slate-50"
+                            ? "border-accent-border-strong bg-accent-soft/70"
+                            : "border-line hover:bg-hover"
                         }`}
                       >
-                        <div className="truncate text-xs font-semibold text-slate-900">
+                        <div className="truncate text-xs font-semibold text-ink">
                           {item.label}
                         </div>
-                        <div className="truncate text-[10px] text-slate-500">
+                        <div className="truncate text-[10px] text-ink-muted">
                           {item.description}
                         </div>
                       </button>
@@ -751,14 +510,14 @@ export function SettingsPage({
                     onChange={(e) => setCustomFontFamily(e.target.value)}
                     placeholder="VD: Lexend, Be Vietnam Pro, Segoe UI, Arial..."
                     aria-label="Tên font chữ tùy chỉnh"
-                    className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-400 focus:outline-none"
+                    className="mt-2 w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs focus:border-accent focus:outline-none"
                   />
                 )}
               </div>
 
               {/* Font Weight */}
               <div>
-                <div className="text-xs font-semibold text-slate-600">
+                <div className="text-xs font-semibold text-ink-secondary">
                   Độ dày của chữ
                 </div>
                 <div className="mt-1.5 grid grid-cols-4 gap-1.5">
@@ -772,41 +531,17 @@ export function SettingsPage({
                         style={{ fontWeight: w.numeric }}
                         className={`rounded-lg border px-2 py-1.5 text-center transition ${
                           selected
-                            ? "border-indigo-400 bg-indigo-50 text-indigo-800"
-                            : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                            ? "border-accent-border-strong bg-accent-soft text-accent-strong"
+                            : "border-line text-ink-secondary hover:bg-hover"
                         }`}
                       >
                         <div className="text-xs">{w.label}</div>
-                        <div className="font-mono text-[10px] text-slate-500">
+                        <div className="font-mono text-[10px] text-ink-muted">
                           {w.numeric}
                         </div>
                       </button>
                     );
                   })}
-                </div>
-              </div>
-
-              {/* Live Theme Preview */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="font-semibold text-slate-700">Thử màu:</span>
-                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700">
-                    Nổi bật
-                  </span>
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">
-                    Tốt
-                  </span>
-                  <span className="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-800">
-                    Lưu ý
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="rounded-lg border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
-                    Phụ
-                  </span>
-                  <span className="rounded-lg bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                    Chính
-                  </span>
                 </div>
               </div>
             </div>
@@ -824,14 +559,14 @@ export function SettingsPage({
 
       {/* Tab 4: Saved Flexible Assignments */}
       {activeTab === "assignments" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="rounded-xl border border-line bg-card p-5 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle pb-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <BookmarkCheck className="h-4 w-4 text-indigo-600" />
+              <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+                <BookmarkCheck className="h-4 w-4 text-accent-text" />
                 Quản lý &amp; Xóa Đề chấm lẻ ({bootstrap.grading_assignments.length})
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Xem nhanh hoặc xóa các đề chấm lẻ / đợt chấm đã lưu. Việc xóa đề không ảnh hưởng tới Lịch sử bài đã chấm.
               </p>
             </div>
@@ -839,7 +574,7 @@ export function SettingsPage({
               <button
                 type="button"
                 onClick={onOpenAssignmentsManager}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-text hover:bg-accent-soft-hover"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 Mở trang Đề chấm lẻ
@@ -848,27 +583,27 @@ export function SettingsPage({
           </div>
 
           {assignmentMsg && (
-            <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+            <div className="mt-3 rounded-lg border border-success-border bg-success-soft px-3 py-2 text-xs font-medium text-success-strong">
               {assignmentMsg}
             </div>
           )}
           {assignmentErr && (
-            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+            <div className="mt-3 rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-xs font-medium text-danger-strong">
               ⚠️ {assignmentErr}
             </div>
           )}
 
           {bootstrap.grading_assignments.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center">
-              <p className="text-xs font-semibold text-slate-600">
+            <div className="mt-4 rounded-xl border border-dashed border-line bg-subtle/70 p-8 text-center">
+              <p className="text-xs font-semibold text-ink-secondary">
                 Chưa có đề chấm lẻ nào được lưu.
               </p>
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-1 text-[11px] text-ink-subtle">
                 Bạn có thể tạo mới ở trang &ldquo;Đề chấm lẻ&rdquo; hoặc lưu nhanh trong ngăn kéo Cấu hình ở trang Chấm điểm.
               </p>
             </div>
           ) : (
-            <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200">
+            <div className="mt-4 divide-y divide-line-subtle rounded-xl border border-line">
               {bootstrap.grading_assignments.map((a) => (
                 <div
                   key={a.id}
@@ -876,21 +611,21 @@ export function SettingsPage({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-sm font-bold text-slate-900">
+                      <span className="truncate text-sm font-bold text-ink">
                         {a.name}
                       </span>
-                      <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text">
                         {a.mode === "flexible"
                           ? `Linh hoạt · ${formatScoreNum(a.max_score)}đ`
                           : "Rubric"}
                       </span>
                       {a.images.length > 0 && (
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-ink-secondary">
                           {a.images.length} ảnh đề
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-ink-muted">
                       {TASK_LABELS[a.task_type] ?? a.task_type} ·{" "}
                       {LANG_LABELS[a.feedback_lang] ?? a.feedback_lang}
                       {a.requirements.trim()
@@ -902,7 +637,7 @@ export function SettingsPage({
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(a)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-danger-border bg-danger-soft px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-soft-hover"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Xóa

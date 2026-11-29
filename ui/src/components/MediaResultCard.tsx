@@ -17,25 +17,25 @@ export function MediaResultCard({ output, actionLabel }: MediaResultCardProps) {
       : null;
 
   return (
-    <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+    <div className="space-y-3 rounded-xl border border-success-border bg-success-soft/50 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-emerald-900">
+          <div className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-success-strong">
             <span>✅ {output.file_name}</span>
             {actionLabel && (
-              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+              <span className="rounded-full bg-success-soft-hover px-2 py-0.5 text-[11px] font-semibold text-success-text">
                 {actionLabel}
               </span>
             )}
           </div>
-          <div className="mt-0.5 text-xs text-emerald-800">
+          <div className="mt-0.5 text-xs text-success-strong">
             Dung lượng mới: <strong>{output.size_mb.toFixed(2)} MB</strong>
             {deltaPct !== null && Number(deltaPct) > 0 && (
               <span> (giảm {deltaPct}% so với gốc)</span>
             )}
           </div>
           <div
-            className="mt-0.5 truncate text-[11px] text-emerald-700"
+            className="mt-0.5 truncate text-[11px] text-success-text"
             title={output.output_path}
           >
             {output.output_path}
@@ -46,7 +46,7 @@ export function MediaResultCard({ output, actionLabel }: MediaResultCardProps) {
           <button
             type="button"
             onClick={() => api.openLocalFile(output.output_path)}
-            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+            className="inline-flex items-center gap-1 rounded-lg bg-success px-2.5 py-1.5 text-xs font-semibold text-inverse hover:bg-success-hover"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             Mở file
@@ -54,7 +54,7 @@ export function MediaResultCard({ output, actionLabel }: MediaResultCardProps) {
           <button
             type="button"
             onClick={() => api.revealInFolder(output.output_path)}
-            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-700 shadow-2xs hover:bg-emerald-100"
+            className="inline-flex items-center gap-1 rounded-lg bg-card px-2.5 py-1.5 text-xs font-semibold text-success-text shadow-2xs hover:bg-success-soft-hover"
           >
             <FolderOpen className="h-3.5 w-3.5" />
             Mở thư mục
@@ -68,7 +68,7 @@ export function MediaResultCard({ output, actionLabel }: MediaResultCardProps) {
         className={
           isAudio
             ? "w-full"
-            : "aspect-video max-h-[300px] w-full rounded-lg bg-black object-contain"
+            : "aspect-video max-h-[300px] w-full rounded-lg bg-media object-contain"
         }
       />
     </div>

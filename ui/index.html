@@ -9,22 +9,19 @@
         try {
           var raw = localStorage.getItem("englishspeak_grader_theme");
           var parsed = raw ? JSON.parse(raw) : {};
-          var mode =
-            parsed.mode === "light" ||
-            parsed.mode === "dark" ||
-            parsed.mode === "system"
-              ? parsed.mode
-              : "system";
-          var validAccents = ["indigo", "sky", "emerald", "violet", "rose", "amber"];
-          var accent =
-            validAccents.indexOf(parsed.accent) !== -1
-              ? parsed.accent
-              : "indigo";
-          var prefersDark =
-            window.matchMedia &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var resolved =
-            mode === "system" ? (prefersDark ? "dark" : "light") : mode;
+          var validThemes = ["light", "sepia", "mist", "dark", "midnight", "forest"];
+          var theme = "light";
+          if (validThemes.indexOf(parsed.theme) !== -1) {
+            theme = parsed.theme;
+          } else if (
+            ["light", "sepia", "mist", "dark", "midnight"].indexOf(parsed.surface) !== -1
+          ) {
+            theme = parsed.surface;
+          } else if (parsed.mode === "dark") {
+            theme = "dark";
+          }
+          var darkThemes = ["dark", "midnight", "forest"];
+          var colorScheme = darkThemes.indexOf(theme) !== -1 ? "dark" : "light";
           var fontSize =
             typeof parsed.fontSize === "number" &&
             isFinite(parsed.fontSize) &&
@@ -33,15 +30,14 @@
               ? Math.round(parsed.fontSize)
               : 16;
           var root = document.documentElement;
-          root.dataset.theme = resolved;
-          root.dataset.themeMode = mode;
-          root.dataset.accent = accent;
+          root.dataset.theme = theme;
+          root.dataset.colorScheme = colorScheme;
           root.dataset.fontSize = String(fontSize);
-          root.style.colorScheme = resolved;
+          root.style.colorScheme = colorScheme;
           root.style.fontSize = fontSize + "px";
         } catch (e) {
           document.documentElement.dataset.theme = "light";
-          document.documentElement.dataset.accent = "indigo";
+          document.documentElement.dataset.colorScheme = "light";
         }
       })();
     </script>

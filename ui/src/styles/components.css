@@ -1,0 +1,153 @@
+/* ==========================================================================
+   EnglishSpeak Grader — Reusable Design System Component Classes & Motion
+   ========================================================================== */
+
+@keyframes esg-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes esg-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes esg-slide-in-right {
+  from {
+    opacity: 0.6;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes esg-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.esg-animate-fade {
+  animation: esg-fade-in var(--motion-base) var(--ease-enter) both;
+}
+
+.esg-animate-scale {
+  animation: esg-scale-in var(--motion-base) var(--ease-enter) both;
+}
+
+.esg-animate-slide-right {
+  animation: esg-slide-in-right var(--motion-slow) var(--ease-enter) both;
+}
+
+.esg-progress-indeterminate {
+  width: 35%;
+  animation: esg-indeterminate 1.4s var(--ease-standard) infinite;
+}
+
+/* Surfaces */
+.esg-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.esg-card-elevated {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.esg-surface-subtle {
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.esg-glass-bar {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Tactile Primary CTA (only primary CTAs get elevation lift — not all buttons) */
+.esg-btn-primary {
+  background-color: var(--accent-solid);
+  color: var(--text-inverse);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard),
+    opacity var(--motion-fast) var(--ease-standard);
+}
+
+.esg-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-solid-hover);
+  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--accent-solid) 38%, transparent);
+}
+
+.esg-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Consistent Form Inputs */
+.esg-input {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard);
+}
+
+.esg-input:hover:not(:disabled):not(:focus) {
+  border-color: var(--border-strong);
+}
+
+.esg-input:focus {
+  outline: none;
+  border-color: var(--accent-solid);
+  box-shadow: var(--shadow-focus);
+}
+
+/* Accessible keyboard focus ring */
+.esg-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .esg-animate-fade,
+  .esg-animate-scale,
+  .esg-animate-slide-right,
+  .esg-progress-indeterminate {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

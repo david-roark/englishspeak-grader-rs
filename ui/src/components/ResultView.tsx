@@ -1,18 +1,23 @@
 import { useState } from "react";
 import {
+  AlertCircle,
   Check,
+  CheckCircle2,
+  Compass,
   Copy,
   Download,
   Edit3,
   FileSpreadsheet,
   FolderOpen,
+  Lightbulb,
   Play,
   Sparkles,
+  TrendingUp,
   UserCheck,
-  AlertCircle,
 } from "lucide-react";
 import { api } from "../lib/api";
 import type { AssessmentDetail, StudentRecord } from "../lib/types";
+import { Badge, Button, Card } from "./ui";
 
 interface ResultViewProps {
   detail: AssessmentDetail;
@@ -23,6 +28,50 @@ interface ResultViewProps {
 
 function fmtScore(n: number): string {
   return Number.isInteger(n) ? String(n) : Number(n.toFixed(2)).toString();
+}
+
+function getScoreTone(score: number, maxScore: number): {
+  bar: string;
+  badgeBg: string;
+  badgeBorder: string;
+  label: string;
+  value: string;
+} {
+  const ratio = maxScore > 0 ? score / maxScore : 0;
+  if (ratio >= 0.8) {
+    return {
+      bar: "bg-success",
+      badgeBg: "bg-success-soft/90",
+      badgeBorder: "border-success-border/90",
+      label: "text-success-text",
+      value: "text-success-strong",
+    };
+  }
+  if (ratio >= 0.65) {
+    return {
+      bar: "bg-accent",
+      badgeBg: "bg-accent-soft/90",
+      badgeBorder: "border-accent-border/90",
+      label: "text-accent-text",
+      value: "text-accent-strong",
+    };
+  }
+  if (ratio >= 0.5) {
+    return {
+      bar: "bg-warning",
+      badgeBg: "bg-warning-soft/90",
+      badgeBorder: "border-warning-border/90",
+      label: "text-warning-text",
+      value: "text-warning-strong",
+    };
+  }
+  return {
+    bar: "bg-danger",
+    badgeBg: "bg-danger-soft/90",
+    badgeBorder: "border-danger-border/90",
+    label: "text-danger-text",
+    value: "text-danger-strong",
+  };
 }
 
 function StudentCard({
@@ -44,6 +93,8 @@ function StudentCard({
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
 
+  const totalTone = getScoreTone(s.total_score, s.max_total_score);
+
   async function saveName() {
     if (!draftName.trim()) {
       setErr("Tên không được để trống");
@@ -52,7 +103,11 @@ function StudentCard({
     setSaving(true);
     setErr("");
     try {
-      const updated = await api.renameStudent(assessmentId, record.id, draftName.trim());
+      const updated = await api.renameStudent(
+        assessmentId,
+        record.id,
+        draftName.trim()
+      );
       onRenamed(updated);
       setEditing(false);
     } catch (e) {
@@ -63,9 +118,9 @@ function StudentCard({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-slate-100 pb-3">
-        <div>
+    <Card padding="lg" elevated className="esg-animate-fade">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle pb-4">
+        <div className="min-w-0 flex-1">
           {editing ? (
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -73,85 +128,91 @@ function StudentCard({
                 value={draftName}
                 onChange={(e) => setDraftName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && saveName()}
-                className="rounded-lg border border-indigo-300 px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="esg-input px-3 py-1.5 text-sm font-semibold"
                 autoFocus
               />
-              <button
-                type="button"
-                disabled={saving}
+              <Button
+                variant="primary"
+                size="sm"
+                loading={saving}
                 onClick={saveName}
-                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
               >
                 {saving ? "Đang lưu..." : "Lưu tên"}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
                   setEditing(false);
                   setDraftName(s.student_name);
                   setErr("");
                 }}
-                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
               >
                 Hủy
-              </button>
-              {err && <span className="text-xs text-rose-600">{err}</span>}
+              </Button>
+              {err && <span className="text-xs font-medium text-danger-text">{err}</span>}
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-lg font-bold tracking-tight text-ink">
                 {index + 1}. {s.student_name}
               </h3>
               {s.name_confident ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                <Badge tone="success">
                   <UserCheck className="h-3 w-3" />
                   Đã xác định
-                </span>
+                </Badge>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                <Badge tone="warning">
                   <AlertCircle className="h-3 w-3" />
                   Tên tạm — cần gán lại
-                </span>
+                </Badge>
               )}
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="xs"
                 onClick={() => {
                   setDraftName(s.student_name);
                   setEditing(true);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                leftIcon={<Edit3 className="h-3 w-3" />}
                 title="Đổi / gán tên học sinh"
               >
-                <Edit3 className="h-3 w-3" />
                 Gán tên
-              </button>
+              </Button>
             </div>
           )}
           {record.original_ai_name !== s.student_name && (
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-ink-subtle">
               AI nhận diện ban đầu: {record.original_ai_name}
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <div className="rounded-xl border border-indigo-100 bg-indigo-50/80 px-4 py-2 text-right">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+        <div className="flex items-stretch gap-2.5">
+          <div
+            className={`rounded-xl border px-4 py-2 text-right ${totalTone.badgeBorder} ${totalTone.badgeBg}`}
+          >
+            <div
+              className={`text-[11px] font-bold uppercase tracking-wider ${totalTone.label}`}
+            >
               Tổng điểm
             </div>
-            <div className="text-2xl font-extrabold leading-tight tabular-nums text-indigo-950">
+            <div
+              className={`text-2xl font-extrabold leading-tight tabular-nums ${totalTone.value}`}
+            >
               {fmtScore(s.total_score)}
-              <span className="text-sm font-semibold text-indigo-500">
+              <span className="text-sm font-semibold opacity-70">
                 {" "}
                 / {fmtScore(s.max_total_score)}
               </span>
             </div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-right">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex flex-col justify-center rounded-xl border border-line bg-subtle/90 px-4 py-2 text-right">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
               Xếp loại
             </div>
-            <div className="text-base font-bold leading-tight text-slate-900">
+            <div className="text-base font-bold leading-tight text-ink">
               {s.overall_level}
             </div>
           </div>
@@ -159,43 +220,47 @@ function StudentCard({
       </div>
 
       {/* Chi tiết từng tiêu chí với thanh tiến trình trực quan */}
-      <div className="mt-4 space-y-2.5">
-        {s.criteria.map((c, idx) => {
-          const pct =
-            c.max_score > 0
-              ? Math.max(0, Math.min(100, (c.score / c.max_score) * 100))
-              : 0;
-          return (
-            <div
-              key={idx}
-              className="rounded-xl border border-slate-100 bg-slate-50/60 p-3 transition hover:border-slate-200"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-semibold text-slate-800">
-                  {c.criterion}
-                </span>
-                <span className="shrink-0 text-sm font-bold tabular-nums text-indigo-700">
-                  {fmtScore(c.score)}{" "}
-                  <span className="text-xs font-medium text-slate-400">
-                    / {fmtScore(c.max_score)}
+      {s.criteria.length > 0 && (
+        <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+          {s.criteria.map((c, idx) => {
+            const pct =
+              c.max_score > 0
+                ? Math.max(0, Math.min(100, (c.score / c.max_score) * 100))
+                : 0;
+            const tone = getScoreTone(c.score, c.max_score);
+            return (
+              <div
+                key={idx}
+                className="rounded-xl border border-line/70 bg-subtle/60 p-3.5 transition-colors hover:border-line-strong/80"
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-sm font-semibold text-ink">
+                    {c.criterion}
                   </span>
-                </span>
+                  <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-accent-text">
+                    {fmtScore(c.score)}
+                    <span className="text-xs font-medium text-ink-subtle">
+                      {" "}
+                      / {fmtScore(c.max_score)}
+                    </span>
+                  </span>
+                </div>
+                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line/80">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${tone.bar}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                {c.comment && (
+                  <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                    {c.comment}
+                  </p>
+                )}
               </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                <div
-                  className="h-full rounded-full bg-indigo-600 transition-all"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-              {c.comment && (
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  {c.comment}
-                </p>
-              )}
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Điểm mạnh, điểm yếu, gợi ý, luyện tập */}
       <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
@@ -215,33 +280,37 @@ function StudentCard({
 
       {/* Dẫn chứng */}
       {s.evidence.length > 0 && (
-        <div className="mt-5 rounded-lg border border-slate-100 bg-slate-50 p-3.5">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Dẫn chứng trong video
+        <div className="mt-4 rounded-xl border border-line/70 bg-subtle/70 p-4">
+          <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+            Dẫn chứng trong video ({s.evidence.length})
           </h4>
-          <ul className="mt-2 space-y-2 text-sm">
+          <ul className="mt-2.5 space-y-2 text-sm">
             {s.evidence.map((ev, i) => (
               <li key={i} className="flex items-start gap-2.5">
                 <button
                   type="button"
                   onClick={() => onSeekVideo?.(ev.timestamp)}
                   disabled={!onSeekVideo}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md bg-indigo-100 px-2 py-0.5 font-mono text-xs font-semibold text-indigo-800 transition hover:bg-indigo-200 disabled:cursor-default disabled:hover:bg-indigo-100"
-                  title={onSeekVideo ? "Nhảy tới mốc thời gian trong video" : undefined}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-accent-border/80 bg-accent-soft px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-accent-text transition-colors hover:bg-accent-soft-hover disabled:cursor-default disabled:hover:bg-accent-soft"
+                  title={
+                    onSeekVideo
+                      ? "Nhảy tới mốc thời gian trong video"
+                      : undefined
+                  }
                 >
                   <Play className="h-2.5 w-2.5 fill-current" />
                   {ev.timestamp}
                 </button>
-                <div className="text-slate-700">
+                <div className="leading-relaxed text-ink-secondary">
                   <span>{ev.quote}</span>{" "}
-                  <span className="italic text-slate-500">({ev.note})</span>
+                  <span className="italic text-ink-muted">({ev.note})</span>
                 </div>
               </li>
             ))}
           </ul>
         </div>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -255,17 +324,40 @@ function FeedbackList({
   tone: "emerald" | "rose" | "amber" | "indigo";
 }) {
   if (items.length === 0) return null;
-  const styles = {
-    emerald: "border-emerald-100 bg-emerald-50/50 text-emerald-900",
-    rose: "border-rose-100 bg-rose-50/50 text-rose-900",
-    amber: "border-amber-100 bg-amber-50/50 text-amber-900",
-    indigo: "border-indigo-100 bg-indigo-50/50 text-indigo-900",
+  const config = {
+    emerald: {
+      box: "border-success-border/70 border-l-success bg-success-soft/50 text-success-strong",
+      heading: "text-success-strong",
+      Icon: CheckCircle2,
+    },
+    rose: {
+      box: "border-danger-border/70 border-l-danger bg-danger-soft/50 text-danger-strong",
+      heading: "text-danger-strong",
+      Icon: AlertCircle,
+    },
+    amber: {
+      box: "border-warning-border/70 border-l-warning bg-warning-soft/50 text-warning-strong",
+      heading: "text-warning-strong",
+      Icon: Lightbulb,
+    },
+    indigo: {
+      box: "border-accent-border/70 border-l-accent bg-accent-soft/50 text-accent-strong",
+      heading: "text-accent-strong",
+      Icon: Compass,
+    },
   }[tone];
 
+  const Icon = config.Icon;
+
   return (
-    <div className={`rounded-lg border p-3.5 ${styles}`}>
-      <h4 className="text-xs font-bold uppercase tracking-wide">{title}</h4>
-      <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">
+    <div className={`rounded-xl border border-l-[3px] p-3.5 ${config.box}`}>
+      <h4
+        className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${config.heading}`}
+      >
+        <Icon className="h-3.5 w-3.5 shrink-0" />
+        {title}
+      </h4>
+      <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm leading-relaxed">
         {items.map((it, idx) => (
           <li key={idx}>{it}</li>
         ))}
@@ -299,9 +391,9 @@ export function ResultView({
     try {
       const saved = await api.exportAssessmentExcel(detail.id, target);
       setLastExcel(saved);
-      setExportMsg(`✅ Đã lưu Excel: ${saved}`);
+      setExportMsg(`Đã lưu Excel: ${saved}`);
     } catch (e) {
-      setExportMsg(`⚠️ ${e}`);
+      setExportMsg(`Lỗi xuất Excel: ${e}`);
     }
   }
 
@@ -310,97 +402,108 @@ export function ResultView({
     try {
       const saved = await api.exportAssessmentExcel(detail.id);
       setLastExcel(saved);
-      setExportMsg(`✅ Đã xuất Excel: ${saved}`);
+      setExportMsg(`Đã xuất Excel: ${saved}`);
     } catch (e) {
-      setExportMsg(`⚠️ ${e}`);
+      setExportMsg(`Lỗi xuất Excel: ${e}`);
     }
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* Header summary card */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-indigo-600">
-              <Sparkles className="h-4 w-4" />
-              <span>
-                {detail.rubric_name} · {detail.model} · Ngôn ngữ nói: {detail.detected_language}
-              </span>
+      <Card padding="lg" elevated>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge tone="accent">
+                <Sparkles className="h-3 w-3" />
+                {detail.rubric_name}
+              </Badge>
+              <Badge tone="neutral" className="font-mono">
+                {detail.model}
+              </Badge>
+              <Badge tone="neutral">
+                <TrendingUp className="h-3 w-3" />
+                Ngôn ngữ: {detail.detected_language}
+              </Badge>
             </div>
-            <h2 className="mt-1 text-lg font-bold text-slate-900">
+            <h2 className="mt-2 text-lg font-bold tracking-tight text-ink">
               {detail.video_name}
             </h2>
-            <p className="mt-1 text-sm text-slate-600">{detail.task_summary}</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
+              {detail.task_summary}
+            </p>
             {detail.general_notes && (
-              <p className="mt-2 rounded-lg bg-slate-50 p-2.5 text-sm text-slate-700">
-                <span className="font-semibold">Ghi chú chung:</span> {detail.general_notes}
+              <p className="mt-2.5 rounded-lg border border-line/70 bg-subtle/80 px-3 py-2 text-sm text-ink-secondary">
+                <span className="font-semibold text-ink">
+                  Ghi chú chung:
+                </span>{" "}
+                {detail.general_notes}
               </p>
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="success"
+              size="sm"
               onClick={handleQuickExport}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+              leftIcon={<FileSpreadsheet className="h-4 w-4" />}
             >
-              <FileSpreadsheet className="h-4 w-4" />
               Xuất lại Excel
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={handleExportSaveAs}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              leftIcon={<Download className="h-4 w-4" />}
             >
-              <Download className="h-4 w-4" />
               Lưu thành...
-            </button>
+            </Button>
             {lastExcel && (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => api.revealInFolder(lastExcel)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                leftIcon={<FolderOpen className="h-4 w-4" />}
               >
-                <FolderOpen className="h-4 w-4" />
                 Mở thư mục Excel
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={handleCopyMarkdown}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-4 w-4 text-emerald-600" />
-                  Đã copy Markdown
-                </>
-              ) : (
-                <>
+              leftIcon={
+                copied ? (
+                  <Check className="h-4 w-4 text-success-text" />
+                ) : (
                   <Copy className="h-4 w-4" />
-                  Copy Markdown
-                </>
-              )}
-            </button>
+                )
+              }
+            >
+              {copied ? "Đã copy Markdown" : "Copy Markdown"}
+            </Button>
           </div>
         </div>
 
         {(exportMsg || lastExcel) && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-            <span>{exportMsg || `File Excel: ${lastExcel}`}</span>
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line/70 bg-subtle/80 px-3 py-2 text-xs text-ink-secondary">
+            <span className="min-w-0 truncate">
+              {exportMsg || `File Excel: ${lastExcel}`}
+            </span>
             {lastExcel && (
               <button
                 type="button"
                 onClick={() => api.openLocalFile(lastExcel)}
-                className="font-semibold text-indigo-600 hover:underline"
+                className="shrink-0 font-semibold text-accent-text hover:underline"
               >
                 Mở file Excel ngay
               </button>
             )}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Per-student cards */}
       {detail.students.map((rec, idx) => (

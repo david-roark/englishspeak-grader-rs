@@ -1227,7 +1227,7 @@ export function MediaToolsPage({
   return (
     <div className="space-y-3">
       {!ffmpegAvailable && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="rounded-xl border border-warning-border bg-warning-soft px-4 py-3 text-sm text-warning-strong">
           ⚠️ Chưa phát hiện <code>ffmpeg</code> trên hệ thống. Hãy vào tab{" "}
           <strong>Cài đặt &amp; Prompt</strong> để kiểm tra hoặc trỏ đường dẫn tới binary{" "}
           <code>ffmpeg</code>.
@@ -1235,23 +1235,23 @@ export function MediaToolsPage({
       )}
 
       {/* Pro Studio Top Bar: Mode Switcher & Quick Source Action */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xs">
+      <div className="rounded-2xl border border-line bg-card p-2.5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 px-1">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-inverse">
               <Film className="h-3.5 w-3.5" />
             </span>
             <div>
-              <p className="text-xs font-bold leading-tight text-slate-900">
+              <p className="text-xs font-bold leading-tight text-ink">
                 Xưởng Media
               </p>
-              <p className="text-[10px] text-slate-500">
+              <p className="text-[10px] text-ink-muted">
                 {ffmpegAvailable ? "FFmpeg sẵn sàng" : "Thiếu FFmpeg"}
               </p>
             </div>
           </div>
 
-          <div className="grid flex-1 grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 sm:grid-cols-4">
+          <div className="grid flex-1 grid-cols-2 gap-1 rounded-xl border border-line bg-muted p-1 sm:grid-cols-4">
             {TOOL_TABS.map((t) => {
               const Icon = t.icon;
               const active = activeTool === t.id;
@@ -1264,13 +1264,13 @@ export function MediaToolsPage({
                   onClick={() => handleSelectTool(t.id)}
                   className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition disabled:opacity-60 ${
                     active
-                      ? "bg-white text-indigo-700 shadow-xs ring-1 ring-indigo-200"
-                      : "text-slate-600 hover:bg-white/60 hover:text-slate-900"
+                      ? "bg-card text-accent-text shadow-xs ring-1 ring-accent-border"
+                      : "text-ink-secondary hover:bg-card-soft hover:text-ink"
                   }`}
                 >
                   <Icon
                     className={`h-3.5 w-3.5 shrink-0 ${
-                      active ? "text-indigo-600" : "text-slate-400"
+                      active ? "text-accent-text" : "text-ink-subtle"
                     }`}
                   />
                   <span className="truncate">{t.label}</span>
@@ -1286,11 +1286,11 @@ export function MediaToolsPage({
         {/* Left column: Studio Monitor + Transport/Timeline + Live Subtitle Editor */}
         <div className="space-y-3 lg:sticky lg:top-3 lg:col-span-7 lg:max-h-[calc(100vh-1.5rem)] lg:overflow-y-auto lg:pr-0.5">
           {activeTool === "merge" ? (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3.5 py-2.5">
+            <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-subtle px-3.5 py-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-indigo-500" />
-                  <span className="text-xs font-bold tracking-wide text-slate-900">
+                  <span className="h-2 w-2 rounded-full bg-accent" />
+                  <span className="text-xs font-bold tracking-wide text-ink">
                     Monitor ghép video
                   </span>
                 </div>
@@ -1298,8 +1298,8 @@ export function MediaToolsPage({
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                       latestResult?.output.output_path === mergePreviewPath
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-indigo-100 text-indigo-700"
+                        ? "bg-success-soft-hover text-success-strong"
+                        : "bg-accent-soft-hover text-accent-text"
                     }`}
                   >
                     {latestResult?.output.output_path === mergePreviewPath
@@ -1331,8 +1331,8 @@ export function MediaToolsPage({
                         }
                       }}
                     />
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
-                      <span className="min-w-0 flex-1 truncate font-medium text-slate-700">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-subtle px-3 py-2 text-xs">
+                      <span className="min-w-0 flex-1 truncate font-medium text-ink-secondary">
                         {mergePreviewPath.split(/[/\\]/).pop() || mergePreviewPath}
                       </span>
                       <button
@@ -1342,7 +1342,7 @@ export function MediaToolsPage({
                           void loadSourcePath(mergePreviewPath);
                           handleSelectTool("script");
                         }}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-semibold text-inverse hover:bg-accent-hover disabled:opacity-50"
                         title="Nạp video này làm file nguồn và chuyển sang Tạo Script (AI)"
                       >
                         <Sparkles className="h-3 w-3" />
@@ -1351,12 +1351,12 @@ export function MediaToolsPage({
                     </div>
                   </div>
                 ) : (
-                  <div className="flex aspect-video flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-xs text-slate-500">
-                    <Layers className="mb-2 h-8 w-8 text-slate-300" />
-                    <p className="font-semibold text-slate-700">
+                  <div className="flex aspect-video flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-subtle px-4 text-center text-xs text-ink-muted">
+                    <Layers className="mb-2 h-8 w-8 text-ink-subtle" />
+                    <p className="font-semibold text-ink-secondary">
                       Chưa có clip trên Monitor
                     </p>
-                    <p className="mt-1 max-w-sm text-[11px] text-slate-500">
+                    <p className="mt-1 max-w-sm text-[11px] text-ink-muted">
                       Thêm video vào dải Storyboard bên dưới — bấm từng clip để xem trước hoặc xem ngay thành phẩm sau khi ghép.
                     </p>
                   </div>
@@ -1364,28 +1364,28 @@ export function MediaToolsPage({
               </div>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+            <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-xs">
               {/* Monitor Top Chrome */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-subtle px-3.5 py-2.5">
                 <div className="flex min-w-0 items-center gap-2">
                   <span
                     className={`h-2 w-2 shrink-0 rounded-full ${
-                      sourceFile ? "bg-emerald-500" : "bg-slate-400"
+                      sourceFile ? "bg-success" : "bg-ink-subtle"
                     }`}
                   />
-                  <span className="truncate text-xs font-bold text-slate-900">
+                  <span className="truncate text-xs font-bold text-ink">
                     {sourceFile ? sourceFile.name : "Monitor xem trước"}
                   </span>
                   {sourceFile && (
-                    <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                    <span className="rounded bg-line/80 px-1.5 py-0.5 text-[10px] font-semibold text-ink-secondary">
                       {isSourceAudio ? "AUDIO" : "VIDEO"}
                     </span>
                   )}
                 </div>
                 <div className="flex items-center gap-1.5">
                   {durationSecs != null && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200">
-                      <Clock className="h-3 w-3 text-indigo-600" />
+                    <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-secondary ring-1 ring-line">
+                      <Clock className="h-3 w-3 text-accent-text" />
                       {formatDuration(playerCurrentTime)} /{" "}
                       {formatDuration(durationSecs)}
                     </span>
@@ -1394,7 +1394,7 @@ export function MediaToolsPage({
                     type="button"
                     disabled={taskId !== null}
                     onClick={() => void handlePickMedia()}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-50"
+                    className="rounded-lg border border-line bg-card px-2.5 py-1 text-[11px] font-semibold text-ink-secondary hover:border-accent-border-strong hover:bg-accent-soft hover:text-accent-text disabled:opacity-50"
                   >
                     {sourceFile ? "Đổi file" : "Chọn file"}
                   </button>
@@ -1403,7 +1403,7 @@ export function MediaToolsPage({
                       type="button"
                       disabled={taskId !== null}
                       onClick={handleClearSource}
-                      className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                      className="rounded-lg border border-line bg-card px-2 py-1 text-[11px] font-semibold text-ink-muted hover:border-danger-border hover:bg-danger-soft hover:text-danger-text disabled:opacity-50"
                       title="Gỡ file nguồn"
                     >
                       Gỡ
@@ -1456,10 +1456,10 @@ export function MediaToolsPage({
                     />
 
                     {/* Studio Transport Bar: Speed, Loop, Light Adjustments & In/Out Markers */}
-                    <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/90 px-3 py-2.5">
+                    <div className="space-y-2.5 rounded-xl border border-line bg-subtle/90 px-3 py-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-1">
-                          <span className="mr-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                          <span className="mr-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                             Tốc độ
                           </span>
                           {[0.75, 1, 1.25, 1.5].map((rate) => (
@@ -1469,8 +1469,8 @@ export function MediaToolsPage({
                               onClick={() => setPlaybackRate(rate)}
                               className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-bold transition ${
                                 playbackRate === rate
-                                  ? "bg-indigo-600 text-white"
-                                  : "border border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+                                  ? "bg-accent text-inverse"
+                                  : "border border-line bg-card text-ink-secondary hover:bg-accent-soft hover:text-accent-text"
                               }`}
                             >
                               {rate}x
@@ -1484,7 +1484,7 @@ export function MediaToolsPage({
                               <button
                                 type="button"
                                 onClick={() => capturePlayerTime("start")}
-                                className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
+                                className="inline-flex items-center gap-1 rounded-md border border-accent-border bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text hover:bg-accent-soft-hover"
                                 title="Đặt mốc bắt đầu cắt tại vị trí hiện tại"
                               >
                                 <Scissors className="h-3 w-3" />
@@ -1493,7 +1493,7 @@ export function MediaToolsPage({
                               <button
                                 type="button"
                                 onClick={() => capturePlayerTime("end")}
-                                className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
+                                className="inline-flex items-center gap-1 rounded-md border border-accent-border bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text hover:bg-accent-soft-hover"
                                 title="Đặt mốc kết thúc cắt tại vị trí hiện tại"
                               >
                                 Đặt Out (
@@ -1511,8 +1511,8 @@ export function MediaToolsPage({
                               onClick={() => setLoopActiveSegment((v) => !v)}
                               className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
                                 loopActiveSegment
-                                  ? "bg-indigo-600 text-white"
-                                  : "border border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+                                  ? "bg-accent text-inverse"
+                                  : "border border-line bg-card text-ink-secondary hover:bg-accent-soft hover:text-accent-text"
                               }`}
                               title="Lặp lại câu phụ đề đang phát để nghe kỹ"
                             >
@@ -1526,8 +1526,8 @@ export function MediaToolsPage({
                               onClick={() => setShowVideoAdjustPanel((v) => !v)}
                               className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
                                 showVideoAdjustPanel || hasVideoAdjustments
-                                  ? "border border-amber-300 bg-amber-50 text-amber-800"
-                                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                                  ? "border border-warning-border bg-warning-soft text-warning-strong"
+                                  : "border border-line bg-card text-ink-secondary hover:bg-hover"
                               }`}
                               title="Chỉnh độ sáng, tương phản, chống ngược sáng"
                             >
@@ -1543,17 +1543,17 @@ export function MediaToolsPage({
                         durationSecs != null &&
                         durationSecs > 0 &&
                         parsedTrimEndSecs != null && (
-                          <div className="space-y-1.5 border-t border-slate-200 pt-2">
-                            <div className="flex items-center justify-between text-[10px] text-slate-500">
-                              <span className="font-semibold text-slate-700">
+                          <div className="space-y-1.5 border-t border-line pt-2">
+                            <div className="flex items-center justify-between text-[10px] text-ink-muted">
+                              <span className="font-semibold text-ink-secondary">
                                 Thanh chọn đoạn cắt{" "}
                                 {!editTrim && (
-                                  <span className="font-normal text-slate-400">
+                                  <span className="font-normal text-ink-subtle">
                                     (kéo hoặc bấm Đặt In/Out để tự bật Cắt đoạn)
                                   </span>
                                 )}
                               </span>
-                              <span className="font-mono font-semibold text-indigo-600">
+                              <span className="font-mono font-semibold text-accent-text">
                                 Giữ lại:{" "}
                                 {formatDuration(
                                   Math.max(0, parsedTrimEndSecs - parsedTrimStartSecs)
@@ -1562,10 +1562,10 @@ export function MediaToolsPage({
                             </div>
 
                             {/* Visual track bar */}
-                            <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                            <div className="relative h-2 w-full overflow-hidden rounded-full bg-line">
                               <div
                                 className={`absolute top-0 bottom-0 rounded-full transition-all ${
-                                  editTrim ? "bg-indigo-600" : "bg-slate-400"
+                                  editTrim ? "bg-accent" : "bg-ink-subtle"
                                 }`}
                                 style={{
                                   left: `${(parsedTrimStartSecs / durationSecs) * 100}%`,
@@ -1578,7 +1578,7 @@ export function MediaToolsPage({
                                 }}
                               />
                               <div
-                                className="absolute top-0 bottom-0 w-0.5 bg-amber-500"
+                                className="absolute top-0 bottom-0 w-0.5 bg-warning"
                                 style={{
                                   left: `${Math.min(
                                     100,
@@ -1589,8 +1589,8 @@ export function MediaToolsPage({
                             </div>
 
                             <div className="grid grid-cols-2 gap-2 text-[10px]">
-                              <label className="flex items-center gap-2 text-slate-600">
-                                <span className="shrink-0 font-mono font-semibold text-slate-700">
+                              <label className="flex items-center gap-2 text-ink-secondary">
+                                <span className="shrink-0 font-mono font-semibold text-ink-secondary">
                                   In: {formatEditableTimecode(parsedTrimStartSecs)}
                                 </span>
                                 <input
@@ -1605,11 +1605,11 @@ export function MediaToolsPage({
                                       Number(e.target.value)
                                     )
                                   }
-                                  className="w-full accent-indigo-600"
+                                  className="w-full accent-accent"
                                 />
                               </label>
-                              <label className="flex items-center gap-2 text-slate-600">
-                                <span className="shrink-0 font-mono font-semibold text-slate-700">
+                              <label className="flex items-center gap-2 text-ink-secondary">
+                                <span className="shrink-0 font-mono font-semibold text-ink-secondary">
                                   Out: {formatEditableTimecode(parsedTrimEndSecs)}
                                 </span>
                                 <input
@@ -1624,7 +1624,7 @@ export function MediaToolsPage({
                                       Number(e.target.value)
                                     )
                                   }
-                                  className="w-full accent-indigo-600"
+                                  className="w-full accent-accent"
                                 />
                               </label>
                             </div>
@@ -1632,7 +1632,7 @@ export function MediaToolsPage({
                         )}
 
                       {!isSourceAudio && showVideoAdjustPanel && (
-                        <div className="space-y-2 border-t border-slate-200 pt-2">
+                        <div className="space-y-2 border-t border-line pt-2">
                           <div className="flex flex-wrap items-center justify-between gap-1">
                             <div className="flex flex-wrap gap-1">
                               {[
@@ -1649,7 +1649,7 @@ export function MediaToolsPage({
                                     setVideoContrast(preset.c);
                                     setVideoGamma(preset.g);
                                   }}
-                                  className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:border-amber-300 hover:bg-amber-50"
+                                  className="rounded border border-line bg-card px-2 py-0.5 text-[10px] font-semibold text-ink-secondary hover:border-warning-border hover:bg-warning-soft"
                                 >
                                   {preset.label}
                                 </button>
@@ -1663,7 +1663,7 @@ export function MediaToolsPage({
                                   setVideoContrast(1);
                                   setVideoGamma(1);
                                 }}
-                                className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-slate-500 hover:text-slate-800"
+                                className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-ink-muted hover:text-ink"
                               >
                                 <RotateCcw className="h-2.5 w-2.5" />
                                 Đặt lại
@@ -1671,7 +1671,7 @@ export function MediaToolsPage({
                             )}
                           </div>
 
-                          <div className="grid gap-1.5 text-[10px] text-slate-600">
+                          <div className="grid gap-1.5 text-[10px] text-ink-secondary">
                             <label className="flex items-center gap-2">
                               <span className="w-24 shrink-0 font-semibold">
                                 Độ sáng ({videoBrightness >= 0 ? "+" : ""}
@@ -1686,7 +1686,7 @@ export function MediaToolsPage({
                                 onChange={(e) =>
                                   setVideoBrightness(Number(e.target.value))
                                 }
-                                className="w-full accent-amber-600"
+                                className="w-full accent-warning"
                               />
                             </label>
                             <label className="flex items-center gap-2">
@@ -1702,7 +1702,7 @@ export function MediaToolsPage({
                                 onChange={(e) =>
                                   setVideoContrast(Number(e.target.value))
                                 }
-                                className="w-full accent-amber-600"
+                                className="w-full accent-warning"
                               />
                             </label>
                             <label className="flex items-center gap-2">
@@ -1718,7 +1718,7 @@ export function MediaToolsPage({
                                 onChange={(e) =>
                                   setVideoGamma(Number(e.target.value))
                                 }
-                                className="w-full accent-amber-600"
+                                className="w-full accent-warning"
                               />
                             </label>
                           </div>
@@ -1764,28 +1764,28 @@ export function MediaToolsPage({
 
         {/* Right column: Clean Inspector Panel (5 cols) */}
         <div className="space-y-3 lg:col-span-5">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="rounded-2xl border border-line bg-card p-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="text-sm font-bold text-ink">
                   Inspector — {activeToolInfo.label}
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   {activeToolInfo.shortDesc}
                 </p>
               </div>
             </div>
 
             {/* Active Tool Config Panel */}
-            <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <div className="mt-3 rounded-xl border border-line bg-subtle p-3.5">
               {activeTool === "edit" && (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-ink-secondary">
                       Bật một hoặc nhiều thao tác để FFmpeg xử lý trong{" "}
                       <strong>1 lượt duy nhất</strong>.
                     </p>
-                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                    <span className="rounded-full bg-accent-soft-hover px-2 py-0.5 text-[11px] font-semibold text-accent-text">
                       Đang chọn {effectiveEditCount}/4
                     </span>
                   </div>
@@ -1794,8 +1794,8 @@ export function MediaToolsPage({
                   <div
                     className={`rounded-lg border p-3 transition ${
                       effectiveEditCompress
-                        ? "border-indigo-200 bg-white"
-                        : "border-slate-200 bg-slate-50/70"
+                        ? "border-accent-border bg-card"
+                        : "border-line bg-subtle/70"
                     }`}
                   >
                     <label
@@ -1803,25 +1803,25 @@ export function MediaToolsPage({
                         isSourceAudio ? "cursor-not-allowed opacity-60" : "cursor-pointer"
                       }`}
                     >
-                      <span className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                      <span className="flex items-center gap-2 text-xs font-semibold text-ink">
                         <input
                           type="checkbox"
                           disabled={isSourceAudio || taskId !== null}
                           checked={effectiveEditCompress}
                           onChange={(e) => setEditCompress(e.target.checked)}
-                          className="rounded border-slate-300 text-indigo-600"
+                          className="rounded border-line-strong text-accent-text"
                         />
-                        <Minimize2 className="h-3.5 w-3.5 text-indigo-600" />
+                        <Minimize2 className="h-3.5 w-3.5 text-accent-text" />
                         Giảm dung lượng (MP4 H.264)
                       </span>
                       {isSourceAudio && (
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-ink-subtle">
                           Chỉ áp dụng cho video
                         </span>
                       )}
                     </label>
                     {effectiveEditCompress && (
-                      <div className="mt-2.5 space-y-2 border-t border-slate-100 pt-2.5">
+                      <div className="mt-2.5 space-y-2 border-t border-line-subtle pt-2.5">
                         <SelectField
                           value={compPreset}
                           onChange={setCompPreset}
@@ -1833,7 +1833,7 @@ export function MediaToolsPage({
                           className="w-full"
                           ariaLabel="Preset nén video"
                         />
-                        <p className="line-clamp-1 text-[11px] text-slate-500">
+                        <p className="line-clamp-1 text-[11px] text-ink-muted">
                           Giảm mạnh dung lượng để gửi Gemini nhanh hơn hoặc chia sẻ dễ dàng mà vẫn giữ rõ lời nói.
                         </p>
                       </div>
@@ -1844,36 +1844,36 @@ export function MediaToolsPage({
                   <div
                     className={`rounded-lg border p-3 transition ${
                       editTrim
-                        ? "border-indigo-200 bg-white"
-                        : "border-slate-200 bg-slate-50/70"
+                        ? "border-accent-border bg-card"
+                        : "border-line bg-subtle/70"
                     }`}
                   >
                     <label className="flex cursor-pointer items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                      <span className="flex items-center gap-2 text-xs font-semibold text-ink">
                         <input
                           type="checkbox"
                           disabled={taskId !== null}
                           checked={editTrim}
                           onChange={(e) => setEditTrim(e.target.checked)}
-                          className="rounded border-slate-300 text-indigo-600"
+                          className="rounded border-line-strong text-accent-text"
                         />
-                        <Scissors className="h-3.5 w-3.5 text-indigo-600" />
+                        <Scissors className="h-3.5 w-3.5 text-accent-text" />
                         Cắt đoạn theo mốc thời gian
                       </span>
                     </label>
                     {editTrim && (
-                      <div className="mt-2.5 space-y-2.5 border-t border-slate-100 pt-2.5">
+                      <div className="mt-2.5 space-y-2.5 border-t border-line-subtle pt-2.5">
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div>
                             <div className="flex items-center justify-between gap-2">
-                              <label className="text-xs font-semibold text-slate-700">
+                              <label className="text-xs font-semibold text-ink-secondary">
                                 Mốc bắt đầu (mm:ss hoặc giây)
                               </label>
                               {sourceFile && (
                                 <button
                                   type="button"
                                   onClick={() => capturePlayerTime("start")}
-                                  className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                                  className="text-[11px] font-semibold text-accent-text hover:underline"
                                 >
                                   Lấy từ player
                                 </button>
@@ -1884,20 +1884,20 @@ export function MediaToolsPage({
                               value={trimStart}
                               onChange={(e) => setTrimStart(e.target.value)}
                               placeholder="VD: 00:10"
-                              className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm"
+                              className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-1.5 text-sm"
                             />
                           </div>
 
                           <div>
                             <div className="flex items-center justify-between gap-2">
-                              <label className="text-xs font-semibold text-slate-700">
+                              <label className="text-xs font-semibold text-ink-secondary">
                                 Mốc kết thúc (để trống = đến hết)
                               </label>
                               {sourceFile && (
                                 <button
                                   type="button"
                                   onClick={() => capturePlayerTime("end")}
-                                  className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                                  className="text-[11px] font-semibold text-accent-text hover:underline"
                                 >
                                   Lấy từ player
                                 </button>
@@ -1912,22 +1912,22 @@ export function MediaToolsPage({
                                   ? formatEditableTimecode(durationSecs)
                                   : "VD: 01:30"
                               }
-                              className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm"
+                              className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-1.5 text-sm"
                             />
                           </div>
                         </div>
 
                         {effectiveEditCompress ? (
-                          <p className="line-clamp-1 text-[11px] text-slate-500">
+                          <p className="line-clamp-1 text-[11px] text-ink-muted">
                             Đang bật <strong>Giảm dung lượng</strong> nên FFmpeg sẽ cắt và nén cùng lúc trong 1 lượt (chính xác từng khung hình).
                           </p>
                         ) : (
-                          <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+                          <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-secondary">
                             <input
                               type="checkbox"
                               checked={trimFastCopy}
                               onChange={(e) => setTrimFastCopy(e.target.checked)}
-                              className="rounded border-slate-300"
+                              className="rounded border-line-strong"
                             />
                             <span>
                               Cắt siêu nhanh giữ nguyên luồng gốc (<code>-c copy</code>). Bỏ chọn nếu muốn cắt chính xác từng khung hình.
@@ -1942,8 +1942,8 @@ export function MediaToolsPage({
                   <div
                     className={`rounded-lg border p-3 transition ${
                       effectiveEditMute
-                        ? "border-indigo-200 bg-white"
-                        : "border-slate-200 bg-slate-50/70"
+                        ? "border-accent-border bg-card"
+                        : "border-line bg-subtle/70"
                     }`}
                   >
                     <label
@@ -1951,25 +1951,25 @@ export function MediaToolsPage({
                         isSourceAudio ? "cursor-not-allowed opacity-60" : "cursor-pointer"
                       }`}
                     >
-                      <span className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                      <span className="flex items-center gap-2 text-xs font-semibold text-ink">
                         <input
                           type="checkbox"
                           disabled={isSourceAudio || taskId !== null}
                           checked={effectiveEditMute}
                           onChange={(e) => setEditMute(e.target.checked)}
-                          className="rounded border-slate-300 text-indigo-600"
+                          className="rounded border-line-strong text-accent-text"
                         />
-                        <VolumeX className="h-3.5 w-3.5 text-indigo-600" />
+                        <VolumeX className="h-3.5 w-3.5 text-accent-text" />
                         Xóa âm thanh (<code>-an</code>)
                       </span>
                       {isSourceAudio && (
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-ink-subtle">
                           Chỉ áp dụng cho video
                         </span>
                       )}
                     </label>
                     {effectiveEditMute && (
-                      <p className="mt-2 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+                      <p className="mt-2 border-t border-line-subtle pt-2 text-[11px] text-ink-muted">
                         Loại bỏ toàn bộ track âm thanh khỏi video đầu ra{effectiveEditCompress ? " trong cùng lượt nén" : " (giữ nguyên luồng hình ảnh gốc nên xử lý cực nhanh)"}.
                       </p>
                     )}
@@ -1979,17 +1979,17 @@ export function MediaToolsPage({
                   <div
                     className={`rounded-lg border p-3 transition ${
                       effectiveEditAudioFx
-                        ? "border-indigo-200 bg-white"
-                        : "border-slate-200 bg-slate-50/70"
+                        ? "border-accent-border bg-card"
+                        : "border-line bg-subtle/70"
                     } ${effectiveEditMute ? "opacity-60" : ""}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                        <Volume2 className="h-3.5 w-3.5 text-indigo-600" />
+                      <span className="flex items-center gap-2 text-xs font-semibold text-ink">
+                        <Volume2 className="h-3.5 w-3.5 text-accent-text" />
                         Lọc âm &amp; Độ to/nhỏ
                       </span>
                       {effectiveEditMute ? (
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-ink-subtle">
                           Đang bật Xóa âm thanh
                         </span>
                       ) : (
@@ -2001,7 +2001,7 @@ export function MediaToolsPage({
                               setEditEnhanceAudio(false);
                               setEditAudioVolume(1.0);
                             }}
-                            className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-500 hover:text-slate-800"
+                            className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-ink-muted hover:text-ink"
                           >
                             <RotateCcw className="h-3 w-3" />
                             Đặt lại
@@ -2010,9 +2010,9 @@ export function MediaToolsPage({
                       )}
                     </div>
 
-                    <div className="mt-2.5 space-y-2.5 border-t border-slate-100 pt-2.5">
+                    <div className="mt-2.5 space-y-2.5 border-t border-line-subtle pt-2.5">
                       <label
-                        className={`flex items-center gap-2 text-xs text-slate-700 ${
+                        className={`flex items-center gap-2 text-xs text-ink-secondary ${
                           effectiveEditMute ? "cursor-not-allowed" : "cursor-pointer"
                         }`}
                       >
@@ -2021,7 +2021,7 @@ export function MediaToolsPage({
                           disabled={effectiveEditMute || taskId !== null}
                           checked={!effectiveEditMute && editEnhanceAudio}
                           onChange={(e) => setEditEnhanceAudio(e.target.checked)}
-                          className="rounded border-slate-300 text-indigo-600"
+                          className="rounded border-line-strong text-accent-text"
                         />
                         <span>
                           Lọc tạp âm &amp; làm rõ giọng nói (<code>highpass/lowpass/dynaudnorm</code>)
@@ -2030,9 +2030,9 @@ export function MediaToolsPage({
 
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-slate-700">
+                          <span className="font-semibold text-ink-secondary">
                             Âm lượng xuất file:{" "}
-                            <span className="font-mono text-indigo-600">
+                            <span className="font-mono text-accent-text">
                               {Math.round(editAudioVolume * 100)}%
                             </span>
                           </span>
@@ -2045,8 +2045,8 @@ export function MediaToolsPage({
                                 onClick={() => setEditAudioVolume(v)}
                                 className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold transition disabled:opacity-50 ${
                                   Math.abs(editAudioVolume - v) < 0.01
-                                    ? "bg-indigo-600 text-white"
-                                    : "border border-slate-200 bg-white text-slate-600 hover:bg-indigo-50"
+                                    ? "bg-accent text-inverse"
+                                    : "border border-line bg-card text-ink-secondary hover:bg-accent-soft"
                                 }`}
                               >
                                 {Math.round(v * 100)}%
@@ -2064,7 +2064,7 @@ export function MediaToolsPage({
                           onChange={(e) =>
                             setEditAudioVolume(Number(e.target.value))
                           }
-                          className="w-full accent-indigo-600 disabled:opacity-50"
+                          className="w-full accent-accent disabled:opacity-50"
                         />
                       </div>
                     </div>
@@ -2075,7 +2075,7 @@ export function MediaToolsPage({
               {activeTool === "mp3" && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-ink-secondary">
                       Chất lượng âm thanh MP3
                     </label>
                     <SelectField
@@ -2090,7 +2090,7 @@ export function MediaToolsPage({
                       ariaLabel="Chất lượng xuất âm thanh MP3"
                     />
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-muted">
                     Mức <strong>Nhỏ gọn</strong> &amp; <strong>Cân bằng</strong> dùng mono để tối ưu cho giọng nói và giảm một nửa dung lượng file.
                   </p>
                 </div>
@@ -2099,10 +2099,10 @@ export function MediaToolsPage({
               {activeTool === "merge" && (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-ink-secondary">
                       Sắp xếp thứ tự các video ở <strong>Dải Storyboard</strong> bên dưới rồi bấm ghép (tối thiểu 2 video).
                     </p>
-                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                    <span className="rounded-full bg-accent-soft-hover px-2 py-0.5 text-[11px] font-semibold text-accent-text">
                       {mergeQueue.length} clip
                     </span>
                   </div>
@@ -2112,7 +2112,7 @@ export function MediaToolsPage({
                       type="button"
                       disabled={taskId !== null}
                       onClick={() => void handlePickMergeVideos()}
-                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-inverse hover:bg-accent-hover disabled:opacity-50"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Chọn thêm video
@@ -2122,7 +2122,7 @@ export function MediaToolsPage({
                         type="button"
                         disabled={taskId !== null}
                         onClick={() => addMergePaths([sourceFile.path])}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:border-accent-border-strong hover:bg-accent-soft hover:text-accent-text disabled:opacity-50"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Thêm file nguồn
@@ -2133,7 +2133,7 @@ export function MediaToolsPage({
                         type="button"
                         disabled={taskId !== null}
                         onClick={() => setMergeQueue([])}
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                        className="rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:border-danger-border hover:bg-danger-soft hover:text-danger-text disabled:opacity-50"
                       >
                         Xóa tất cả
                       </button>
@@ -2146,7 +2146,7 @@ export function MediaToolsPage({
                       /\.(mp4|mov|mkv|webm|avi)$/i.test(h.output.output_path)
                   ) && (
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <span className="font-semibold text-slate-500">
+                      <span className="font-semibold text-ink-muted">
                         Thêm nhanh từ phiên:
                       </span>
                       {sessionHistory
@@ -2164,7 +2164,7 @@ export function MediaToolsPage({
                             type="button"
                             disabled={taskId !== null}
                             onClick={() => addMergePaths([h.output.output_path])}
-                            className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-2 py-0.5 font-medium text-indigo-700 hover:bg-indigo-50"
+                            className="inline-flex items-center gap-1 rounded-full border border-accent-border bg-card px-2 py-0.5 font-medium text-accent-text hover:bg-accent-soft"
                             title={h.output.output_path}
                           >
                             <Plus className="h-2.5 w-2.5" />
@@ -2174,12 +2174,12 @@ export function MediaToolsPage({
                     </div>
                   )}
 
-                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-card p-2.5 text-xs text-ink-secondary">
                     <input
                       type="checkbox"
                       checked={mergeFastCopy}
                       onChange={(e) => setMergeFastCopy(e.target.checked)}
-                      className="rounded border-slate-300"
+                      className="rounded border-line-strong"
                     />
                     <span>
                       Ghép siêu nhanh không encode lại (<code>-c copy</code>, chỉ dùng khi các video cùng kích thước &amp; định dạng).
@@ -2192,7 +2192,7 @@ export function MediaToolsPage({
                 <div className="space-y-3">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700">
+                      <label className="block text-xs font-semibold text-ink-secondary">
                         Bối cảnh hội thoại
                       </label>
                       <SelectField
@@ -2205,7 +2205,7 @@ export function MediaToolsPage({
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700">
+                      <label className="block text-xs font-semibold text-ink-secondary">
                         Chất lượng MP3 gửi AI
                       </label>
                       <SelectField
@@ -2224,7 +2224,7 @@ export function MediaToolsPage({
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700">
+                      <label className="block text-xs font-semibold text-ink-secondary">
                         Chế độ chép lời
                       </label>
                       <SelectField
@@ -2237,7 +2237,7 @@ export function MediaToolsPage({
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700">
+                      <label className="block text-xs font-semibold text-ink-secondary">
                         Gợi ý người nói (tùy chọn)
                       </label>
                       <input
@@ -2245,52 +2245,52 @@ export function MediaToolsPage({
                         value={speakerHints}
                         onChange={(e) => setSpeakerHints(e.target.value)}
                         placeholder="VD: GV: Cô Lan; HS: Minh, An"
-                        className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm focus:border-indigo-400 focus:outline-none"
+                        className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-1.5 text-sm focus:border-accent focus:outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="grid gap-2 sm:grid-cols-2">
-                    <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-secondary">
                       <input
                         type="checkbox"
                         checked={enhanceSpeech}
                         onChange={(e) => setEnhanceSpeech(e.target.checked)}
-                        className="rounded border-slate-300"
+                        className="rounded border-line-strong"
                       />
                       <span>Lọc tạp âm &amp; cân bằng giọng nói (FFmpeg)</span>
                     </label>
-                    <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-secondary">
                       <input
                         type="checkbox"
                         checked={keepMp3}
                         onChange={(e) => setKeepMp3(e.target.checked)}
-                        className="rounded border-slate-300"
+                        className="rounded border-line-strong"
                       />
                       <span>Lưu kèm file MP3 đã tách giọng nói</span>
                     </label>
-                    <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-secondary">
                       <input
                         type="checkbox"
                         checked={includeGrammarNotes}
                         onChange={(e) => setIncludeGrammarNotes(e.target.checked)}
-                        className="rounded border-slate-300"
+                        className="rounded border-line-strong"
                       />
                       <span>Gợi ý sửa lỗi ngữ pháp/diễn đạt cho HS</span>
                     </label>
-                    <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-secondary">
                       <input
                         type="checkbox"
                         checked={includeTranslation}
                         onChange={(e) => setIncludeTranslation(e.target.checked)}
-                        className="rounded border-slate-300"
+                        className="rounded border-line-strong"
                       />
                       <span>Kèm bản dịch tiếng Việt từng câu</span>
                     </label>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-ink-secondary">
                       Yêu cầu bổ sung (tùy chọn)
                     </label>
                     <input
@@ -2298,25 +2298,25 @@ export function MediaToolsPage({
                       value={scriptExtraInstructions}
                       onChange={(e) => setScriptExtraInstructions(e.target.value)}
                       placeholder="VD: Tách rõ phần Q&A cuối video; ghi chú các từ phát âm chưa rõ..."
-                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm focus:border-indigo-400 focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-1.5 text-sm focus:border-accent focus:outline-none"
                     />
                   </div>
 
-                  <p className="line-clamp-1 text-[11px] text-slate-500">
+                  <p className="line-clamp-1 text-[11px] text-ink-muted">
                     Mẹo: Tự động tách MP3 mono trước khi gửi Gemini giúp giảm ~90% dung lượng upload và tiết kiệm quota token so với gửi video trực tiếp. Đang dùng model: <strong>{model}</strong>.
                   </p>
                 </div>
               )}
 
               {videoToolBlockedOnAudio && (
-                <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                <div className="mt-3 rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning-strong">
                   {isSourceAudio
                     ? "File nguồn đang là file âm thanh (chỉ hỗ trợ Cắt đoạn ở mục này). Hãy bật Cắt đoạn hoặc chuyển sang Tách âm thanh / Tạo Script (AI)."
                     : "Hãy bật ít nhất 1 thao tác chỉnh sửa ở trên để bắt đầu xử lý."}
                 </div>
               )}
 
-              <div className="mt-3 space-y-3 border-t border-slate-200/80 pt-3">
+              <div className="mt-3 space-y-3 border-t border-line/80 pt-3">
                 <OutputLocationPicker
                   defaultExportDir={defaultExportDir}
                   sourceFilePath={
@@ -2344,7 +2344,7 @@ export function MediaToolsPage({
                       (!ffmpegAvailable && toolNeedsFfmpeg) ||
                       videoToolBlockedOnAudio
                     }
-                    className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-inverse hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {activeTool === "script" && <Sparkles className="h-4 w-4" />}
                     {taskId
@@ -2369,7 +2369,7 @@ export function MediaToolsPage({
           )}
 
           {errMsg && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div className="rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger-strong">
               ⚠️ {errMsg}
             </div>
           )}
@@ -2431,21 +2431,21 @@ export function MediaToolsPage({
           )}
 
           {sessionHistory.length > 1 && (
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+            <div className="rounded-xl border border-line bg-card p-3.5 shadow-xs">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-ink-secondary">
                 Các file đã xuất trong phiên ({sessionHistory.length})
               </h3>
               <div className="mt-2 space-y-1.5">
                 {sessionHistory.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-subtle px-3 py-2 text-xs"
                   >
                     <div className="min-w-0 flex-1">
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-ink">
                         {item.output.file_name}
                       </span>{" "}
-                      <span className="text-slate-500">
+                      <span className="text-ink-muted">
                         · {item.toolLabel} · {item.output.size_mb.toFixed(2)} MB
                       </span>
                     </div>
@@ -2457,7 +2457,7 @@ export function MediaToolsPage({
                           type="button"
                           disabled={taskId !== null}
                           onClick={() => void loadSourcePath(item.output.output_path)}
-                          className="inline-flex items-center gap-1 rounded border border-indigo-200 bg-white px-2 py-1 text-[11px] font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded border border-accent-border bg-card px-2 py-1 text-[11px] font-medium text-accent-text hover:bg-accent-soft disabled:opacity-50"
                           title="Nạp file này vào khung File nguồn bên trái để xem hoặc xử lý tiếp"
                         >
                           <ArrowUpLeft className="h-3 w-3" />
@@ -2467,7 +2467,7 @@ export function MediaToolsPage({
                       <button
                         type="button"
                         onClick={() => api.openLocalFile(item.output.output_path)}
-                        className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                        className="inline-flex items-center gap-1 rounded border border-line bg-card px-2 py-1 text-[11px] font-medium text-ink-secondary hover:bg-hover"
                       >
                         <ExternalLink className="h-3 w-3" />
                         Mở
@@ -2475,7 +2475,7 @@ export function MediaToolsPage({
                       <button
                         type="button"
                         onClick={() => api.revealInFolder(item.output.output_path)}
-                        className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                        className="inline-flex items-center gap-1 rounded border border-line bg-card px-2 py-1 text-[11px] font-medium text-ink-secondary hover:bg-hover"
                       >
                         <FolderOpen className="h-3 w-3" />
                         Thư mục
@@ -2525,17 +2525,17 @@ export function MediaToolsPage({
           activeSimStart !== null ? activeSimStart + mergeCurrentTime : null;
 
         return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
+        <div className="rounded-2xl border border-line bg-card p-3.5 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-indigo-600 text-white">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-accent text-inverse">
                 <Layers className="h-3.5 w-3.5" />
               </span>
               <div>
-                <h3 className="text-xs font-bold text-slate-900">
+                <h3 className="text-xs font-bold text-ink">
                   Dải Storyboard ghép nối ({mergeQueue.length} clip)
                   {displayTotalDur != null && displayTotalDur > 0 && (
-                    <span className="ml-2 font-mono text-[11px] font-semibold text-indigo-600">
+                    <span className="ml-2 font-mono text-[11px] font-semibold text-accent-text">
                       {isShowingMerged
                         ? `${formatDuration(mergeCurrentTime)} / ${formatDuration(displayTotalDur)}`
                         : simulatedGlobalTime != null
@@ -2544,7 +2544,7 @@ export function MediaToolsPage({
                     </span>
                   )}
                 </h3>
-                <p className="line-clamp-1 text-[11px] text-slate-500">
+                <p className="line-clamp-1 text-[11px] text-ink-muted">
                   {activeMergedIdx >= 0
                     ? `Đang phát clip #${activeMergedIdx + 1} (${mergeQueue[activeMergedIdx]?.name}) — bấm vào clip hoặc thanh tiến trình để tua.`
                     : isShowingMerged
@@ -2566,7 +2566,7 @@ export function MediaToolsPage({
                       mergeTimelineEntries[0]?.startOffset ?? null
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-card px-2.5 py-1 text-xs font-semibold text-accent-text hover:bg-accent-soft"
                 >
                   Xem thử nối tiếp
                 </button>
@@ -2575,7 +2575,7 @@ export function MediaToolsPage({
                 <button
                   type="button"
                   onClick={() => setMergePreviewPath(mergedPath)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                  className="inline-flex items-center gap-1 rounded-lg border border-success-border bg-success-soft px-2.5 py-1 text-xs font-semibold text-success-text hover:bg-success-soft-hover"
                 >
                   Xem thành phẩm
                 </button>
@@ -2584,7 +2584,7 @@ export function MediaToolsPage({
                 type="button"
                 disabled={taskId !== null}
                 onClick={() => void handlePickMergeVideos()}
-                className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-text hover:bg-accent-soft-hover disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Thêm clip
@@ -2640,10 +2640,10 @@ export function MediaToolsPage({
                   key={item.id}
                   className={`flex w-56 shrink-0 flex-col justify-between rounded-xl border p-2.5 transition ${
                     isPreviewing
-                      ? "border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-200"
+                      ? "border-accent bg-accent-soft/60 ring-2 ring-accent-border"
                       : isFinished
-                      ? "border-emerald-300 bg-emerald-50/30"
-                      : "border-slate-200 bg-slate-50/70 hover:border-slate-300"
+                      ? "border-success-border bg-success-soft/30"
+                      : "border-line bg-subtle/70 hover:border-line-strong"
                   }`}
                 >
                   <button
@@ -2660,31 +2660,31 @@ export function MediaToolsPage({
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span
-                        className={`inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold text-white ${
-                          isFinished ? "bg-emerald-600" : "bg-indigo-600"
+                        className={`inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold text-inverse ${
+                          isFinished ? "bg-success" : "bg-accent"
                         }`}
                       >
                         #{idx + 1}
                       </span>
                       {startOffset !== null && endOffset !== null ? (
-                        <span className="font-mono text-[10px] font-semibold text-slate-500">
+                        <span className="font-mono text-[10px] font-semibold text-ink-muted">
                           {formatDuration(startOffset)} →{" "}
                           {formatDuration(endOffset)}
                         </span>
                       ) : item.durationSecs != null ? (
-                        <span className="font-mono text-[10px] text-slate-500">
+                        <span className="font-mono text-[10px] text-ink-muted">
                           {formatDuration(item.durationSecs)}
                         </span>
                       ) : isPreviewing ? (
-                        <span className="text-[10px] font-semibold text-indigo-700">
+                        <span className="text-[10px] font-semibold text-accent-text">
                           Đang xem
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-1.5 truncate text-xs font-semibold text-slate-900">
+                    <p className="mt-1.5 truncate text-xs font-semibold text-ink">
                       {item.name}
                     </p>
-                    <p className="truncate text-[10px] text-slate-400">
+                    <p className="truncate text-[10px] text-ink-subtle">
                       {item.path}
                     </p>
                   </button>
@@ -2754,7 +2754,7 @@ export function MediaToolsPage({
                           }
                         }
                       }}
-                      className="h-2 w-full cursor-pointer overflow-hidden rounded-full bg-slate-200"
+                      className="h-2 w-full cursor-pointer overflow-hidden rounded-full bg-line"
                       title={
                         clipDur
                           ? "Bấm vào thanh tiến trình để tua trong clip này"
@@ -2763,12 +2763,12 @@ export function MediaToolsPage({
                     >
                       <div
                         className={`h-full rounded-full transition-[width] duration-150 ${
-                          isFinished ? "bg-emerald-500" : "bg-indigo-600"
+                          isFinished ? "bg-success" : "bg-accent"
                         }`}
                         style={{ width: `${clipPct}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between font-mono text-[9px] text-slate-500">
+                    <div className="flex items-center justify-between font-mono text-[9px] text-ink-muted">
                       <span>
                         {isActiveInMerged && startOffset !== null
                           ? `${formatDuration(mergeCurrentTime - startOffset)} / ${formatDuration(clipDur ?? 0)}`
@@ -2781,20 +2781,20 @@ export function MediaToolsPage({
                           : "--:--"}
                       </span>
                       {isActiveInMerged && displayTotalDur != null && (
-                        <span className="font-semibold text-indigo-600">
+                        <span className="font-semibold text-accent-text">
                           {Math.round(clipPct)}%
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="mt-2 flex items-center justify-between border-t border-slate-200/80 pt-2">
+                  <div className="mt-2 flex items-center justify-between border-t border-line/80 pt-2">
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         disabled={idx === 0 || taskId !== null}
                         onClick={() => moveMergeItem(idx, -1)}
-                        className="rounded border border-slate-200 bg-white p-1 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40"
+                        className="rounded border border-line bg-card p-1 text-ink-secondary hover:bg-accent-soft hover:text-accent-text disabled:opacity-40"
                         title="Chuyển sang trái"
                         aria-label="Chuyển sang trái"
                       >
@@ -2806,7 +2806,7 @@ export function MediaToolsPage({
                           idx === mergeQueue.length - 1 || taskId !== null
                         }
                         onClick={() => moveMergeItem(idx, 1)}
-                        className="rounded border border-slate-200 bg-white p-1 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40"
+                        className="rounded border border-line bg-card p-1 text-ink-secondary hover:bg-accent-soft hover:text-accent-text disabled:opacity-40"
                         title="Chuyển sang phải"
                         aria-label="Chuyển sang phải"
                       >
@@ -2817,7 +2817,7 @@ export function MediaToolsPage({
                       type="button"
                       disabled={taskId !== null}
                       onClick={() => removeMergeItem(item.id)}
-                      className="rounded border border-slate-200 bg-white p-1 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+                      className="rounded border border-line bg-card p-1 text-ink-muted hover:border-danger-border hover:bg-danger-soft hover:text-danger-text disabled:opacity-40"
                       title="Xóa khỏi dải ghép"
                       aria-label="Xóa khỏi dải ghép"
                     >
@@ -2832,7 +2832,7 @@ export function MediaToolsPage({
               type="button"
               disabled={taskId !== null}
               onClick={() => void handlePickMergeVideos()}
-              className="flex min-h-[120px] w-40 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 px-3 text-xs font-semibold text-slate-500 transition hover:border-indigo-400 hover:bg-indigo-50/40 hover:text-indigo-700 disabled:opacity-50"
+              className="flex min-h-[120px] w-40 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line-strong bg-subtle/50 px-3 text-xs font-semibold text-ink-muted transition hover:border-accent-border-strong hover:bg-accent-soft/40 hover:text-accent-text disabled:opacity-50"
             >
               <Plus className="h-5 w-5" />
               <span>Thêm video</span>

@@ -86,21 +86,21 @@ export function RubricPromptPreview({
   }
 
   return (
-    <div className="rounded-xl border border-indigo-200 bg-white p-4 shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+    <div className="rounded-xl border border-accent-border bg-card p-4 shadow-xs">
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line-subtle pb-3">
         <div>
-          <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Eye className="h-4 w-4 text-indigo-600" />
+          <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
+            <Eye className="h-4 w-4 text-accent-text" />
             Xem trước mẫu Prompt sẽ gửi cho Gemini AI
           </h3>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-ink-muted">
             Kiểm tra chính xác nội dung rubric (cách tính điểm, trọng số, mô tả mức đạt) khi ghép vào prompt thật.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {loading && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-accent-text">
               <Loader2 className="h-3 w-3 animate-spin" />
               Đang dựng prompt...
             </span>
@@ -114,11 +114,11 @@ export function RubricPromptPreview({
                   `${parts.system_instruction}\n\n${parts.user_prompt}`.trim()
                 )
               }
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-ink-secondary hover:bg-hover"
             >
               {copiedKey === "all" ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <Check className="h-3.5 w-3.5 text-success-text" />
                   Đã chép toàn bộ
                 </>
               ) : (
@@ -132,7 +132,7 @@ export function RubricPromptPreview({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-ink-secondary hover:bg-hover"
           >
             <X className="h-3.5 w-3.5" />
             Đóng
@@ -143,7 +143,7 @@ export function RubricPromptPreview({
       {/* Controls */}
       <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
         <div>
-          <label className="block text-[11px] font-semibold text-slate-600">
+          <label className="block text-[11px] font-semibold text-ink-secondary">
             Nguồn Rubric xem trước
           </label>
           <SelectField
@@ -170,7 +170,7 @@ export function RubricPromptPreview({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-600">
+          <label className="block text-[11px] font-semibold text-ink-secondary">
             Cấu hình Prompt
           </label>
           <SelectField
@@ -187,7 +187,7 @@ export function RubricPromptPreview({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-600">
+          <label className="block text-[11px] font-semibold text-ink-secondary">
             Loại bài nói
           </label>
           <SelectField
@@ -203,7 +203,7 @@ export function RubricPromptPreview({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-600">
+          <label className="block text-[11px] font-semibold text-ink-secondary">
             Ngôn ngữ nhận xét
           </label>
           <SelectField
@@ -219,7 +219,7 @@ export function RubricPromptPreview({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-600">
+          <label className="block text-[11px] font-semibold text-ink-secondary">
             Tên học sinh mẫu
           </label>
           <input
@@ -227,12 +227,12 @@ export function RubricPromptPreview({
             value={studentNames}
             onChange={(e) => setStudentNames(e.target.value)}
             placeholder="Trống = AI tự phát hiện"
-            className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1 text-xs focus:border-indigo-400 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-line px-2 py-1 text-xs focus:border-accent focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-600">
+          <label className="block text-[11px] font-semibold text-ink-secondary">
             Yêu cầu bổ sung mẫu
           </label>
           <input
@@ -240,61 +240,61 @@ export function RubricPromptPreview({
             value={extraInstructions}
             onChange={(e) => setExtraInstructions(e.target.value)}
             placeholder="VD: Chú ý âm cuối -s/-ed"
-            className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1 text-xs focus:border-indigo-400 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-line px-2 py-1 text-xs focus:border-accent focus:outline-none"
           />
         </div>
       </div>
 
       {err && (
-        <div className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="mt-3 rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger-text">
           ⚠️ {err}
         </div>
       )}
 
       {parts && (
         <div className="mt-3 grid gap-3 lg:grid-cols-12">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 lg:col-span-4">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-indigo-700">
+          <div className="rounded-xl border border-line bg-subtle/60 p-3 lg:col-span-4">
+            <div className="flex items-center justify-between gap-2 border-b border-line pb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-accent-text">
                 1. systemInstruction
               </span>
               <button
                 type="button"
                 onClick={() => copyText("sys", parts.system_instruction)}
-                className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                className="inline-flex items-center gap-1 rounded border border-line bg-card px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:bg-hover"
               >
                 {copiedKey === "sys" ? (
-                  <Check className="h-3 w-3 text-emerald-600" />
+                  <Check className="h-3 w-3 text-success-text" />
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
                 {copiedKey === "sys" ? "Đã chép" : "Chép"}
               </button>
             </div>
-            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-slate-700">
+            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-ink-secondary">
               {parts.system_instruction || "(Trống)"}
             </pre>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 lg:col-span-8">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-indigo-700">
+          <div className="rounded-xl border border-line bg-subtle/60 p-3 lg:col-span-8">
+            <div className="flex items-center justify-between gap-2 border-b border-line pb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-accent-text">
                 2. Nội dung Prompt chấm bài (gồm Rubric chi tiết gửi AI)
               </span>
               <button
                 type="button"
                 onClick={() => copyText("user", parts.user_prompt)}
-                className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                className="inline-flex items-center gap-1 rounded border border-line bg-card px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:bg-hover"
               >
                 {copiedKey === "user" ? (
-                  <Check className="h-3 w-3 text-emerald-600" />
+                  <Check className="h-3 w-3 text-success-text" />
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
                 {copiedKey === "user" ? "Đã chép" : "Chép"}
               </button>
             </div>
-            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-slate-700">
+            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-ink-secondary">
               {parts.user_prompt}
             </pre>
           </div>

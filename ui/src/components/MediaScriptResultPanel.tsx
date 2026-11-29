@@ -124,39 +124,39 @@ export function MediaScriptResultPanel({
   onUpdateSegmentAt,
 }: MediaScriptResultPanelProps) {
   return (
-    <div className="space-y-3 rounded-xl border border-indigo-200 bg-white p-4 shadow-xs">
+    <div className="space-y-3 rounded-xl border border-accent-border bg-card p-4 shadow-xs">
       {/* Saved files banner */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle pb-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-bold text-emerald-800">
+            <span className="text-sm font-bold text-success-strong">
               ✅ Đã tạo Script: {scriptResult.script_output.file_name}
             </span>
-            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text">
               {scriptResult.transcript.detected_language}
             </span>
             {scriptResult.reused_upload_cache && (
-              <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700">
+              <span className="rounded-full bg-info-soft px-2 py-0.5 text-[11px] font-medium text-info-text">
                 Dùng lại audio đã upload
               </span>
             )}
           </div>
           {scriptResult.transcript.summary && (
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-ink-secondary">
               {scriptResult.transcript.summary}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-muted">
             <span>
               Script:{" "}
-              <strong className="text-slate-700">
+              <strong className="text-ink-secondary">
                 {scriptResult.script_output.output_path}
               </strong>
             </span>
             {scriptResult.mp3_output && (
               <span>
                 MP3:{" "}
-                <strong className="text-slate-700">
+                <strong className="text-ink-secondary">
                   {scriptResult.mp3_output.file_name}
                 </strong>{" "}
                 ({scriptResult.mp3_output.size_mb.toFixed(2)} MB)
@@ -171,7 +171,7 @@ export function MediaScriptResultPanel({
             onClick={() =>
               api.openLocalFile(scriptResult.script_output.output_path)
             }
-            className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-inverse hover:bg-accent-hover"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             Mở Script
@@ -181,7 +181,7 @@ export function MediaScriptResultPanel({
             onClick={() =>
               api.revealInFolder(scriptResult.script_output.output_path)
             }
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-hover"
           >
             <FolderOpen className="h-3.5 w-3.5" />
             Thư mục
@@ -192,7 +192,7 @@ export function MediaScriptResultPanel({
               onClick={() =>
                 api.openLocalFile(scriptResult.mp3_output!.output_path)
               }
-              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+              className="inline-flex items-center gap-1 rounded-lg border border-success-border bg-success-soft px-2.5 py-1.5 text-xs font-semibold text-success-text hover:bg-success-soft-hover"
             >
               <Music className="h-3.5 w-3.5" />
               Mở MP3
@@ -207,11 +207,11 @@ export function MediaScriptResultPanel({
           <button
             type="button"
             onClick={onCopyScriptMarkdown}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-hover"
           >
             {copiedMd ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <Check className="h-3.5 w-3.5 text-success-text" />
                 Đã chép Markdown
               </>
             ) : (
@@ -227,15 +227,15 @@ export function MediaScriptResultPanel({
             onClick={onSaveUpdatedMarkdown}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
               scriptDirty
-                ? "border-amber-500 bg-amber-500 text-white shadow-sm ring-2 ring-amber-200 hover:bg-amber-600"
-                : "border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+                ? "border-warning-border bg-warning text-inverse shadow-sm ring-2 ring-warning-border hover:bg-warning-hover"
+                : "border-accent-border bg-accent-soft text-accent-text hover:bg-accent-soft-hover"
             }`}
             title="Ghi đè lại file đã lưu sau khi chỉnh sửa script"
           >
             <Download className="h-3.5 w-3.5" />
             {scriptDirty ? "Lưu thay đổi vào file" : "Lưu cập nhật file"}
             {scriptDirty && (
-              <span className="rounded bg-white/25 px-1.5 py-0.5 text-[10px] font-bold">
+              <span className="rounded bg-card/25 px-1.5 py-0.5 text-[10px] font-bold">
                 Chưa lưu
               </span>
             )}
@@ -244,7 +244,7 @@ export function MediaScriptResultPanel({
             type="button"
             disabled={exportBusy}
             onClick={() => onExportScriptAs("srt")}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-hover disabled:opacity-50"
           >
             Xuất phụ đề .srt
           </button>
@@ -252,42 +252,42 @@ export function MediaScriptResultPanel({
             type="button"
             disabled={exportBusy}
             onClick={() => onExportScriptAs("txt")}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-hover disabled:opacity-50"
           >
             Xuất .txt
           </button>
         </div>
 
         <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-subtle" />
           <input
             type="text"
             value={scriptSearch}
             onChange={(e) => setScriptSearch(e.target.value)}
             placeholder="Tìm trong lời thoại..."
-            className="w-full rounded-lg border border-slate-200 py-1.5 pl-8 pr-2.5 text-xs focus:border-indigo-400 focus:outline-none"
+            className="w-full rounded-lg border border-line py-1.5 pl-8 pr-2.5 text-xs focus:border-accent focus:outline-none"
           />
         </div>
       </div>
 
       {exportNotice && (
-        <div className="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
+        <div className="rounded-lg bg-success-soft px-3 py-1.5 text-xs font-medium text-success-strong">
           ✅ {exportNotice}
         </div>
       )}
 
       {/* Quick Speaker Rename & Role Editor */}
       {scriptResult.transcript.speakers.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-            <Users className="h-3.5 w-3.5 text-indigo-600" />
+        <div className="rounded-xl border border-line bg-subtle/80 p-3">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-ink-secondary">
+            <Users className="h-3.5 w-3.5 text-accent-text" />
             Người nói được nhận diện (sửa tên/vai trò để cập nhật cả script):
           </div>
           <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {scriptResult.transcript.speakers.map((sp) => (
               <div
                 key={sp.id}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1.5"
+                className="flex items-center gap-1.5 rounded-lg border border-line bg-card p-1.5"
               >
                 <SelectField
                   size="xs"
@@ -308,11 +308,11 @@ export function MediaScriptResultPanel({
                     onSpeakerChange(sp.id, e.target.value, sp.role)
                   }
                   aria-label={`Tên hiển thị của ${sp.id}`}
-                  className="min-w-0 flex-1 rounded border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-800 focus:border-indigo-400 focus:outline-none"
+                  className="min-w-0 flex-1 rounded border border-line px-2 py-1 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
                 />
                 {!sp.name_confident && (
                   <span
-                    className="shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700"
+                    className="shrink-0 rounded bg-warning-soft px-1.5 py-0.5 text-[10px] font-medium text-warning-text"
                     title="AI đặt nhãn tạm vì chưa nghe rõ tên thật"
                   >
                     Tạm
@@ -326,20 +326,20 @@ export function MediaScriptResultPanel({
 
       {/* Embed Script into Video Panel */}
       {hasVideoSource && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3">
+        <div className="rounded-xl border border-accent-border bg-accent-soft/40 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-950">
-              <Film className="h-4 w-4 text-indigo-600" />
+            <div className="flex items-center gap-1.5 text-xs font-bold text-accent-strong">
+              <Film className="h-4 w-4 text-accent-text" />
               Ghép Script hiện tại vào Video (Xuất MP4 có phụ đề)
             </div>
-            <span className="text-[11px] text-indigo-700">
+            <span className="text-[11px] text-accent-text">
               Dùng trực tiếp nội dung bạn vừa chỉnh sửa bên dưới
             </span>
           </div>
           <div className="mt-2.5 space-y-2.5">
             <div className="grid gap-2.5 sm:grid-cols-2">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700">
+                <label className="block text-[11px] font-semibold text-ink-secondary">
                   Kiểu ghép phụ đề
                 </label>
                 <SelectField
@@ -368,7 +368,7 @@ export function MediaScriptResultPanel({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700">
+                <label className="block text-[11px] font-semibold text-ink-secondary">
                   Font chữ Google (Tiếng Việt &amp; Icon)
                 </label>
                 <SelectField
@@ -400,9 +400,9 @@ export function MediaScriptResultPanel({
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-white p-2.5 shadow-2xs">
+            <div className="rounded-lg border border-line bg-card p-2.5 shadow-2xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-slate-700">
+                <span className="text-[11px] font-semibold text-ink-secondary">
                   Thành phần hiển thị trên phụ đề (đồng bộ Xem trước &amp; Video):
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -415,7 +415,7 @@ export function MediaScriptResultPanel({
                       setShowSubTranslation(true);
                       setShowSubGrammar(true);
                     }}
-                    className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-100"
+                    className="rounded-md border border-accent-border bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent-text hover:bg-accent-soft-hover"
                   >
                     Hiện đầy đủ
                   </button>
@@ -428,7 +428,7 @@ export function MediaScriptResultPanel({
                       setShowSubTranslation(false);
                       setShowSubGrammar(false);
                     }}
-                    className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:bg-slate-100"
+                    className="rounded-md border border-line bg-subtle px-2 py-0.5 text-[10px] font-semibold text-ink-secondary hover:bg-hover"
                   >
                     Chỉ lời thoại sạch
                   </button>
@@ -471,8 +471,8 @@ export function MediaScriptResultPanel({
                     key={item.id}
                     className={`inline-flex cursor-pointer select-none items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
                       item.checked
-                        ? "border-indigo-300 bg-indigo-50 text-indigo-800 shadow-2xs"
-                        : "border-slate-200 bg-slate-50/70 text-slate-500 hover:border-slate-300 hover:bg-slate-100"
+                        ? "border-accent-border-strong bg-accent-soft text-accent-strong shadow-2xs"
+                        : "border-line bg-subtle/70 text-ink-muted hover:border-line-strong hover:bg-hover"
                     }`}
                   >
                     <input
@@ -484,8 +484,8 @@ export function MediaScriptResultPanel({
                     <span
                       className={`inline-flex h-3.5 w-3.5 items-center justify-center rounded border transition ${
                         item.checked
-                          ? "border-indigo-600 bg-indigo-600 text-white"
-                          : "border-slate-300 bg-white text-transparent"
+                          ? "border-accent bg-accent text-inverse"
+                          : "border-line-strong bg-card text-transparent"
                       }`}
                     >
                       <Check className="h-2.5 w-2.5 stroke-[3]" />
@@ -495,18 +495,18 @@ export function MediaScriptResultPanel({
                 ))}
               </div>
               {burnMode === "hardsub" && (
-                <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-2">
-                  <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-slate-700">
+                <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-line-subtle pt-2">
+                  <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-ink-secondary">
                     <input
                       type="checkbox"
                       checked={enhanceExportAudio}
                       onChange={(e) => setEnhanceExportAudio(e.target.checked)}
-                      className="rounded border-slate-300"
+                      className="rounded border-line-strong"
                     />
                     <span>Lọc tạp âm &amp; cân bằng giọng nói khi ghép phụ đề</span>
                   </label>
                   {hasVideoAdjustments && (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                    <span className="rounded-full bg-warning-soft-hover px-2 py-0.5 text-[10px] font-semibold text-warning-strong">
                       Đang áp dụng chỉnh sáng/tối từ Player
                     </span>
                   )}
@@ -515,7 +515,7 @@ export function MediaScriptResultPanel({
             </div>
 
             {scriptDirty && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-xs text-warning-strong">
                 <span>
                   Script vừa có chỉnh sửa chưa lưu ra file. Hãy lưu lại để đồng bộ với video xuất ra.
                 </span>
@@ -523,7 +523,7 @@ export function MediaScriptResultPanel({
                   type="button"
                   disabled={exportBusy}
                   onClick={onSaveUpdatedMarkdown}
-                  className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-600 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-md bg-warning px-2.5 py-1 text-[11px] font-bold text-inverse hover:bg-warning-hover disabled:opacity-50"
                 >
                   <Download className="h-3 w-3" />
                   Lưu file ngay
@@ -535,8 +535,8 @@ export function MediaScriptResultPanel({
               <span
                 className={`text-[11px] ${
                   !showSubText && !showSubTranslation && !showSubGrammar
-                    ? "font-medium text-rose-600"
-                    : "text-slate-500"
+                    ? "font-medium text-danger-text"
+                    : "text-ink-muted"
                 }`}
               >
                 {!showSubText && !showSubTranslation && !showSubGrammar
@@ -554,7 +554,7 @@ export function MediaScriptResultPanel({
                   scriptResult.transcript.segments.length === 0 ||
                   (!showSubText && !showSubTranslation && !showSubGrammar)
                 }
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-bold text-inverse hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Film className="h-3.5 w-3.5" />
                 Xuất Video + Script
@@ -578,13 +578,13 @@ export function MediaScriptResultPanel({
       {/* Segments Timeline List with Inline Editor */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold text-slate-700">
+          <span className="text-xs font-bold text-ink-secondary">
             Lời thoại chi tiết ({scriptResult.transcript.segments.length} câu — bấm biểu tượng bút để sửa từng câu)
           </span>
           <button
             type="button"
             onClick={() => onInsertSegmentAfter(null)}
-            className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
+            className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-text hover:bg-accent-soft-hover"
           >
             <Plus className="h-3.5 w-3.5" />
             Thêm câu thoại
@@ -592,7 +592,7 @@ export function MediaScriptResultPanel({
         </div>
 
         {filteredSegments.length === 0 ? (
-          <p className="rounded-lg bg-slate-50 py-6 text-center text-xs text-slate-500">
+          <p className="rounded-lg bg-subtle py-6 text-center text-xs text-ink-muted">
             Không có đoạn hội thoại nào khớp với bộ lọc hiện tại.
           </p>
         ) : (
@@ -609,10 +609,10 @@ export function MediaScriptResultPanel({
                 key={`seg-${originalIdx}`}
                 className={`rounded-xl border p-3 transition ${
                   isPlayingNow
-                    ? "border-indigo-500 bg-indigo-50/40 ring-2 ring-indigo-200"
+                    ? "border-accent bg-accent-soft/40 ring-2 ring-accent-border"
                     : isEditing
-                    ? "border-indigo-300 bg-white shadow-xs"
-                    : "border-slate-200 bg-slate-50/50 hover:border-indigo-200 hover:bg-white"
+                    ? "border-accent-border-strong bg-card shadow-xs"
+                    : "border-line bg-subtle/50 hover:border-accent-border hover:bg-hover"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -621,7 +621,7 @@ export function MediaScriptResultPanel({
                       type="button"
                       onClick={() => onSeekPlayerTo(seg.start_time)}
                       title={`Tua player cột trái tới ${seg.start_time} và phát`}
-                      className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
+                      className="inline-flex items-center gap-1 rounded-md border border-accent-border bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-text hover:bg-accent-soft-hover"
                     >
                       <Play className="h-2.5 w-2.5 fill-current" />
                       {timeLabel}
@@ -631,11 +631,11 @@ export function MediaScriptResultPanel({
                     >
                       {roleInfo.label}
                     </span>
-                    <span className="text-xs font-bold text-slate-900">
+                    <span className="text-xs font-bold text-ink">
                       {seg.speaker_label}
                     </span>
                     {isPlayingNow && (
-                      <span className="rounded bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      <span className="rounded bg-accent px-1.5 py-0.5 text-[10px] font-bold text-inverse">
                         Đang phát
                       </span>
                     )}
@@ -649,8 +649,8 @@ export function MediaScriptResultPanel({
                       }
                       className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
                         isEditing
-                          ? "border-indigo-500 bg-indigo-600 text-white"
-                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                          ? "border-accent bg-accent text-inverse"
+                          : "border-line bg-card text-ink-secondary hover:bg-hover"
                       }`}
                       title={
                         isEditing
@@ -673,7 +673,7 @@ export function MediaScriptResultPanel({
                     <button
                       type="button"
                       onClick={() => onInsertSegmentAfter(originalIdx)}
-                      className="rounded-md border border-slate-200 bg-white p-1 text-slate-500 hover:bg-indigo-50 hover:text-indigo-700"
+                      className="rounded-md border border-line bg-card p-1 text-ink-muted hover:bg-accent-soft hover:text-accent-text"
                       title="Chèn thêm câu thoại ngay dưới dòng này"
                     >
                       <Plus className="h-3 w-3" />
@@ -683,7 +683,7 @@ export function MediaScriptResultPanel({
                         type="button"
                         disabled={!ffmpegAvailable || isTaskBusy}
                         onClick={() => onExportSegmentClip(originalIdx)}
-                        className="rounded-md border border-slate-200 bg-white p-1 text-slate-500 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md border border-line bg-card p-1 text-ink-muted hover:border-accent-border hover:bg-accent-soft hover:text-accent-text disabled:cursor-not-allowed disabled:opacity-40"
                         title="Cắt riêng clip video cho câu thoại này"
                         aria-label="Cắt clip câu thoại"
                       >
@@ -693,7 +693,7 @@ export function MediaScriptResultPanel({
                     <button
                       type="button"
                       onClick={() => onDeleteSegmentAt(originalIdx)}
-                      className="rounded-md border border-slate-200 bg-white p-1 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-md border border-line bg-card p-1 text-ink-muted hover:border-danger-border hover:bg-danger-soft hover:text-danger-text"
                       title="Xóa dòng thoại này"
                     >
                       <Trash2 className="h-3 w-3" />
@@ -702,10 +702,10 @@ export function MediaScriptResultPanel({
                 </div>
 
                 {isEditing ? (
-                  <div className="mt-2.5 space-y-2 border-t border-slate-100 pt-2.5">
+                  <div className="mt-2.5 space-y-2 border-t border-line-subtle pt-2.5">
                     <div className="grid gap-2 sm:grid-cols-12">
                       <div className="sm:col-span-4">
-                        <label className="block text-[10px] font-semibold text-slate-600">
+                        <label className="block text-[10px] font-semibold text-ink-secondary">
                           Chọn người nói
                         </label>
                         <SelectField
@@ -737,7 +737,7 @@ export function MediaScriptResultPanel({
 
                       <div className="sm:col-span-4">
                         <div className="flex items-center justify-between">
-                          <label className="text-[10px] font-semibold text-slate-600">
+                          <label className="text-[10px] font-semibold text-ink-secondary">
                             Bắt đầu
                           </label>
                           <button
@@ -745,7 +745,7 @@ export function MediaScriptResultPanel({
                             onClick={() =>
                               onCaptureSegmentTime(originalIdx, "start_time")
                             }
-                            className="text-[10px] font-semibold text-indigo-600 hover:underline"
+                            className="text-[10px] font-semibold text-accent-text hover:underline"
                           >
                             Lấy giờ Player
                           </button>
@@ -758,13 +758,13 @@ export function MediaScriptResultPanel({
                               start_time: e.target.value,
                             })
                           }
-                          className="mt-0.5 w-full rounded-md border border-slate-200 px-2 py-1 font-mono text-xs focus:border-indigo-400 focus:outline-none"
+                          className="mt-0.5 w-full rounded-md border border-line px-2 py-1 font-mono text-xs focus:border-accent focus:outline-none"
                         />
                       </div>
 
                       <div className="sm:col-span-4">
                         <div className="flex items-center justify-between">
-                          <label className="text-[10px] font-semibold text-slate-600">
+                          <label className="text-[10px] font-semibold text-ink-secondary">
                             Kết thúc
                           </label>
                           <button
@@ -772,7 +772,7 @@ export function MediaScriptResultPanel({
                             onClick={() =>
                               onCaptureSegmentTime(originalIdx, "end_time")
                             }
-                            className="text-[10px] font-semibold text-indigo-600 hover:underline"
+                            className="text-[10px] font-semibold text-accent-text hover:underline"
                           >
                             Lấy giờ Player
                           </button>
@@ -785,13 +785,13 @@ export function MediaScriptResultPanel({
                               end_time: e.target.value,
                             })
                           }
-                          className="mt-0.5 w-full rounded-md border border-slate-200 px-2 py-1 font-mono text-xs focus:border-indigo-400 focus:outline-none"
+                          className="mt-0.5 w-full rounded-md border border-line px-2 py-1 font-mono text-xs focus:border-accent focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-semibold text-slate-600">
+                      <label className="block text-[10px] font-semibold text-ink-secondary">
                         Nội dung lời nói
                       </label>
                       <textarea
@@ -803,7 +803,7 @@ export function MediaScriptResultPanel({
                           })
                         }
                         placeholder="Nhập lời nói chuẩn..."
-                        className="mt-0.5 w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-sm focus:border-indigo-400 focus:outline-none"
+                        className="mt-0.5 w-full rounded-md border border-line px-2.5 py-1.5 text-sm focus:border-accent focus:outline-none"
                       />
                       <SubtitleIconQuickBar
                         label="Chèn icon"
@@ -816,7 +816,7 @@ export function MediaScriptResultPanel({
 
                     <div className="grid gap-2 sm:grid-cols-2">
                       <div>
-                        <label className="block text-[10px] font-semibold text-slate-600">
+                        <label className="block text-[10px] font-semibold text-ink-secondary">
                           Bản dịch tiếng Việt (tùy chọn)
                         </label>
                         <input
@@ -828,11 +828,11 @@ export function MediaScriptResultPanel({
                             })
                           }
                           placeholder="Dịch nghĩa..."
-                          className="mt-0.5 w-full rounded-md border border-slate-200 px-2 py-1 text-xs focus:border-indigo-400 focus:outline-none"
+                          className="mt-0.5 w-full rounded-md border border-line px-2 py-1 text-xs focus:border-accent focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold text-slate-600">
+                        <label className="block text-[10px] font-semibold text-ink-secondary">
                           Gợi ý sửa lỗi / Nhận xét (tùy chọn)
                         </label>
                         <input
@@ -844,7 +844,7 @@ export function MediaScriptResultPanel({
                             })
                           }
                           placeholder="VD: Nên dùng 'went' thay vì 'go'..."
-                          className="mt-0.5 w-full rounded-md border border-slate-200 px-2 py-1 text-xs focus:border-indigo-400 focus:outline-none"
+                          className="mt-0.5 w-full rounded-md border border-line px-2 py-1 text-xs focus:border-accent focus:outline-none"
                         />
                         <SubtitleIconQuickBar
                           label="Icon sửa lỗi"
@@ -860,22 +860,22 @@ export function MediaScriptResultPanel({
                   </div>
                 ) : (
                   <>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-800">
+                    <p className="mt-1.5 text-sm leading-relaxed text-ink">
                       {seg.text || (
-                        <span className="italic text-slate-400">
+                        <span className="italic text-ink-subtle">
                           (Chưa có lời thoại — bấm Sửa để nhập)
                         </span>
                       )}
                     </p>
 
                     {seg.translation.trim() && (
-                      <p className="mt-1 text-xs italic text-slate-600">
+                      <p className="mt-1 text-xs italic text-ink-secondary">
                         Dịch: {seg.translation}
                       </p>
                     )}
 
                     {seg.grammar_note.trim() && (
-                      <div className="mt-1.5 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-xs text-amber-900">
+                      <div className="mt-1.5 rounded-lg border border-warning-border bg-warning-soft/70 px-2.5 py-1.5 text-xs text-warning-strong">
                         💡 <strong>Gợi ý sửa:</strong> {seg.grammar_note}
                       </div>
                     )}

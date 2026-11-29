@@ -201,8 +201,8 @@ export const LocalMediaPlayer = forwardRef<
         <div
           className={
             isPortrait
-              ? "flex justify-center overflow-hidden rounded-lg bg-slate-950"
-              : "overflow-hidden rounded-lg bg-black"
+              ? "flex justify-center overflow-hidden rounded-lg bg-media"
+              : "overflow-hidden rounded-lg bg-media"
           }
         >
           <video
@@ -236,12 +236,12 @@ export const LocalMediaPlayer = forwardRef<
       )}
 
       {errorMsg && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-xs text-warning-strong">
           <div className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" />
             <div>
               <p className="font-medium">{errorMsg}</p>
-              <p className="text-[11px] text-amber-700">
+              <p className="text-[11px] text-warning-text">
                 Bạn vẫn có thể chấm điểm / xử lý FFmpeg bình thường hoặc mở bằng trình phát của hệ thống.
               </p>
             </div>
@@ -254,7 +254,7 @@ export const LocalMediaPlayer = forwardRef<
                 setRetriedAuth(false);
                 setReloadKey((k) => k + 1);
               }}
-              className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
+              className="inline-flex items-center gap-1 rounded-md border border-warning-border bg-card px-2 py-1 text-[11px] font-semibold text-warning-strong hover:bg-warning-soft-hover"
             >
               <RefreshCw className="h-3 w-3" />
               Thử lại
@@ -262,7 +262,7 @@ export const LocalMediaPlayer = forwardRef<
             <button
               type="button"
               onClick={() => void api.openLocalFile(path)}
-              className="inline-flex items-center gap-1 rounded-md bg-amber-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-800"
+              className="inline-flex items-center gap-1 rounded-md bg-warning-hover px-2.5 py-1 text-[11px] font-semibold text-inverse hover:bg-warning-hover"
             >
               <ExternalLink className="h-3 w-3" />
               Mở trình phát ngoài

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
+import { Button } from "./ui";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -40,23 +41,17 @@ export function ConfirmDialog({
 
   if (!open) return null;
 
-  const confirmBtnClass =
-    tone === "danger"
-      ? "bg-rose-600 text-white hover:bg-rose-700"
-      : tone === "warning"
-      ? "bg-amber-600 text-white hover:bg-amber-700"
-      : "bg-indigo-600 text-white hover:bg-indigo-700";
-
   const iconWrapClass =
     tone === "danger"
-      ? "bg-rose-50 text-rose-600 border-rose-200"
+      ? "border-danger-border bg-danger-soft text-danger-text"
       : tone === "warning"
-      ? "bg-amber-50 text-amber-600 border-amber-200"
-      : "bg-indigo-50 text-indigo-600 border-indigo-200";
+        ? "border-warning-border bg-warning-soft text-warning-text"
+        : "border-accent-border bg-accent-soft text-accent-text";
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
+      className="esg-animate-fade fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[2px]"
+      style={{ backgroundColor: "var(--surface-overlay)" }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -65,45 +60,46 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+        className="esg-animate-scale w-full max-w-md rounded-2xl border border-line bg-card p-5 shadow-2xl"
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3.5">
           <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${iconWrapClass}`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${iconWrapClass}`}
           >
-            <AlertTriangle className="h-4 w-4" />
+            <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
             <h3
               id="confirm-dialog-title"
-              className="text-sm font-bold text-slate-900"
+              className="text-base font-bold text-ink"
             >
               {title}
             </h3>
             {description && (
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
                 {description}
               </p>
             )}
           </div>
         </div>
 
-        <div className="mt-4 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
+        <div className="mt-5 flex justify-end gap-2 border-t border-line-subtle pt-4">
+          <Button variant="secondary" size="sm" onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant={tone === "danger" ? "danger" : "primary"}
+            size="sm"
             autoFocus
             onClick={onConfirm}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-bold shadow-xs ${confirmBtnClass}`}
+            className={
+              tone === "warning"
+                ? "!bg-warning hover:!bg-warning-hover"
+                : undefined
+            }
           >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,

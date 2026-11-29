@@ -51,17 +51,17 @@ export function roleBadgeStyle(role: string): {
     case "teacher":
       return {
         label: "Giáo viên",
-        badgeClass: "bg-indigo-100 text-indigo-800 border-indigo-200",
+        badgeClass: "bg-accent-soft-hover text-accent-strong border-accent-border",
       };
     case "student":
       return {
         label: "Học sinh",
-        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        badgeClass: "bg-success-soft-hover text-success-strong border-success-border",
       };
     default:
       return {
         label: "Khác",
-        badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
+        badgeClass: "bg-muted text-ink-secondary border-line",
       };
   }
 }

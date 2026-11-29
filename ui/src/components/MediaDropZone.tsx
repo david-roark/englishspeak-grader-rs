@@ -7,6 +7,7 @@ import {
 } from "../lib/mediaUtils";
 import { useFileDrop } from "../lib/useFileDrop";
 import type { FileInfo } from "../lib/types";
+import { Badge, Button } from "./ui";
 
 interface MediaDropZoneProps {
   file: FileInfo | null;
@@ -50,17 +51,17 @@ export function MediaDropZone({
   return (
     <div
       ref={dropRef}
-      className={`rounded-xl border-2 border-dashed p-3.5 transition ${
+      className={`rounded-xl border-2 border-dashed p-4 transition-colors ${
         isDraggingOver
-          ? "border-indigo-500 bg-indigo-50"
-          : "border-slate-200 bg-slate-50/70 hover:border-indigo-300"
+          ? "border-accent bg-accent-soft/80 ring-4 ring-accent/10"
+          : "border-line bg-subtle/70 hover:border-accent-border-strong"
       }`}
     >
       {file ? (
-        <div className="space-y-2.5">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex min-w-0 items-start gap-2.5">
-              <div className="mt-0.5 rounded-lg bg-indigo-100 p-2 text-indigo-700">
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex min-w-0 items-start gap-3">
+              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft-hover text-accent-text">
                 {isAudio ? (
                   <FileAudio className="h-4 w-4" />
                 ) : (
@@ -69,21 +70,23 @@ export function MediaDropZone({
               </div>
               <div className="min-w-0">
                 <div
-                  className="truncate text-sm font-semibold text-slate-900"
+                  className="truncate text-sm font-bold text-ink"
                   title={file.path}
                 >
                   {file.name}
                 </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span className="font-medium text-indigo-700">
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <Badge tone="accent" className="font-mono tabular-nums">
                     {file.size_mb.toFixed(2)} MB
-                  </span>
+                  </Badge>
                   {durationSecs != null && (
-                    <span>· Thời lượng: {formatDuration(durationSecs)}</span>
+                    <Badge tone="neutral" className="font-mono tabular-nums">
+                      {formatDuration(durationSecs)}
+                    </Badge>
                   )}
                 </div>
                 <div
-                  className="mt-0.5 truncate text-[11px] text-slate-400"
+                  className="mt-1 truncate font-mono text-[11px] text-ink-subtle"
                   title={file.path}
                 >
                   {file.path}
@@ -96,7 +99,8 @@ export function MediaDropZone({
                 type="button"
                 onClick={onClear}
                 disabled={disabled}
-                className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-white hover:text-rose-600 disabled:opacity-40"
+                aria-label="Bỏ chọn file"
+                className="shrink-0 rounded-lg p-1.5 text-ink-subtle hover:bg-hover hover:text-danger-text disabled:opacity-40"
                 title="Bỏ chọn file"
               >
                 <X className="h-4 w-4" />
@@ -104,21 +108,21 @@ export function MediaDropZone({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-2">
-            <span className="text-[11px] text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/80 pt-2.5">
+            <span className="text-xs text-ink-muted">
               {isDraggingOver
                 ? "Thả để thay thế file hiện tại"
-                : "Có thể kéo thả file khác vào đây để đổi"}
+                : "Kéo thả file khác vào đây để đổi nhanh"}
             </span>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="xs"
               onClick={onPickFile}
               disabled={disabled}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              leftIcon={<Upload className="h-3.5 w-3.5" />}
             >
-              <Upload className="h-3.5 w-3.5" />
               Đổi file
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -126,15 +130,15 @@ export function MediaDropZone({
           type="button"
           onClick={onPickFile}
           disabled={disabled}
-          className="flex w-full flex-col items-center justify-center py-4 text-center disabled:opacity-50"
+          className="flex w-full flex-col items-center justify-center py-5 text-center disabled:opacity-50"
         >
-          <div className="rounded-full bg-indigo-50 p-2.5 text-indigo-600">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-accent-border bg-accent-soft text-accent-text shadow-2xs">
             <Upload className="h-5 w-5" />
           </div>
-          <span className="mt-2 text-sm font-semibold text-slate-800">
+          <span className="mt-3 text-sm font-semibold text-ink">
             {isDraggingOver ? "Thả file vào đây ngay..." : emptyTitle}
           </span>
-          <span className="mt-0.5 text-xs text-slate-500">{emptySubtitle}</span>
+          <span className="mt-1 text-xs text-ink-muted">{emptySubtitle}</span>
         </button>
       )}
     </div>

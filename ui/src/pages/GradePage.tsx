@@ -516,9 +516,9 @@ export function GradePage({
   return (
     <div className="space-y-3">
       {/* Compact Assignment Context Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-xs">
+      <div className="esg-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-semibold text-slate-500">Đợt chấm:</span>
+          <span className="font-semibold text-ink-muted">Đợt chấm:</span>
           <SelectField
             value={selectedAssignmentId}
             onChange={handleSelectAssignment}
@@ -539,17 +539,17 @@ export function GradePage({
             className="min-w-[200px]"
             ariaLabel="Chọn nhanh đợt chấm hoặc đề bài đã lưu"
           />
-          <span className="hidden rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 sm:inline-flex">
+          <span className="hidden rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent-text sm:inline-flex">
             {gradingMode === "flexible"
               ? `Linh hoạt · ${formatScoreNum(flexibleMaxScore)}đ`
               : `Rubric: ${activeRubricName}`}
           </span>
           {images.length > 0 && (
-            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+            <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-[11px] font-semibold text-success-text">
               {images.length} ảnh đề
             </span>
           )}
-          <span className="hidden rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 lg:inline-flex">
+          <span className="hidden rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary lg:inline-flex">
             {TASK_LABELS[taskType] ?? taskType} · {LANG_LABELS[feedbackLang] ?? feedbackLang}
           </span>
         </div>
@@ -557,7 +557,7 @@ export function GradePage({
         <button
           type="button"
           onClick={() => setConfigDrawerOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-text transition hover:bg-accent-soft-hover"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           Chỉnh sửa đề &amp; cấu hình
@@ -566,24 +566,24 @@ export function GradePage({
 
       <div className="grid items-start gap-4 md:grid-cols-12">
         {/* Left column: Video + Student Name + Primary CTA (always fits above the fold) */}
-        <div className="space-y-3 md:sticky md:top-4 md:col-span-5 xl:col-span-4">
+        <div className="space-y-4 md:sticky md:top-16 md:col-span-5 xl:col-span-4">
           <div
             ref={videoDropRef}
-            className={`rounded-xl border bg-white p-3.5 shadow-xs transition ${
+            className={`rounded-xl border bg-card p-3.5 shadow-xs transition ${
               isVideoDragging
-                ? "border-indigo-500 ring-2 ring-indigo-500/30"
-                : "border-slate-200"
+                ? "border-accent ring-2 ring-accent/30"
+                : "border-line"
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-800">
+              <h2 className="text-sm font-bold text-ink">
                 1. Video bài nói
               </h2>
               <button
                 type="button"
                 onClick={handlePickVideo}
                 disabled={busyTaskId !== null}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-accent-soft px-2.5 py-1.5 text-xs font-semibold text-accent-text hover:bg-accent-soft-hover disabled:opacity-50"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Chọn video
@@ -597,16 +597,16 @@ export function GradePage({
                   path={videoInfo.path}
                   kind="video"
                 />
-                <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-1.5 text-xs text-slate-700">
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-subtle px-3 py-1.5 text-xs text-ink-secondary">
                   <span className="truncate font-medium" title={videoInfo.path}>
                     {videoInfo.name}
                   </span>
-                  <span className="shrink-0 font-semibold text-indigo-700">
+                  <span className="shrink-0 font-semibold text-accent-text">
                     {videoInfo.size_mb.toFixed(2)} MB
                     {origFileInfo &&
                       origFileInfo.path !== videoInfo.path &&
                       origFileInfo.size_mb > 0 && (
-                        <span className="ml-1 text-emerald-600">
+                        <span className="ml-1 text-success-text">
                           (-
                           {(
                             (1 - videoInfo.size_mb / origFileInfo.size_mb) *
@@ -622,26 +622,26 @@ export function GradePage({
               <button
                 type="button"
                 onClick={handlePickVideo}
-                className="mt-2.5 flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center hover:border-indigo-300 hover:bg-indigo-50/30"
+                className="mt-2.5 flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-subtle/70 px-4 py-6 text-center hover:border-accent-border-strong hover:bg-accent-soft/30"
               >
-                <FileVideo className="h-7 w-7 text-slate-400" />
-                <span className="mt-1.5 text-sm font-medium text-slate-700">
+                <FileVideo className="h-7 w-7 text-ink-subtle" />
+                <span className="mt-1.5 text-sm font-medium text-ink-secondary">
                   {isVideoDragging
                     ? "Thả video vào đây ngay..."
                     : "Kéo thả hoặc bấm để chọn file video (.mp4, .mov, .webm...)"}
                 </span>
-                <span className="mt-0.5 text-xs text-slate-400">
+                <span className="mt-0.5 text-xs text-ink-subtle">
                   Hỗ trợ tối đa 2GB qua Gemini Files API
                 </span>
               </button>
             )}
 
             {/* Accordion nén video */}
-            <div className="mt-2.5 border-t border-slate-100 pt-2.5">
+            <div className="mt-2.5 border-t border-line-subtle pt-2.5">
               <button
                 type="button"
                 onClick={() => setCompressOpen((v) => !v)}
-                className="flex w-full items-center justify-between text-left text-xs font-semibold text-slate-700 hover:text-indigo-700"
+                className="flex w-full items-center justify-between text-left text-xs font-semibold text-ink-secondary hover:text-accent-text"
               >
                 <span className="inline-flex items-center gap-1.5">
                   <Minimize2 className="h-3.5 w-3.5" />
@@ -655,9 +655,9 @@ export function GradePage({
               </button>
 
               {compressOpen && (
-                <div className="mt-2 space-y-2 rounded-lg bg-slate-50 p-2.5">
+                <div className="mt-2 space-y-2 rounded-lg bg-subtle p-2.5">
                   {!ffmpegAvailable && (
-                    <p className="text-xs text-amber-700">
+                    <p className="text-xs text-warning-text">
                       ⚠️ Chưa tìm thấy ffmpeg. Hãy cài ffmpeg hoặc cấu hình trong tab Cài đặt.
                     </p>
                   )}
@@ -675,7 +675,7 @@ export function GradePage({
                     type="button"
                     onClick={handleCompressInline}
                     disabled={!videoInfo || compressing || busyTaskId !== null || !ffmpegAvailable}
-                    className="w-full rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                    className="w-full rounded-lg border border-accent-border bg-card px-3 py-1.5 text-xs font-semibold text-accent-text hover:bg-accent-soft disabled:opacity-50"
                   >
                     {compressing ? "Đang nén video..." : "Thực hiện nén từ file gốc"}
                   </button>
@@ -685,9 +685,9 @@ export function GradePage({
           </div>
 
           {/* Compact Student & Primary Action Card */}
-          <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+          <div className="space-y-2.5 rounded-xl border border-line bg-card p-3.5 shadow-xs">
             <div>
-              <label className="block text-xs font-semibold text-slate-600">
+              <label className="block text-xs font-semibold text-ink-secondary">
                 2. Tên học sinh (tùy chọn)
               </label>
               <input
@@ -695,7 +695,7 @@ export function GradePage({
                 value={studentNames}
                 onChange={(e) => setStudentNames(e.target.value)}
                 placeholder="VD: An, Bình — để trống nếu muốn AI tự lấy tên"
-                className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm focus:border-indigo-400 focus:outline-none"
+                className="esg-input mt-1.5 w-full px-3 py-2 text-sm"
               />
             </div>
 
@@ -703,7 +703,7 @@ export function GradePage({
               type="button"
               onClick={handleGrade}
               disabled={!videoInfo || busyTaskId !== null}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="esg-btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Rocket className="h-4 w-4" />
               {busyTaskId && !compressing ? "Đang chấm bài..." : "Chấm điểm bằng AI"}
@@ -722,13 +722,13 @@ export function GradePage({
         )}
 
         {errorMsg && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <div className="rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger-strong">
             ❌ {errorMsg}
           </div>
         )}
 
         {!errorMsg && statusMsg && (
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700">
+          <div className="rounded-xl border border-line bg-card px-4 py-2.5 text-sm text-ink-secondary">
             {statusMsg}
           </div>
         )}
@@ -741,32 +741,51 @@ export function GradePage({
             onSeekVideo={handleSeek}
           />
         ) : (
-          <div className="rounded-xl border border-dashed border-slate-200 bg-white/60 p-6">
-            <div className="mx-auto max-w-xl text-center">
-              <p className="text-sm font-semibold text-slate-700">
-                Kết quả bảng điểm chi tiết, nhận xét và dẫn chứng timestamp sẽ hiển thị tại đây
+          <div className="esg-animate-fade rounded-2xl border border-dashed border-line bg-card/70 px-6 py-10">
+            <div className="mx-auto max-w-2xl text-center">
+              <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-accent-border bg-accent-soft text-accent-text shadow-2xs">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <h3 className="text-base font-bold text-ink">
+                Sẵn sàng chấm bài nói bằng AI
+              </h3>
+              <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-ink-muted">
+                Chọn video bên trái, thiết lập yêu cầu (hoặc dán ảnh đề bài) rồi bấm{" "}
+                <span className="font-semibold text-accent-text">Chấm điểm bằng AI</span>{" "}
+                để xem bảng điểm chi tiết và dẫn chứng theo timestamp.
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Chọn video bên trái, nhập yêu cầu (hoặc dán ảnh đề bài) rồi bấm{" "}
-                <span className="font-semibold text-indigo-600">Chấm điểm bằng AI</span>.
-              </p>
-              <div className="mt-4 grid gap-2.5 text-left text-xs sm:grid-cols-3">
-                <div className="rounded-lg border border-slate-200 bg-white p-3">
-                  <div className="font-bold text-slate-800">1. Chấm linh hoạt &amp; Ảnh đề</div>
-                  <p className="mt-0.5 text-slate-500">
+              <div className="mt-6 grid gap-3 text-left sm:grid-cols-3">
+                <div className="esg-card p-4">
+                  <div className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-accent-soft font-mono text-xs font-bold text-accent-text">
+                    01
+                  </div>
+                  <div className="mt-2.5 text-xs font-bold text-ink">
+                    Chấm linh hoạt &amp; Ảnh đề
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                     Nêu yêu cầu tự nhiên, dán ảnh đề (Ctrl+V) và lưu thành đợt chấm dùng cho nhiều video.
                   </p>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white p-3">
-                  <div className="font-bold text-slate-800">2. Nhảy mốc video</div>
-                  <p className="mt-0.5 text-slate-500">
-                    Bấm timestamp trong dẫn chứng để tua nhanh đoạn nói.
+                <div className="esg-card p-4">
+                  <div className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-accent-soft font-mono text-xs font-bold text-accent-text">
+                    02
+                  </div>
+                  <div className="mt-2.5 text-xs font-bold text-ink">
+                    Đối chiếu mốc video
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                    Bấm trực tiếp vào timestamp trong dẫn chứng để tua ngay đến đoạn học sinh nói.
                   </p>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white p-3">
-                  <div className="font-bold text-slate-800">3. Xuất Excel &amp; Lịch sử</div>
-                  <p className="mt-0.5 text-slate-500">
-                    Tự động lưu lịch sử SQLite và xuất file .xlsx chỉnh sửa được.
+                <div className="esg-card p-4">
+                  <div className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-accent-soft font-mono text-xs font-bold text-accent-text">
+                    03
+                  </div>
+                  <div className="mt-2.5 text-xs font-bold text-ink">
+                    Xuất Excel &amp; Lịch sử
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                    Tự động lưu lịch sử SQLite cục bộ và xuất file .xlsx định dạng sẵn.
                   </p>
                 </div>
               </div>
@@ -779,23 +798,23 @@ export function GradePage({
       {/* Slide-over Grading Configuration Drawer */}
       {configDrawerOpen && (
         <div
-          className="fixed inset-0 z-40 flex justify-end bg-black/35 backdrop-blur-[1px]"
+          className="esg-animate-fade fixed inset-0 z-40 flex justify-end bg-overlay backdrop-blur-[2px]"
           onClick={() => setConfigDrawerOpen(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Thiết lập đề bài & cấu hình chấm"
-            className="flex h-full w-full max-w-lg flex-col border-l border-slate-200 bg-white shadow-2xl"
+            className="esg-animate-slide-right flex h-full w-full max-w-lg flex-col border-l border-line bg-card shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drawer Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+            <div className="flex items-center justify-between gap-3 border-b border-line-subtle px-5 py-3.5">
               <div className="min-w-0">
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="text-sm font-bold text-ink">
                   Thiết lập đề bài &amp; cấu hình chấm
                 </h2>
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-xs text-ink-muted">
                   Đang chọn: {activeAssignmentName}
                 </p>
               </div>
@@ -804,7 +823,7 @@ export function GradePage({
                   type="button"
                   onClick={handleOpenSavePanel}
                   disabled={busyTaskId !== null}
-                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-text hover:bg-accent-soft-hover disabled:opacity-50"
                   title="Lưu yêu cầu, thang điểm và ảnh đề thành đợt chấm dùng lại nhiều video"
                 >
                   <BookmarkPlus className="h-3.5 w-3.5" />
@@ -813,7 +832,7 @@ export function GradePage({
                 <button
                   type="button"
                   onClick={() => setConfigDrawerOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                  className="rounded-lg p-1.5 text-ink-muted hover:bg-hover hover:text-ink"
                   aria-label="Đóng bảng cấu hình"
                 >
                   <X className="h-4 w-4" />
@@ -824,8 +843,8 @@ export function GradePage({
             {/* Drawer Body */}
             <div className="flex-1 space-y-3.5 overflow-y-auto p-5">
               {/* Saved Assignment Selector */}
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
-                <label className="block text-[11px] font-semibold text-slate-600">
+              <div className="rounded-lg border border-line bg-subtle/70 p-2.5">
+                <label className="block text-[11px] font-semibold text-ink-secondary">
                   Đợt chấm / Đề bài đã lưu
                 </label>
                 <div className="mt-1 flex items-center gap-1.5">
@@ -856,18 +875,18 @@ export function GradePage({
                         setConfigDrawerOpen(false);
                         onOpenAssignmentsManager();
                       }}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-card px-2 py-1.5 text-[11px] font-semibold text-ink-secondary hover:bg-hover"
                       title="Mở trang quản lý Đề chấm lẻ"
                     >
-                      <BookmarkCheck className="h-3.5 w-3.5 text-indigo-600" />
+                      <BookmarkCheck className="h-3.5 w-3.5 text-accent-text" />
                       Quản lý
                     </button>
                   )}
                 </div>
 
                 {savePanelOpen && (
-                  <div className="mt-2 space-y-2 rounded-lg border border-indigo-200 bg-white p-2.5">
-                    <label className="block text-[11px] font-semibold text-slate-700">
+                  <div className="mt-2 space-y-2 rounded-lg border border-accent-border bg-card p-2.5">
+                    <label className="block text-[11px] font-semibold text-ink-secondary">
                       Tên đợt chấm / đề bài
                     </label>
                     <input
@@ -875,7 +894,7 @@ export function GradePage({
                       value={saveNameInput}
                       onChange={(e) => setSaveNameInput(e.target.value)}
                       placeholder="VD: Lớp 8A - Speaking Unit 5 Giữa kỳ"
-                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-400 focus:outline-none"
+                      className="w-full rounded-lg border border-line px-2.5 py-1.5 text-xs focus:border-accent focus:outline-none"
                     />
                     <div className="flex flex-wrap items-center gap-1.5">
                       {selectedAssignmentId ? (
@@ -884,7 +903,7 @@ export function GradePage({
                             type="button"
                             disabled={savingAssignment}
                             onClick={() => void handleSaveAssignment(false)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-bold text-inverse hover:bg-accent-hover disabled:opacity-50"
                           >
                             <Save className="h-3 w-3" />
                             Cập nhật đề này
@@ -893,7 +912,7 @@ export function GradePage({
                             type="button"
                             disabled={savingAssignment}
                             onClick={() => void handleSaveAssignment(true)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-text hover:bg-accent-soft-hover disabled:opacity-50"
                           >
                             Lưu thành đề mới
                           </button>
@@ -903,7 +922,7 @@ export function GradePage({
                           type="button"
                           disabled={savingAssignment}
                           onClick={() => void handleSaveAssignment(true)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-bold text-inverse hover:bg-accent-hover disabled:opacity-50"
                         >
                           <Save className="h-3 w-3" />
                           Lưu đợt chấm
@@ -912,7 +931,7 @@ export function GradePage({
                       <button
                         type="button"
                         onClick={() => setSavePanelOpen(false)}
-                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                        className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-medium text-ink-secondary hover:bg-hover"
                       >
                         Hủy
                       </button>
@@ -922,15 +941,15 @@ export function GradePage({
               </div>
 
               {/* Mode Toggle: Flexible vs Standard Rubric */}
-              <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-muted p-1">
                 <button
                   type="button"
                   onClick={() => setGradingMode("flexible")}
                   disabled={busyTaskId !== null}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition ${
                     gradingMode === "flexible"
-                      ? "bg-white text-indigo-700 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-card text-accent-text shadow-xs"
+                      : "text-ink-secondary hover:text-ink"
                   }`}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
@@ -942,8 +961,8 @@ export function GradePage({
                   disabled={busyTaskId !== null}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition ${
                     gradingMode === "rubric"
-                      ? "bg-white text-indigo-700 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-card text-accent-text shadow-xs"
+                      : "text-ink-secondary hover:text-ink"
                   }`}
                 >
                   Theo Rubric chuẩn
@@ -953,7 +972,7 @@ export function GradePage({
               {gradingMode === "flexible" ? (
                 <div className="space-y-2.5">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600">
+                    <label className="block text-[11px] font-semibold text-ink-secondary">
                       Tiêu đề / Tên đề (lưu vào Lịch sử &amp; Excel)
                     </label>
                     <input
@@ -962,12 +981,12 @@ export function GradePage({
                       onChange={(e) => setAssignmentName(e.target.value)}
                       disabled={busyTaskId !== null}
                       placeholder={`Mặc định: Chấm linh hoạt (Thang ${formatScoreNum(flexibleMaxScore)})`}
-                      className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-400 focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs focus:border-accent focus:outline-none"
                     />
                   </div>
                   <div className="grid grid-cols-12 gap-2">
                     <div className="col-span-7">
-                      <label className="block text-[11px] font-semibold text-slate-600">
+                      <label className="block text-[11px] font-semibold text-ink-secondary">
                         Thang điểm tổng
                       </label>
                       <div className="mt-1 flex items-center gap-1">
@@ -980,8 +999,8 @@ export function GradePage({
                               onClick={() => setFlexibleMaxScore(sc)}
                               className={`rounded-md border px-2 py-1 text-xs font-semibold transition ${
                                 active
-                                  ? "border-indigo-500 bg-indigo-50 text-indigo-700"
-                                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                  ? "border-accent bg-accent-soft text-accent-text"
+                                  : "border-line bg-card text-ink-secondary hover:bg-hover"
                               }`}
                             >
                               {sc}
@@ -1000,12 +1019,12 @@ export function GradePage({
                             }
                           }}
                           aria-label="Thang điểm tối đa tùy chỉnh"
-                          className="min-w-0 flex-1 rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold focus:border-indigo-400 focus:outline-none"
+                          className="min-w-0 flex-1 rounded-md border border-line px-2 py-1 text-xs font-semibold focus:border-accent focus:outline-none"
                         />
                       </div>
                     </div>
                     <div className="col-span-5">
-                      <label className="block text-[11px] font-semibold text-slate-600">
+                      <label className="block text-[11px] font-semibold text-ink-secondary">
                         Làm tròn
                       </label>
                       <SelectField
@@ -1021,14 +1040,14 @@ export function GradePage({
 
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <label className="text-xs font-semibold text-slate-600">
+                      <label className="text-xs font-semibold text-ink-secondary">
                         Yêu cầu chấm &amp; Nội dung đề bài
                       </label>
                       {extraInstructions.trim() && (
                         <button
                           type="button"
                           onClick={() => setExtraInstructions("")}
-                          className="text-[11px] font-medium text-slate-400 hover:text-rose-600"
+                          className="text-[11px] font-medium text-ink-subtle hover:text-danger-text"
                         >
                           Xóa chữ
                         </button>
@@ -1039,7 +1058,7 @@ export function GradePage({
                       value={extraInstructions}
                       onChange={(e) => setExtraInstructions(e.target.value)}
                       placeholder="VD: Chấm bài nói Unit 5 theo đề trong ảnh. Trả lời đủ 4 câu hỏi (4đ), phát âm & trôi chảy (3đ), từ vựng & ngữ pháp (3đ). Nói dưới 1 phút trừ 1đ."
-                      className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-2 text-xs leading-relaxed focus:border-indigo-400 focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-line px-2.5 py-2 text-xs leading-relaxed focus:border-accent focus:outline-none"
                     />
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {QUICK_REQUIREMENT_CHIPS.map((chip) => (
@@ -1047,7 +1066,7 @@ export function GradePage({
                           key={chip.label}
                           type="button"
                           onClick={() => appendQuickRequirement(chip.text)}
-                          className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                          className="rounded-full border border-line bg-subtle px-2 py-0.5 text-[10px] font-medium text-ink-secondary hover:border-accent-border-strong hover:bg-accent-soft hover:text-accent-text"
                         >
                           {chip.label}
                         </button>
@@ -1058,7 +1077,7 @@ export function GradePage({
               ) : (
                 <div className="space-y-2.5">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600">
+                    <label className="block text-xs font-semibold text-ink-secondary">
                       Rubric (tiêu chuẩn chấm)
                     </label>
                     <SelectField
@@ -1075,7 +1094,7 @@ export function GradePage({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600">
+                    <label className="block text-xs font-semibold text-ink-secondary">
                       Yêu cầu bổ sung (tùy chọn)
                     </label>
                     <textarea
@@ -1083,7 +1102,7 @@ export function GradePage({
                       value={extraInstructions}
                       onChange={(e) => setExtraInstructions(e.target.value)}
                       placeholder="VD: chú trọng phát âm; bỏ qua phần chào hỏi..."
-                      className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm focus:border-indigo-400 focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-sm focus:border-accent focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1094,17 +1113,17 @@ export function GradePage({
                 ref={imageDropRef}
                 className={`rounded-xl border border-dashed p-2.5 transition ${
                   isImageDragging
-                    ? "border-indigo-500 bg-indigo-50/40 ring-2 ring-indigo-500/20"
-                    : "border-slate-200 bg-slate-50/60"
+                    ? "border-accent bg-accent-soft/40 ring-2 ring-accent/20"
+                    : "border-line bg-subtle/60"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                    <ImagePlus className="h-3.5 w-3.5 text-indigo-600" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+                    <ImagePlus className="h-3.5 w-3.5 text-accent-text" />
                     Ảnh đề bài / Slide / Tranh ({images.length})
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-slate-200">
+                    <span className="inline-flex items-center gap-1 rounded bg-card px-1.5 py-0.5 text-[10px] font-medium text-ink-muted ring-1 ring-line">
                       <ClipboardPaste className="h-2.5 w-2.5" />
                       Ctrl+V dán
                     </span>
@@ -1112,7 +1131,7 @@ export function GradePage({
                       type="button"
                       onClick={() => void handlePickImages()}
                       disabled={busyTaskId !== null}
-                      className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-md border border-accent-border bg-card px-2 py-0.5 text-[11px] font-semibold text-accent-text hover:bg-accent-soft disabled:opacity-50"
                     >
                       + Chọn ảnh
                     </button>
@@ -1120,7 +1139,7 @@ export function GradePage({
                 </div>
 
                 {images.length === 0 ? (
-                  <p className="mt-1.5 text-[11px] text-slate-500">
+                  <p className="mt-1.5 text-[11px] text-ink-muted">
                     {isImageDragging
                       ? "Thả ảnh đề bài vào đây..."
                       : "Tùy chọn: chọn file, kéo thả hoặc bấm Ctrl+V để dán ảnh chụp đề bài / tranh cho AI đối chiếu."}
@@ -1130,7 +1149,7 @@ export function GradePage({
                     {images.map((img, idx) => (
                       <div
                         key={`${img.name}-${idx}`}
-                        className="group relative h-16 w-16 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs"
+                        className="group relative h-16 w-16 overflow-hidden rounded-lg border border-line bg-card shadow-xs"
                       >
                         <button
                           type="button"
@@ -1143,15 +1162,15 @@ export function GradePage({
                             alt={img.name}
                             className="h-full w-full object-cover"
                           />
-                          <span className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition group-hover:opacity-100">
-                            <ZoomIn className="h-4 w-4 text-white" />
+                          <span className="absolute inset-0 flex items-center justify-center bg-overlay opacity-0 transition group-hover:opacity-100">
+                            <ZoomIn className="h-4 w-4 text-inverse" />
                           </span>
                         </button>
                         <button
                           type="button"
                           onClick={() => removeImage(idx)}
                           disabled={busyTaskId !== null}
-                          className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-black/75 text-white hover:bg-rose-600"
+                          className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-media/75 text-inverse hover:bg-danger-hover"
                           title="Xóa ảnh này"
                         >
                           <X className="h-2.5 w-2.5" />
@@ -1164,7 +1183,7 @@ export function GradePage({
 
               {promptProfiles.length > 0 && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Cấu hình Prompt
                   </label>
                   <SelectField
@@ -1191,7 +1210,7 @@ export function GradePage({
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Loại bài nói
                   </label>
                   <SelectField
@@ -1207,7 +1226,7 @@ export function GradePage({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Ngôn ngữ nhận xét
                   </label>
                   <SelectField
@@ -1224,23 +1243,23 @@ export function GradePage({
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2">
+              <div className="rounded-lg border border-line bg-subtle px-2.5 py-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-slate-600">
+                  <span className="text-[11px] font-semibold text-ink-secondary">
                     Nơi lưu Excel kết quả (tự nhớ)
                   </span>
                   <button
                     type="button"
                     onClick={() => void handleChooseExportDir()}
                     disabled={busyTaskId !== null}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-line bg-card px-2 py-0.5 text-[11px] font-semibold text-ink-secondary hover:bg-hover disabled:opacity-50"
                   >
                     <FolderOpen className="h-3 w-3" />
                     Chọn nơi lưu...
                   </button>
                 </div>
                 <div
-                  className="mt-1 truncate text-[11px] text-slate-500"
+                  className="mt-1 truncate text-[11px] text-ink-muted"
                   title={exportDir}
                 >
                   <code>{exportDir}</code>
@@ -1249,11 +1268,11 @@ export function GradePage({
             </div>
 
             {/* Drawer Footer */}
-            <div className="border-t border-slate-100 px-5 py-3">
+            <div className="border-t border-line-subtle px-5 py-3">
               <button
                 type="button"
                 onClick={() => setConfigDrawerOpen(false)}
-                className="w-full rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+                className="w-full rounded-xl bg-accent px-4 py-2 text-xs font-bold text-inverse hover:bg-accent-hover"
               >
                 Xong · Quay lại chấm bài
               </button>
@@ -1265,21 +1284,21 @@ export function GradePage({
       {/* Image Preview Lightbox Modal */}
       {previewImage && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          className="esg-animate-fade fixed inset-0 z-50 flex items-center justify-center bg-media/75 p-4 backdrop-blur-xs"
           onClick={() => setPreviewImage(null)}
         >
           <div
-            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl bg-white p-2 shadow-2xl"
+            className="esg-animate-scale relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl bg-card p-2.5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 px-2 pb-2">
-              <span className="truncate text-xs font-semibold text-slate-700">
+              <span className="truncate text-xs font-semibold text-ink-secondary">
                 {previewImage.name}
               </span>
               <button
                 type="button"
                 onClick={() => setPreviewImage(null)}
-                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-lg p-1 text-ink-muted hover:bg-hover hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>

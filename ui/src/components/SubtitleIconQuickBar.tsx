@@ -13,7 +13,7 @@ export function SubtitleIconQuickBar({
 }: SubtitleIconQuickBarProps) {
   return (
     <div className="mt-1 flex flex-wrap items-center gap-1">
-      <span className="text-[10px] text-slate-400">{label}:</span>
+      <span className="text-[10px] text-ink-subtle">{label}:</span>
       {SUBTITLE_QUICK_ICONS.map((icon) => (
         <button
           key={icon}
@@ -23,7 +23,7 @@ export function SubtitleIconQuickBar({
           }
           title={`Chèn ${icon}`}
           style={{ fontFamily: `"Noto Emoji", sans-serif` }}
-          className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs leading-none hover:border-indigo-300 hover:bg-indigo-50"
+          className="rounded border border-line bg-subtle px-1.5 py-0.5 text-xs leading-none hover:border-accent-border-strong hover:bg-accent-soft"
         >
           {icon}
         </button>

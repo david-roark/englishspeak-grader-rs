@@ -8,32 +8,15 @@ import {
   type ReactNode,
 } from "react";
 
-import {
-  buildAccentCssVars,
-  buildCustomSurfaceCssVars,
-  buildCustomTextCssVars,
-  isDarkColor,
-  normalizeHex,
-} from "./colorUtils";
-
-export type ThemeMode = "system" | "light" | "dark";
-export type ResolvedThemeMode = "light" | "dark";
-export type SurfaceTheme =
-  | "auto"
+export type ThemeId =
   | "light"
   | "sepia"
   | "mist"
   | "dark"
   | "midnight"
-  | "custom";
-export type ThemeAccent =
-  | "indigo"
-  | "sky"
-  | "emerald"
-  | "violet"
-  | "rose"
-  | "amber"
-  | "custom";
+  | "forest";
+export type ColorScheme = "light" | "dark";
+
 export type ThemeFontFamily =
   | "be_vietnam"
   | "lexend"
@@ -44,15 +27,18 @@ export type ThemeFontFamily =
   | "custom";
 export type ThemeFontWeight = "light" | "normal" | "medium" | "semibold";
 
+export interface ThemePreset {
+  id: ThemeId;
+  label: string;
+  description: string;
+  colorScheme: ColorScheme;
+  canvasSwatch: string;
+  cardSwatch: string;
+  accentSwatch: string;
+}
+
 export interface ThemePreferences {
-  mode: ThemeMode;
-  surface: SurfaceTheme;
-  customCanvasHex: string;
-  customCardHex: string;
-  accent: ThemeAccent;
-  customAccentHex: string;
-  customTextEnabled: boolean;
-  customTextHex: string;
+  theme: ThemeId;
   fontFamily: ThemeFontFamily;
   customFontFamily: string;
   fontWeight: ThemeFontWeight;
@@ -81,34 +67,64 @@ export function clampFontSize(val: number): number {
   return Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(val)));
 }
 
-export interface ThemeModeOption {
-  id: ThemeMode;
-  label: string;
-  description: string;
-}
-
-export interface ThemeAccentOption {
-  id: ThemeAccent;
-  label: string;
-  description: string;
-  swatch: string;
-  swatchSoft: string;
-}
-
 export const THEME_STORAGE_KEY = "englishspeak_grader_theme";
 
-export interface SurfaceThemeOption {
-  id: SurfaceTheme;
-  label: string;
-  description: string;
-  canvasSwatch: string;
-  cardSwatch: string;
-}
-
-export const DEFAULT_CUSTOM_CANVAS = "#f4f6fb";
-export const DEFAULT_CUSTOM_CARD = "#ffffff";
-export const DEFAULT_CUSTOM_ACCENT = "#0ea5e9";
-export const DEFAULT_CUSTOM_TEXT = "#1e293b";
+export const THEME_PRESETS: ThemePreset[] = [
+  {
+    id: "light",
+    label: "Sáng chuẩn",
+    description: "Nền trắng xám rõ nét",
+    colorScheme: "light",
+    canvasSwatch: "#f6f7fb",
+    cardSwatch: "#ffffff",
+    accentSwatch: "#4f46e5",
+  },
+  {
+    id: "sepia",
+    label: "Giấy ấm",
+    description: "Vàng kem dịu mắt khi đọc lâu",
+    colorScheme: "light",
+    canvasSwatch: "#f3ece0",
+    cardSwatch: "#fcf8f0",
+    accentSwatch: "#b45309",
+  },
+  {
+    id: "mist",
+    label: "Xám sương",
+    description: "Xám mát giảm chói nhẹ",
+    colorScheme: "light",
+    canvasSwatch: "#e8eef6",
+    cardSwatch: "#f7f9fc",
+    accentSwatch: "#0284c7",
+  },
+  {
+    id: "dark",
+    label: "Tối chuẩn",
+    description: "Xanh than dịu mắt ban đêm",
+    colorScheme: "dark",
+    canvasSwatch: "#0b1120",
+    cardSwatch: "#111a2e",
+    accentSwatch: "#4f46e5",
+  },
+  {
+    id: "midnight",
+    label: "Đêm sâu",
+    description: "Đen sâu độ tương phản cao",
+    colorScheme: "dark",
+    canvasSwatch: "#050811",
+    cardSwatch: "#0c1322",
+    accentSwatch: "#0284c7",
+  },
+  {
+    id: "forest",
+    label: "Rừng đêm",
+    description: "Xanh rêu tối giảm ánh sáng xanh",
+    colorScheme: "dark",
+    canvasSwatch: "#081411",
+    cardSwatch: "#0f1f1b",
+    accentSwatch: "#059669",
+  },
+];
 
 export interface ThemeFontOption {
   id: ThemeFontFamily;
@@ -176,153 +192,20 @@ export const THEME_FONT_WEIGHTS: ThemeFontWeightOption[] = [
 ];
 
 export const DEFAULT_THEME: ThemePreferences = {
-  mode: "system",
-  surface: "auto",
-  customCanvasHex: DEFAULT_CUSTOM_CANVAS,
-  customCardHex: DEFAULT_CUSTOM_CARD,
-  accent: "indigo",
-  customAccentHex: DEFAULT_CUSTOM_ACCENT,
-  customTextEnabled: false,
-  customTextHex: DEFAULT_CUSTOM_TEXT,
+  theme: "light",
   fontFamily: "be_vietnam",
   customFontFamily: "",
   fontWeight: "normal",
   fontSize: DEFAULT_FONT_SIZE,
 };
 
-export const THEME_SURFACES: SurfaceThemeOption[] = [
-  {
-    id: "auto",
-    label: "Tự động",
-    description: "Theo chế độ Sáng / Tối",
-    canvasSwatch: "#f8fafc",
-    cardSwatch: "#ffffff",
-  },
-  {
-    id: "light",
-    label: "Sáng chuẩn",
-    description: "Nền trắng xám rõ nét",
-    canvasSwatch: "#f8fafc",
-    cardSwatch: "#ffffff",
-  },
-  {
-    id: "sepia",
-    label: "Giấy ấm",
-    description: "Vàng kem dịu mắt khi đọc lâu",
-    canvasSwatch: "#f4ede0",
-    cardSwatch: "#fcf8f0",
-  },
-  {
-    id: "mist",
-    label: "Xám sương",
-    description: "Xám mát giảm chói nhẹ",
-    canvasSwatch: "#e9eef5",
-    cardSwatch: "#f6f8fb",
-  },
-  {
-    id: "dark",
-    label: "Tối chuẩn",
-    description: "Xanh than dịu mắt ban đêm",
-    canvasSwatch: "#0b1120",
-    cardSwatch: "#111a2b",
-  },
-  {
-    id: "midnight",
-    label: "Đêm sâu",
-    description: "Đen sâu độ tương phản cao",
-    canvasSwatch: "#050811",
-    cardSwatch: "#0c1322",
-  },
-  {
-    id: "custom",
-    label: "Tự chọn màu",
-    description: "Tùy chỉnh màu nền & thẻ",
-    canvasSwatch: "#dbeafe",
-    cardSwatch: "#ffffff",
-  },
-];
-
-export const THEME_MODES: ThemeModeOption[] = [
-  {
-    id: "system",
-    label: "Theo hệ thống",
-    description: "Tự động đổi sáng/tối theo cài đặt hệ điều hành",
-  },
-  {
-    id: "light",
-    label: "Sáng (Light)",
-    description: "Nền sáng rõ ràng, phù hợp môi trường đủ sáng",
-  },
-  {
-    id: "dark",
-    label: "Tối (Dark)",
-    description: "Dịu mắt khi làm việc ban đêm hoặc chấm bài lâu",
-  },
-];
-
-export const THEME_ACCENTS: ThemeAccentOption[] = [
-  {
-    id: "indigo",
-    label: "Indigo Chàm",
-    description: "Mặc định chuyên nghiệp",
-    swatch: "#4f46e5",
-    swatchSoft: "#e0e7ff",
-  },
-  {
-    id: "sky",
-    label: "Ocean Blue",
-    description: "Xanh dương tươi sáng",
-    swatch: "#0284c7",
-    swatchSoft: "#e0f2fe",
-  },
-  {
-    id: "emerald",
-    label: "Emerald Ngọc",
-    description: "Xanh lá dịu mắt",
-    swatch: "#059669",
-    swatchSoft: "#d1fae5",
-  },
-  {
-    id: "violet",
-    label: "Royal Violet",
-    description: "Tím hiện đại",
-    swatch: "#7c3aed",
-    swatchSoft: "#ede9fe",
-  },
-  {
-    id: "rose",
-    label: "Crimson Rose",
-    description: "Hồng đỏ nổi bật",
-    swatch: "#e11d48",
-    swatchSoft: "#ffe4e6",
-  },
-  {
-    id: "amber",
-    label: "Warm Amber",
-    description: "Hổ phách ấm áp",
-    swatch: "#d97706",
-    swatchSoft: "#fef3c7",
-  },
-];
-
-const VALID_MODES = new Set<ThemeMode>(["system", "light", "dark"]);
-const VALID_SURFACES = new Set<SurfaceTheme>([
-  "auto",
+const VALID_THEMES = new Set<ThemeId>([
   "light",
   "sepia",
   "mist",
   "dark",
   "midnight",
-  "custom",
-]);
-const VALID_ACCENTS = new Set<ThemeAccent>([
-  "indigo",
-  "sky",
-  "emerald",
-  "violet",
-  "rose",
-  "amber",
-  "custom",
+  "forest",
 ]);
 const VALID_FONTS = new Set<ThemeFontFamily>([
   "be_vietnam",
@@ -340,123 +223,67 @@ const VALID_WEIGHTS = new Set<ThemeFontWeight>([
   "semibold",
 ]);
 
-const CUSTOM_SURFACE_VAR_KEYS = [
-  "--surface-canvas",
-  "--surface-card",
-  "--surface-card-soft",
-  "--color-slate-50",
-  "--color-slate-100",
-  "--color-slate-200",
-  "--color-slate-400",
-  "--color-slate-500",
-  "--color-slate-600",
-  "--color-slate-700",
-  "--color-slate-800",
-  "--color-slate-900",
-];
-
-const CUSTOM_ACCENT_VAR_KEYS = [
-  "--color-indigo-50",
-  "--color-indigo-100",
-  "--color-indigo-200",
-  "--color-indigo-300",
-  "--color-indigo-400",
-  "--color-indigo-500",
-  "--color-indigo-600",
-  "--color-indigo-700",
-  "--color-indigo-800",
-  "--color-indigo-900",
-  "--color-indigo-950",
-  "--accent-solid",
-  "--accent-solid-hover",
-  "--accent-text",
-];
-
-function getSystemResolvedMode(): ResolvedThemeMode {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return "light";
-  }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+interface LegacyThemeShape {
+  theme?: unknown;
+  surface?: unknown;
+  mode?: unknown;
+  fontFamily?: unknown;
+  customFontFamily?: unknown;
+  fontWeight?: unknown;
+  fontSize?: unknown;
 }
 
-export function resolveThemeMode(prefs: ThemePreferences | ThemeMode): ResolvedThemeMode {
-  if (typeof prefs === "string") {
-    return prefs === "system" ? getSystemResolvedMode() : prefs;
-  }
-  switch (prefs.surface) {
-    case "light":
-    case "sepia":
-    case "mist":
-      return "light";
-    case "dark":
-    case "midnight":
-      return "dark";
-    case "custom":
-      return isDarkColor(prefs.customCanvasHex) ? "dark" : "light";
-    case "auto":
-    default:
-      return prefs.mode === "system" ? getSystemResolvedMode() : prefs.mode;
-  }
+const LEGACY_SURFACE_THEMES = new Set<ThemeId>([
+  "light",
+  "sepia",
+  "mist",
+  "dark",
+  "midnight",
+]);
+
+export function getThemePreset(id: ThemeId): ThemePreset {
+  return THEME_PRESETS.find((t) => t.id === id) ?? THEME_PRESETS[0];
 }
 
 export function loadThemePreferences(): ThemePreferences {
   try {
     const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (!raw) return DEFAULT_THEME;
-    const parsed = JSON.parse(raw) as Partial<ThemePreferences>;
-    const mode = parsed.mode && VALID_MODES.has(parsed.mode)
-      ? parsed.mode
-      : DEFAULT_THEME.mode;
-    const surface = parsed.surface && VALID_SURFACES.has(parsed.surface)
-      ? parsed.surface
-      : DEFAULT_THEME.surface;
-    const customCanvasHex = normalizeHex(
-      parsed.customCanvasHex ?? "",
-      DEFAULT_CUSTOM_CANVAS
-    );
-    const customCardHex = normalizeHex(
-      parsed.customCardHex ?? "",
-      DEFAULT_CUSTOM_CARD
-    );
-    const accent = parsed.accent && VALID_ACCENTS.has(parsed.accent)
-      ? parsed.accent
-      : DEFAULT_THEME.accent;
-    const customAccentHex = normalizeHex(
-      parsed.customAccentHex ?? "",
-      DEFAULT_CUSTOM_ACCENT
-    );
-    const customTextEnabled = Boolean(parsed.customTextEnabled);
-    const customTextHex = normalizeHex(
-      parsed.customTextHex ?? "",
-      DEFAULT_CUSTOM_TEXT
-    );
+    const parsed = JSON.parse(raw) as LegacyThemeShape;
+
+    let theme: ThemeId = DEFAULT_THEME.theme;
+    if (typeof parsed.theme === "string" && VALID_THEMES.has(parsed.theme as ThemeId)) {
+      theme = parsed.theme as ThemeId;
+    } else if (
+      typeof parsed.surface === "string" &&
+      LEGACY_SURFACE_THEMES.has(parsed.surface as ThemeId)
+    ) {
+      theme = parsed.surface as ThemeId;
+    } else if (parsed.mode === "dark") {
+      theme = "dark";
+    }
+
     const fontFamily =
-      parsed.fontFamily && VALID_FONTS.has(parsed.fontFamily)
-        ? parsed.fontFamily
+      typeof parsed.fontFamily === "string" &&
+      VALID_FONTS.has(parsed.fontFamily as ThemeFontFamily)
+        ? (parsed.fontFamily as ThemeFontFamily)
         : DEFAULT_THEME.fontFamily;
     const customFontFamily =
       typeof parsed.customFontFamily === "string"
         ? parsed.customFontFamily
         : "";
     const fontWeight =
-      parsed.fontWeight && VALID_WEIGHTS.has(parsed.fontWeight)
-        ? parsed.fontWeight
+      typeof parsed.fontWeight === "string" &&
+      VALID_WEIGHTS.has(parsed.fontWeight as ThemeFontWeight)
+        ? (parsed.fontWeight as ThemeFontWeight)
         : DEFAULT_THEME.fontWeight;
     const fontSize =
       typeof parsed.fontSize === "number"
         ? clampFontSize(parsed.fontSize)
         : DEFAULT_FONT_SIZE;
+
     return {
-      mode,
-      surface,
-      customCanvasHex,
-      customCardHex,
-      accent,
-      customAccentHex,
-      customTextEnabled,
-      customTextHex,
+      theme,
       fontFamily,
       customFontFamily,
       fontWeight,
@@ -475,42 +302,21 @@ export function saveThemePreferences(prefs: ThemePreferences): void {
   }
 }
 
-function resolveSurfaceCardHex(
-  prefs: ThemePreferences,
-  resolved: ResolvedThemeMode
-): string {
-  switch (prefs.surface) {
-    case "light":
-      return "#ffffff";
-    case "sepia":
-      return "#fcf8f0";
-    case "mist":
-      return "#f6f8fb";
-    case "dark":
-      return "#111a2b";
-    case "midnight":
-      return "#0c1322";
-    case "custom":
-      return prefs.customCardHex;
-    case "auto":
-    default:
-      return resolved === "dark" ? "#111a2b" : "#ffffff";
-  }
-}
-
-export function applyThemeToDocument(
-  prefs: ThemePreferences
-): ResolvedThemeMode {
-  const resolved = resolveThemeMode(prefs);
+export function applyThemeToDocument(prefs: ThemePreferences): ColorScheme {
+  const preset = getThemePreset(prefs.theme);
   const root = document.documentElement;
   const fontSize = clampFontSize(prefs.fontSize);
-  root.dataset.theme = resolved;
-  root.dataset.themeMode = prefs.mode;
-  root.dataset.surface = prefs.surface;
-  root.dataset.accent = prefs.accent;
+
+  root.dataset.theme = preset.id;
+  root.dataset.colorScheme = preset.colorScheme;
   root.dataset.fontSize = String(fontSize);
   root.dataset.fontWeight = prefs.fontWeight;
-  root.style.colorScheme = resolved;
+
+  delete root.dataset.themeMode;
+  delete root.dataset.surface;
+  delete root.dataset.accent;
+
+  root.style.colorScheme = preset.colorScheme;
   root.style.fontSize = `${fontSize}px`;
 
   const fontPreset = THEME_FONTS.find((f) => f.id === prefs.fontFamily);
@@ -526,73 +332,17 @@ export function applyThemeToDocument(
     String(weightPreset?.numeric ?? 400)
   );
 
-  if (prefs.surface === "custom") {
-    const { vars } = buildCustomSurfaceCssVars(
-      prefs.customCanvasHex,
-      prefs.customCardHex
-    );
-    for (const [k, v] of Object.entries(vars)) {
-      root.style.setProperty(k, v);
-    }
-  } else {
-    for (const key of CUSTOM_SURFACE_VAR_KEYS) {
-      root.style.removeProperty(key);
-    }
-  }
-
-  if (prefs.customTextEnabled) {
-    const cardHex = resolveSurfaceCardHex(prefs, resolved);
-    const textVars = buildCustomTextCssVars(prefs.customTextHex, cardHex);
-    for (const [k, v] of Object.entries(textVars)) {
-      root.style.setProperty(k, v);
-    }
-  }
-
-  if (prefs.accent === "custom") {
-    const canvasForDark =
-      prefs.surface === "custom"
-        ? prefs.customCanvasHex
-        : prefs.surface === "midnight"
-          ? "#050811"
-          : "#0b1120";
-    const vars = buildAccentCssVars(
-      prefs.customAccentHex,
-      resolved === "dark",
-      canvasForDark
-    );
-    for (const [k, v] of Object.entries(vars)) {
-      root.style.setProperty(k, v);
-    }
-  } else {
-    for (const key of CUSTOM_ACCENT_VAR_KEYS) {
-      root.style.removeProperty(key);
-    }
-  }
-
-  return resolved;
+  return preset.colorScheme;
 }
 
 interface ThemeContextValue {
-  mode: ThemeMode;
-  surface: SurfaceTheme;
-  customCanvasHex: string;
-  customCardHex: string;
-  accent: ThemeAccent;
-  customAccentHex: string;
-  customTextEnabled: boolean;
-  customTextHex: string;
+  theme: ThemeId;
+  colorScheme: ColorScheme;
   fontFamily: ThemeFontFamily;
   customFontFamily: string;
   fontWeight: ThemeFontWeight;
   fontSize: number;
-  resolvedMode: ResolvedThemeMode;
-  setMode: (mode: ThemeMode) => void;
-  setSurface: (surface: SurfaceTheme) => void;
-  setCustomSurfaceColors: (canvasHex: string, cardHex: string) => void;
-  setAccent: (accent: ThemeAccent) => void;
-  setCustomAccentHex: (hex: string) => void;
-  setCustomTextEnabled: (enabled: boolean) => void;
-  setCustomTextHex: (hex: string) => void;
+  setTheme: (theme: ThemeId) => void;
   setFontFamily: (fontFamily: ThemeFontFamily) => void;
   setCustomFontFamily: (name: string) => void;
   setFontWeight: (weight: ThemeFontWeight) => void;
@@ -607,71 +357,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState<ThemePreferences>(() =>
     loadThemePreferences()
   );
-  const [systemMode, setSystemMode] = useState<ResolvedThemeMode>(() =>
-    getSystemResolvedMode()
-  );
 
   useEffect(() => {
     saveThemePreferences(prefs);
     applyThemeToDocument(prefs);
   }, [prefs]);
 
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") return;
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (event: MediaQueryListEvent) => {
-      const nextSystem: ResolvedThemeMode = event.matches ? "dark" : "light";
-      setSystemMode(nextSystem);
-      if (prefs.mode === "system") {
-        applyThemeToDocument(prefs);
-      }
-    };
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, [prefs]);
-
-  const setMode = useCallback((mode: ThemeMode) => {
-    setPrefs((prev) => ({ ...prev, mode, surface: "auto" }));
-  }, []);
-
-  const setSurface = useCallback((surface: SurfaceTheme) => {
-    setPrefs((prev) => ({ ...prev, surface }));
-  }, []);
-
-  const setCustomSurfaceColors = useCallback(
-    (canvasHex: string, cardHex: string) => {
-      setPrefs((prev) => ({
-        ...prev,
-        surface: "custom",
-        customCanvasHex: normalizeHex(canvasHex, prev.customCanvasHex),
-        customCardHex: normalizeHex(cardHex, prev.customCardHex),
-      }));
-    },
-    []
-  );
-
-  const setAccent = useCallback((accent: ThemeAccent) => {
-    setPrefs((prev) => ({ ...prev, accent }));
-  }, []);
-
-  const setCustomAccentHex = useCallback((hex: string) => {
-    setPrefs((prev) => ({
-      ...prev,
-      accent: "custom",
-      customAccentHex: normalizeHex(hex, prev.customAccentHex),
-    }));
-  }, []);
-
-  const setCustomTextEnabled = useCallback((customTextEnabled: boolean) => {
-    setPrefs((prev) => ({ ...prev, customTextEnabled }));
-  }, []);
-
-  const setCustomTextHex = useCallback((hex: string) => {
-    setPrefs((prev) => ({
-      ...prev,
-      customTextEnabled: true,
-      customTextHex: normalizeHex(hex, prev.customTextHex),
-    }));
+  const setTheme = useCallback((theme: ThemeId) => {
+    setPrefs((prev) => ({ ...prev, theme }));
   }, []);
 
   const setFontFamily = useCallback((fontFamily: ThemeFontFamily) => {
@@ -701,35 +394,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setPrefs(DEFAULT_THEME);
   }, []);
 
-  const resolvedMode: ResolvedThemeMode = useMemo(() => {
-    if (prefs.surface === "auto") {
-      return prefs.mode === "system" ? systemMode : prefs.mode;
-    }
-    return resolveThemeMode(prefs);
-  }, [prefs, systemMode]);
+  const colorScheme = useMemo(
+    () => getThemePreset(prefs.theme).colorScheme,
+    [prefs.theme]
+  );
 
   const value = useMemo<ThemeContextValue>(
     () => ({
-      mode: prefs.mode,
-      surface: prefs.surface,
-      customCanvasHex: prefs.customCanvasHex,
-      customCardHex: prefs.customCardHex,
-      accent: prefs.accent,
-      customAccentHex: prefs.customAccentHex,
-      customTextEnabled: prefs.customTextEnabled,
-      customTextHex: prefs.customTextHex,
+      theme: prefs.theme,
+      colorScheme,
       fontFamily: prefs.fontFamily,
       customFontFamily: prefs.customFontFamily,
       fontWeight: prefs.fontWeight,
       fontSize: prefs.fontSize,
-      resolvedMode,
-      setMode,
-      setSurface,
-      setCustomSurfaceColors,
-      setAccent,
-      setCustomAccentHex,
-      setCustomTextEnabled,
-      setCustomTextHex,
+      setTheme,
       setFontFamily,
       setCustomFontFamily,
       setFontWeight,
@@ -738,26 +416,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       resetTheme,
     }),
     [
-      prefs.mode,
-      prefs.surface,
-      prefs.customCanvasHex,
-      prefs.customCardHex,
-      prefs.accent,
-      prefs.customAccentHex,
-      prefs.customTextEnabled,
-      prefs.customTextHex,
+      prefs.theme,
+      colorScheme,
       prefs.fontFamily,
       prefs.customFontFamily,
       prefs.fontWeight,
       prefs.fontSize,
-      resolvedMode,
-      setMode,
-      setSurface,
-      setCustomSurfaceColors,
-      setAccent,
-      setCustomAccentHex,
-      setCustomTextEnabled,
-      setCustomTextHex,
+      setTheme,
       setFontFamily,
       setCustomFontFamily,
       setFontWeight,

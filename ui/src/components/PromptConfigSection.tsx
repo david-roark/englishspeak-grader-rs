@@ -330,22 +330,22 @@ export function PromptConfigSection({
   const isActiveProfile = draft.id === bootstrap.active_prompt_profile_id;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+    <div className="rounded-xl border border-line bg-card p-4 shadow-xs">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle pb-3.5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Sparkles className="h-4 w-4 text-indigo-600" />
+            <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+              <Sparkles className="h-4 w-4 text-accent-text" />
               Cấu hình Prompt gửi Gemini AI
             </h2>
             {isDirty && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+              <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-warning-strong">
                 ● Chưa lưu thay đổi
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-ink-muted">
             Tùy chỉnh nhiều profile theo lớp/kỳ thi; tách riêng{" "}
             <code>systemInstruction</code>, mức độ khắt khe, độ ổn định điểm và xem trước prompt thực tế.
           </p>
@@ -359,8 +359,8 @@ export function PromptConfigSection({
             }
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
               previewOpen
-                ? "border-indigo-300 bg-indigo-50 text-indigo-700"
-                : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                ? "border-accent-border-strong bg-accent-soft text-accent-text"
+                : "border-line text-ink-secondary hover:bg-hover"
             }`}
           >
             {previewOpen ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -371,7 +371,7 @@ export function PromptConfigSection({
             <button
               type="button"
               onClick={handleResetPrompt}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink-secondary hover:bg-hover"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Khôi phục mặc định
@@ -380,7 +380,7 @@ export function PromptConfigSection({
             <button
               type="button"
               onClick={handleDeleteProfile}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-danger-border px-3 py-1.5 text-xs font-medium text-danger-text hover:bg-danger-soft"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Xóa profile
@@ -390,7 +390,7 @@ export function PromptConfigSection({
           <button
             type="button"
             onClick={() => void handleSavePrompt(false)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-bold text-inverse hover:bg-accent-hover"
           >
             <Save className="h-3.5 w-3.5" />
             Lưu cấu hình prompt
@@ -399,10 +399,10 @@ export function PromptConfigSection({
       </div>
 
       {/* Multi-profile selector & clone bar */}
-      <div className="mt-3.5 flex flex-wrap items-end justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+      <div className="mt-3.5 flex flex-wrap items-end justify-between gap-3 rounded-xl border border-line bg-subtle/70 p-3">
         <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <label className="block text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
               Chọn Profile đang chỉnh
             </label>
             <SelectField
@@ -425,7 +425,7 @@ export function PromptConfigSection({
           </div>
 
           <div className="lg:col-span-4">
-            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <label className="block text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
               Tên Profile
             </label>
             <input
@@ -433,7 +433,7 @@ export function PromptConfigSection({
               value={draft.name}
               disabled={draft.id === "default"}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm disabled:opacity-65"
+              className="mt-1 w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm disabled:opacity-65"
             />
           </div>
 
@@ -442,13 +442,13 @@ export function PromptConfigSection({
               <button
                 type="button"
                 onClick={handleSetActive}
-                className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1.5 text-xs font-semibold text-accent-text hover:bg-accent-soft-hover"
               >
                 <Check className="h-3.5 w-3.5" />
                 Đặt làm mặc định
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-success-soft px-2.5 py-1.5 text-xs font-semibold text-success-text">
                 <Check className="h-3.5 w-3.5" />
                 Đang dùng để chấm
               </span>
@@ -456,7 +456,7 @@ export function PromptConfigSection({
             <button
               type="button"
               onClick={() => setCloneOpen((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-hover"
             >
               <Plus className="h-3.5 w-3.5" />
               Tạo mới
@@ -466,9 +466,9 @@ export function PromptConfigSection({
       </div>
 
       {cloneOpen && (
-        <div className="mt-3 flex flex-wrap items-end gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 p-3">
+        <div className="mt-3 flex flex-wrap items-end gap-2.5 rounded-xl border border-accent-border bg-accent-soft/40 p-3">
           <div className="min-w-[200px] flex-1">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-ink-secondary">
               Tên Profile mới
             </label>
             <input
@@ -476,11 +476,11 @@ export function PromptConfigSection({
               value={cloneName}
               onChange={(e) => setCloneName(e.target.value)}
               placeholder="VD: Luyện thi IELTS khắt khe"
-              className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm"
+              className="mt-1 w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm"
             />
           </div>
           <div className="min-w-[220px]">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-ink-secondary">
               Khởi tạo từ mẫu
             </label>
             <SelectField
@@ -499,14 +499,14 @@ export function PromptConfigSection({
             <button
               type="button"
               onClick={handleCloneCreate}
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+              className="rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-inverse hover:bg-accent-hover"
             >
               Tạo &amp; kích hoạt
             </button>
             <button
               type="button"
               onClick={() => setCloneOpen(false)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              className="rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink-secondary hover:bg-hover"
             >
               Hủy
             </button>
@@ -515,18 +515,18 @@ export function PromptConfigSection({
       )}
 
       {promptErr && (
-        <div className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="mt-3 rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger-text">
           ⚠️ {promptErr}
         </div>
       )}
       {promptMsg && (
-        <div className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="mt-3 rounded-lg bg-success-soft px-3 py-2 text-xs text-success-text">
           {promptMsg}
         </div>
       )}
 
       {/* Editor Section Sub-tabs */}
-      <div className="mt-4 flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1">
+      <div className="mt-4 flex flex-wrap gap-1.5 rounded-xl border border-line bg-muted p-1">
         {(
           [
             { id: "general", label: "1. Vai trò & Độ khắt khe" },
@@ -543,13 +543,13 @@ export function PromptConfigSection({
               onClick={() => setEditorTab(t.id)}
               className={`flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 active
-                  ? "bg-white text-indigo-700 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-card text-accent-text shadow-xs"
+                  : "text-ink-secondary hover:text-ink"
               }`}
             >
               {t.label}
               {t.id === "context" && missingNamesPlaceholder && (
-                <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-amber-500" title="Thiếu biến {names}" />
+                <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-warning" title="Thiếu biến {names}" />
               )}
             </button>
           );
@@ -559,9 +559,9 @@ export function PromptConfigSection({
       {/* Tab 1: General Calibration & systemInstruction */}
       {editorTab === "general" && (
         <div className="mt-4 space-y-4">
-          <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 md:grid-cols-2">
+          <div className="grid gap-3 rounded-xl border border-line bg-subtle/50 p-3.5 md:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-ink-secondary">
                 Mức độ khắt khe khi chấm
               </label>
               <SelectField
@@ -576,10 +576,10 @@ export function PromptConfigSection({
 
             <div>
               <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-semibold text-slate-700">
+                <label className="text-xs font-semibold text-ink-secondary">
                   Độ ổn định điểm (Temperature)
                 </label>
-                <span className="rounded bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700">
+                <span className="rounded bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-bold text-accent-text">
                   {draft.temperature.toFixed(2)}
                 </span>
               </div>
@@ -593,7 +593,7 @@ export function PromptConfigSection({
                   onChange={(e) =>
                     setDraft({ ...draft, temperature: Number(e.target.value) })
                   }
-                  className="min-w-[120px] flex-1 accent-indigo-600"
+                  className="min-w-[120px] flex-1 accent-accent"
                 />
                 <div className="flex flex-wrap gap-1">
                   {TEMP_PRESETS.map((tp) => {
@@ -605,8 +605,8 @@ export function PromptConfigSection({
                         onClick={() => setDraft({ ...draft, temperature: tp.value })}
                         className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
                           active
-                            ? "border-indigo-500 bg-indigo-50 text-indigo-700"
-                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                            ? "border-accent bg-accent-soft text-accent-text"
+                            : "border-line bg-card text-ink-secondary hover:bg-hover"
                         }`}
                       >
                         {tp.label}
@@ -619,7 +619,7 @@ export function PromptConfigSection({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600">
+            <label className="block text-xs font-semibold text-ink-secondary">
               Vai trò &amp; Nhiệm vụ hệ thống (<code>systemInstruction</code>)
             </label>
             <textarea
@@ -628,7 +628,7 @@ export function PromptConfigSection({
               onChange={(e) =>
                 setDraft({ ...draft, system_instruction: e.target.value })
               }
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm leading-relaxed focus:border-indigo-400 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm leading-relaxed focus:border-accent focus:outline-none"
             />
           </div>
         </div>
@@ -638,14 +638,14 @@ export function PromptConfigSection({
       {editorTab === "rules" && (
         <div className="mt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-semibold text-slate-600">
+            <label className="text-xs font-semibold text-ink-secondary">
               Yêu cầu chấm bài chi tiết ({draft.grading_rules.length} quy tắc, hỗ trợ{" "}
               <code>{"{lang_instr}"}</code>)
             </label>
             <button
               type="button"
               onClick={() => addRule("")}
-              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+              className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-text hover:bg-accent-soft-hover"
             >
               <Plus className="h-3.5 w-3.5" />
               Thêm yêu cầu
@@ -655,7 +655,7 @@ export function PromptConfigSection({
           <div className="mt-2.5 space-y-2">
             {draft.grading_rules.map((rule, idx) => (
               <div key={idx} className="flex items-start gap-2">
-                <span className="mt-2 w-5 shrink-0 text-right font-mono text-[11px] font-semibold text-slate-400">
+                <span className="mt-2 w-5 shrink-0 text-right font-mono text-[11px] font-semibold text-ink-subtle">
                   {idx + 1}.
                 </span>
                 <input
@@ -663,14 +663,14 @@ export function PromptConfigSection({
                   value={rule}
                   onChange={(e) => updateRule(idx, e.target.value)}
                   placeholder="Nhập một yêu cầu chấm bài..."
-                  className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-800 focus:border-indigo-400 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-line px-3 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
                 />
                 <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
                   <button
                     type="button"
                     disabled={idx === 0}
                     onClick={() => moveRule(idx, -1)}
-                    className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                    className="rounded p-1 text-ink-subtle hover:bg-hover hover:text-ink-secondary disabled:opacity-30"
                     title="Đưa lên"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
@@ -679,7 +679,7 @@ export function PromptConfigSection({
                     type="button"
                     disabled={idx === draft.grading_rules.length - 1}
                     onClick={() => moveRule(idx, 1)}
-                    className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                    className="rounded p-1 text-ink-subtle hover:bg-hover hover:text-ink-secondary disabled:opacity-30"
                     title="Đưa xuống"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
@@ -687,7 +687,7 @@ export function PromptConfigSection({
                   <button
                     type="button"
                     onClick={() => removeRule(idx)}
-                    className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    className="rounded p-1 text-ink-subtle hover:bg-danger-soft hover:text-danger-text"
                     title="Xóa dòng"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -698,14 +698,14 @@ export function PromptConfigSection({
           </div>
 
           {missingLangPlaceholder && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-subtle px-3 py-2 text-[11px] text-ink-secondary">
               <span>
                 Chưa có dòng chứa <code>{"{lang_instr}"}</code> — hệ thống sẽ tự nối thêm vào cuối danh sách yêu cầu.
               </span>
               <button
                 type="button"
                 onClick={() => addRule("NGÔN NGỮ NHẬN XÉT: {lang_instr}")}
-                className="rounded border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100"
+                className="rounded border border-line bg-card px-2.5 py-1 font-semibold text-ink-secondary hover:bg-hover"
               >
                 + Chèn {"{lang_instr}"}
               </button>
@@ -719,7 +719,7 @@ export function PromptConfigSection({
         <div className="mt-4 grid gap-4 xl:grid-cols-12">
           <div className="space-y-3.5 xl:col-span-6">
             <div>
-              <label className="block text-xs font-semibold text-slate-600">
+              <label className="block text-xs font-semibold text-ink-secondary">
                 Chỉ dẫn khi có danh sách tên học sinh (biến <code>{"{names}"}</code>)
               </label>
               <textarea
@@ -730,12 +730,12 @@ export function PromptConfigSection({
                 }
                 className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
                   missingNamesPlaceholder
-                    ? "border-amber-400 focus:border-amber-500"
-                    : "border-slate-200 focus:border-indigo-400"
+                    ? "border-warning-border focus:border-warning"
+                    : "border-line focus:border-accent"
                 }`}
               />
               {missingNamesPlaceholder && (
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800">
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning-border bg-warning-soft px-2.5 py-1.5 text-[11px] text-warning-strong">
                   <span className="inline-flex items-center gap-1">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                     Đang thiếu biến <code>{"{names}"}</code> — danh sách tên giáo viên nhập sẽ không được đưa vào prompt.
@@ -748,7 +748,7 @@ export function PromptConfigSection({
                         names_with_list: `${draft.names_with_list.trim()} {names}`.trim(),
                       })
                     }
-                    className="rounded border border-amber-300 bg-white px-2 py-0.5 font-semibold text-amber-900 hover:bg-amber-100"
+                    className="rounded border border-warning-border bg-card px-2 py-0.5 font-semibold text-warning-strong hover:bg-warning-soft-hover"
                   >
                     + Chèn {"{names}"}
                   </button>
@@ -757,7 +757,7 @@ export function PromptConfigSection({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600">
+              <label className="block text-xs font-semibold text-ink-secondary">
                 Chỉ dẫn khi AI tự phát hiện tên học sinh
               </label>
               <textarea
@@ -766,19 +766,19 @@ export function PromptConfigSection({
                 onChange={(e) =>
                   setDraft({ ...draft, names_auto_detect: e.target.value })
                 }
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-4 xl:col-span-6">
-            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/40 p-3">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+            <div className="space-y-2.5 rounded-xl border border-line bg-subtle/40 p-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-ink-secondary">
                 Mô tả theo Loại bài nói
               </h3>
               {Object.entries(TASK_LABELS).map(([k, label]) => (
                 <div key={k}>
-                  <label className="block text-xs font-medium text-slate-600">
+                  <label className="block text-xs font-medium text-ink-secondary">
                     {label}
                   </label>
                   <input
@@ -790,19 +790,19 @@ export function PromptConfigSection({
                         task_types: { ...draft.task_types, [k]: e.target.value },
                       })
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                    className="mt-1 w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs"
                   />
                 </div>
               ))}
             </div>
 
-            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/40 p-3">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+            <div className="space-y-2.5 rounded-xl border border-line bg-subtle/40 p-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-ink-secondary">
                 Chỉ dẫn theo Ngôn ngữ nhận xét
               </h3>
               {Object.entries(LANG_LABELS).map(([k, label]) => (
                 <div key={k}>
-                  <label className="block text-xs font-medium text-slate-600">
+                  <label className="block text-xs font-medium text-ink-secondary">
                     {label}
                   </label>
                   <input
@@ -817,7 +817,7 @@ export function PromptConfigSection({
                         },
                       })
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                    className="mt-1 w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs"
                   />
                 </div>
               ))}
@@ -828,18 +828,18 @@ export function PromptConfigSection({
 
       {/* Tab 4: Live Prompt Preview */}
       {editorTab === "preview" && (
-        <div className="mt-4 space-y-3 rounded-xl border border-indigo-200 bg-slate-50/70 p-4">
+        <div className="mt-4 space-y-3 rounded-xl border border-accent-border bg-subtle/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-ink">
                 Xem trước Prompt thực tế gửi Gemini
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-ink-muted">
                 Tự động cập nhật từ bản nháp hiện tại và cấu trúc thực tế của Rust backend.
               </p>
             </div>
             {previewLoading && (
-              <span className="text-[11px] font-medium text-indigo-600">
+              <span className="text-[11px] font-medium text-accent-text">
                 Đang cập nhật...
               </span>
             )}
@@ -847,7 +847,7 @@ export function PromptConfigSection({
 
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600">
+              <label className="block text-[11px] font-semibold text-ink-secondary">
                 Chế độ / Rubric thử
               </label>
               <SelectField
@@ -869,7 +869,7 @@ export function PromptConfigSection({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600">
+              <label className="block text-[11px] font-semibold text-ink-secondary">
                 Loại bài
               </label>
               <SelectField
@@ -884,7 +884,7 @@ export function PromptConfigSection({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600">
+              <label className="block text-[11px] font-semibold text-ink-secondary">
                 Ngôn ngữ
               </label>
               <SelectField
@@ -899,7 +899,7 @@ export function PromptConfigSection({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600">
+              <label className="block text-[11px] font-semibold text-ink-secondary">
                 Tên HS mẫu (để trống = tự detect)
               </label>
               <input
@@ -907,11 +907,11 @@ export function PromptConfigSection({
                 value={previewNames}
                 onChange={(e) => setPreviewNames(e.target.value)}
                 placeholder="VD: An, Bình"
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                className="mt-1 w-full rounded-lg border border-line bg-card px-2 py-1 text-xs"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600">
+              <label className="block text-[11px] font-semibold text-ink-secondary">
                 {previewRubricId === "__flexible__"
                   ? "Yêu cầu đề bài mẫu"
                   : "Yêu cầu bổ sung mẫu"}
@@ -925,14 +925,14 @@ export function PromptConfigSection({
                     ? "VD: Nội dung 4đ, Phát âm 3đ, Từ vựng 3đ"
                     : "VD: Chú trọng ending sounds"
                 }
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                className="mt-1 w-full rounded-lg border border-line bg-card px-2 py-1 text-xs"
               />
             </div>
           </div>
 
           {previewRubricId === "__flexible__" && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-indigo-100 bg-white px-3 py-2 text-xs">
-              <span className="font-semibold text-indigo-700">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-accent-border bg-card px-3 py-2 text-xs">
+              <span className="font-semibold text-accent-text">
                 Thang điểm linh hoạt:
               </span>
               <div className="flex items-center gap-1.5">
@@ -943,8 +943,8 @@ export function PromptConfigSection({
                     onClick={() => setPreviewFlexMaxScore(sc)}
                     className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${
                       Math.abs(previewFlexMaxScore - sc) < 1e-6
-                        ? "border-indigo-500 bg-indigo-50 text-indigo-700"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        ? "border-accent bg-accent-soft text-accent-text"
+                        : "border-line text-ink-secondary hover:bg-hover"
                     }`}
                   >
                     {sc}
@@ -960,11 +960,11 @@ export function PromptConfigSection({
                     if (Number.isFinite(v) && v > 0) setPreviewFlexMaxScore(v);
                   }}
                   aria-label="Thang điểm linh hoạt thử"
-                  className="w-16 rounded-md border border-slate-200 px-2 py-0.5 text-xs font-semibold"
+                  className="w-16 rounded-md border border-line px-2 py-0.5 text-xs font-semibold"
                 />
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-slate-500">Làm tròn:</span>
+                <span className="text-ink-muted">Làm tròn:</span>
                 <SelectField
                   value={previewFlexRounding}
                   onChange={setPreviewFlexRounding}
@@ -983,19 +983,19 @@ export function PromptConfigSection({
 
           {previewData && (
             <div className="grid gap-3 lg:grid-cols-2">
-              <div className="rounded-lg border border-slate-200 bg-white p-3">
-                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-indigo-700">
+              <div className="rounded-lg border border-line bg-card p-3">
+                <div className="flex items-center justify-between gap-2 border-b border-line-subtle pb-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-accent-text">
                     1. systemInstruction (System Role)
                   </span>
                   <button
                     type="button"
                     onClick={() => copyText("sys", previewData.system_instruction)}
-                    className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 rounded border border-line px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:bg-hover"
                   >
                     {copiedKey === "sys" ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-600" />
+                        <Check className="h-3 w-3 text-success-text" />
                         Đã chép
                       </>
                     ) : (
@@ -1006,24 +1006,24 @@ export function PromptConfigSection({
                     )}
                   </button>
                 </div>
-                <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-slate-700">
+                <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-ink-secondary">
                   {previewData.system_instruction || "(Trống)"}
                 </pre>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-3">
-                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-indigo-700">
+              <div className="rounded-lg border border-line bg-card p-3">
+                <div className="flex items-center justify-between gap-2 border-b border-line-subtle pb-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-accent-text">
                     2. contents[0].parts (User Prompt + Rubric)
                   </span>
                   <button
                     type="button"
                     onClick={() => copyText("user", previewData.user_prompt)}
-                    className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 rounded border border-line px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:bg-hover"
                   >
                     {copiedKey === "user" ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-600" />
+                        <Check className="h-3 w-3 text-success-text" />
                         Đã chép
                       </>
                     ) : (
@@ -1034,7 +1034,7 @@ export function PromptConfigSection({
                     )}
                   </button>
                 </div>
-                <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-slate-700">
+                <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-ink-secondary">
                   {previewData.user_prompt}
                 </pre>
               </div>

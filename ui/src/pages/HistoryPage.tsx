@@ -192,22 +192,22 @@ export function HistoryPage() {
   return (
     <div className="space-y-4">
       {/* Unified Search & View Mode Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-line bg-card p-3 shadow-xs">
         <div className="flex min-w-[240px] flex-1 items-center gap-2">
           <div className="relative flex-1 sm:max-w-md">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-ink-subtle" />
             <input
               type="text"
               value={query}
               onChange={(e) => handleQueryChange(e.target.value)}
               placeholder="Tìm theo tên học sinh, video, rubric..."
-              className="w-full rounded-lg border border-slate-200 py-1.5 pr-8 pl-9 text-sm focus:border-indigo-400 focus:outline-none"
+              className="esg-input w-full py-1.5 pr-8 pl-9 text-sm"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => handleQueryChange("")}
-                className="absolute top-2 right-2 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="absolute top-2 right-2 rounded p-0.5 text-ink-subtle hover:bg-hover hover:text-ink-secondary"
                 title="Xóa từ khóa tìm kiếm"
               >
                 <X className="h-3.5 w-3.5" />
@@ -218,13 +218,13 @@ export function HistoryPage() {
           <button
             type="button"
             onClick={() => void refresh(query, limit)}
-            className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+            className="rounded-lg border border-line p-2 text-ink-secondary hover:bg-hover"
             title="Tải lại danh sách"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </button>
 
-          <span className="hidden text-xs font-medium text-slate-500 sm:inline">
+          <span className="hidden text-xs font-medium text-ink-muted sm:inline">
             {rows.length}
             {hasMore ? "+" : ""} bản ghi
           </span>
@@ -232,7 +232,7 @@ export function HistoryPage() {
 
         {/* View Mode Switcher */}
         <div
-          className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+          className="inline-flex items-center rounded-lg border border-line bg-subtle p-0.5"
           role="group"
           aria-label="Chế độ hiển thị lịch sử"
         >
@@ -241,8 +241,8 @@ export function HistoryPage() {
             onClick={() => changeViewMode("list")}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
               viewMode === "list"
-                ? "bg-white text-indigo-700 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-card text-accent-text shadow-xs"
+                : "text-ink-secondary hover:text-ink"
             }`}
           >
             <LayoutList className="h-3.5 w-3.5" />
@@ -253,8 +253,8 @@ export function HistoryPage() {
             onClick={() => changeViewMode("table")}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
               viewMode === "table"
-                ? "bg-white text-indigo-700 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-card text-accent-text shadow-xs"
+                : "text-ink-secondary hover:text-ink"
             }`}
           >
             <Table2 className="h-3.5 w-3.5" />
@@ -264,7 +264,7 @@ export function HistoryPage() {
       </div>
 
       {err && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+        <div className="rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 text-xs text-danger-text">
           ⚠️ {err}
         </div>
       )}
@@ -284,33 +284,33 @@ export function HistoryPage() {
           {selected && (
             <div ref={detailRef} className="space-y-2">
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
                   Chi tiết bản ghi #{selected.id} — {selected.video_name}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink-secondary hover:bg-hover"
                 >
                   <X className="h-3.5 w-3.5" />
                   Đóng chi tiết
                 </button>
               </div>
               {videoAvailable && selected.video_path && (
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                <div className="rounded-xl border border-line bg-card p-3.5 shadow-xs">
                   <button
                     type="button"
                     onClick={() => setVideoOpen((v) => !v)}
-                    className="flex w-full items-center justify-between gap-2 text-left text-xs font-bold text-slate-800"
+                    className="flex w-full items-center justify-between gap-2 text-left text-xs font-bold text-ink"
                   >
                     <span className="inline-flex items-center gap-1.5">
-                      <Film className="h-4 w-4 text-indigo-600" />
+                      <Film className="h-4 w-4 text-accent-text" />
                       Xem lại video bài nói ({selected.video_name})
                     </span>
                     {videoOpen ? (
-                      <ChevronUp className="h-4 w-4 text-slate-400" />
+                      <ChevronUp className="h-4 w-4 text-ink-subtle" />
                     ) : (
-                      <ChevronDown className="h-4 w-4 text-slate-400" />
+                      <ChevronDown className="h-4 w-4 text-ink-subtle" />
                     )}
                   </button>
                   {videoOpen && (
@@ -320,7 +320,7 @@ export function HistoryPage() {
                         path={selected.video_path}
                         kind="video"
                       />
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-1.5 text-[11px] text-slate-600">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-subtle px-3 py-1.5 text-[11px] text-ink-secondary">
                         <code
                           className="min-w-0 flex-1 truncate"
                           title={selected.video_path}
@@ -330,7 +330,7 @@ export function HistoryPage() {
                         <button
                           type="button"
                           onClick={() => void api.revealInFolder(selected.video_path!)}
-                          className="inline-flex shrink-0 items-center gap-1 font-semibold text-indigo-600 hover:underline"
+                          className="inline-flex shrink-0 items-center gap-1 font-semibold text-accent-text hover:underline"
                         >
                           <FolderOpen className="h-3 w-3" />
                           Mở thư mục
@@ -354,15 +354,15 @@ export function HistoryPage() {
       ) : (
         <div className="grid items-start gap-4 md:grid-cols-12">
           {/* Left list */}
-          <div className="md:sticky md:top-4 md:col-span-5 xl:col-span-4 2xl:col-span-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
+          <div className="md:sticky md:top-16 md:col-span-5 xl:col-span-4 2xl:col-span-3">
+            <div className="rounded-xl border border-line bg-card p-3 shadow-xs">
               <div
                 ref={listScrollRef}
                 onScroll={handleListScroll}
                 className="max-h-[calc(100vh-14.5rem)] space-y-2 overflow-y-auto pr-1"
               >
                 {rows.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-slate-400">
+                  <p className="py-8 text-center text-xs text-ink-subtle">
                     {loading ? "Đang tải dữ liệu..." : "Chưa có bản ghi lịch sử nào."}
                   </p>
                 ) : (
@@ -374,26 +374,26 @@ export function HistoryPage() {
                         onClick={() => void selectItem(r.id)}
                         className={`cursor-pointer rounded-xl border p-3 transition ${
                           active
-                            ? "border-indigo-400 bg-indigo-50/60 shadow-2xs"
-                            : "border-slate-200 hover:bg-slate-50"
+                            ? "border-accent-border-strong bg-accent-soft/60 shadow-2xs"
+                            : "border-line hover:bg-hover"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-bold text-slate-900">
+                            <div className="truncate text-sm font-bold text-ink">
                               {r.video_name}
                             </div>
-                            <div className="mt-0.5 truncate text-xs font-semibold text-indigo-700">
+                            <div className="mt-0.5 truncate text-xs font-semibold text-accent-text">
                               {r.student_names || `${r.student_count} học sinh`}
                             </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-muted">
+                              <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-ink-secondary">
                                 {r.rubric_name}
                               </span>
                               <span>{r.created_at.replace("T", " ").slice(0, 16)}</span>
                             </div>
                             {r.task_summary && (
-                              <p className="mt-1.5 line-clamp-2 text-xs text-slate-600">
+                              <p className="mt-1.5 line-clamp-2 text-xs text-ink-secondary">
                                 {r.task_summary}
                               </p>
                             )}
@@ -404,7 +404,7 @@ export function HistoryPage() {
                               e.stopPropagation();
                               void handleDelete(r.id);
                             }}
-                            className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-white hover:text-rose-600"
+                            className="shrink-0 rounded-lg p-1 text-ink-subtle hover:bg-hover hover:text-danger-text"
                             title="Xóa bản ghi"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -421,7 +421,7 @@ export function HistoryPage() {
                       type="button"
                       disabled={loading}
                       onClick={handleLoadMore}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-subtle py-1.5 text-xs font-medium text-ink-secondary hover:bg-hover disabled:opacity-50"
                     >
                       {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       Tải thêm bản ghi
@@ -437,20 +437,20 @@ export function HistoryPage() {
             {selected ? (
               <>
                 {videoAvailable && selected.video_path && (
-                  <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                  <div className="rounded-xl border border-line bg-card p-3.5 shadow-xs">
                     <button
                       type="button"
                       onClick={() => setVideoOpen((v) => !v)}
-                      className="flex w-full items-center justify-between gap-2 text-left text-xs font-bold text-slate-800"
+                      className="flex w-full items-center justify-between gap-2 text-left text-xs font-bold text-ink"
                     >
                       <span className="inline-flex items-center gap-1.5">
-                        <Film className="h-4 w-4 text-indigo-600" />
+                        <Film className="h-4 w-4 text-accent-text" />
                         Xem lại video bài nói ({selected.video_name})
                       </span>
                       {videoOpen ? (
-                        <ChevronUp className="h-4 w-4 text-slate-400" />
+                        <ChevronUp className="h-4 w-4 text-ink-subtle" />
                       ) : (
-                        <ChevronDown className="h-4 w-4 text-slate-400" />
+                        <ChevronDown className="h-4 w-4 text-ink-subtle" />
                       )}
                     </button>
                     {videoOpen && (
@@ -460,7 +460,7 @@ export function HistoryPage() {
                           path={selected.video_path}
                           kind="video"
                         />
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-1.5 text-[11px] text-slate-600">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-subtle px-3 py-1.5 text-[11px] text-ink-secondary">
                           <code
                             className="min-w-0 flex-1 truncate"
                             title={selected.video_path}
@@ -470,7 +470,7 @@ export function HistoryPage() {
                           <button
                             type="button"
                             onClick={() => void api.revealInFolder(selected.video_path!)}
-                            className="inline-flex shrink-0 items-center gap-1 font-semibold text-indigo-600 hover:underline"
+                            className="inline-flex shrink-0 items-center gap-1 font-semibold text-accent-text hover:underline"
                           >
                             <FolderOpen className="h-3 w-3" />
                             Mở thư mục
@@ -490,7 +490,7 @@ export function HistoryPage() {
                 />
               </>
             ) : (
-              <div className="flex min-h-[260px] items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white/60 p-6 text-center text-sm text-slate-500">
+              <div className="flex min-h-[300px] items-center justify-center rounded-2xl border border-dashed border-line bg-card/70 p-8 text-center text-sm text-ink-muted">
                 Chọn một lần chấm bên trái để xem chi tiết, gán lại tên học sinh hoặc xuất lại Excel.
               </div>
             )}

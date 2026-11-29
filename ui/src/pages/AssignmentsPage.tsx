@@ -249,33 +249,33 @@ export function AssignmentsPage({
   return (
     <div className="space-y-4">
       {msg && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-900">
+        <div className="rounded-xl border border-success-border bg-success-soft px-4 py-2.5 text-sm font-medium text-success-strong">
           {msg}
         </div>
       )}
       {err && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-800">
+        <div className="rounded-xl border border-danger-border bg-danger-soft px-4 py-2.5 text-sm font-medium text-danger-strong">
           ⚠️ {err}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left Master List */}
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs lg:col-span-4">
+        <div className="space-y-3 rounded-xl border border-line bg-card p-4 shadow-xs lg:col-span-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <BookmarkCheck className="h-4 w-4 text-indigo-600" />
+              <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+                <BookmarkCheck className="h-4 w-4 text-accent-text" />
                 Đề chấm lẻ ({assignments.length})
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Quản lý bộ đề linh hoạt &amp; đợt chấm đã lưu.
               </p>
             </div>
             <button
               type="button"
               onClick={startCreate}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-inverse hover:bg-accent-hover"
             >
               <Plus className="h-3.5 w-3.5" />
               Tạo đề mới
@@ -283,25 +283,25 @@ export function AssignmentsPage({
           </div>
 
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-subtle" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm tên đề hoặc yêu cầu..."
-              className="w-full rounded-lg border border-slate-200 py-1.5 pr-3 pl-8 text-xs focus:border-indigo-400 focus:outline-none"
+              className="w-full rounded-lg border border-line py-1.5 pr-3 pl-8 text-xs focus:border-accent focus:outline-none"
             />
           </div>
 
           {filtered.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center">
-              <Sparkles className="mx-auto h-7 w-7 text-slate-300" />
-              <p className="mt-2 text-xs font-semibold text-slate-600">
+            <div className="rounded-xl border border-dashed border-line bg-subtle/70 p-6 text-center">
+              <Sparkles className="mx-auto h-7 w-7 text-ink-subtle" />
+              <p className="mt-2 text-xs font-semibold text-ink-secondary">
                 {assignments.length === 0
                   ? "Chưa có đề chấm lẻ nào được lưu."
                   : "Không tìm thấy đề phù hợp."}
               </p>
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-1 text-[11px] text-ink-subtle">
                 Bấm &ldquo;Tạo đề mới&rdquo; hoặc lưu nhanh từ trang Chấm điểm.
               </p>
             </div>
@@ -320,35 +320,35 @@ export function AssignmentsPage({
                     }}
                     className={`w-full rounded-xl border p-3 text-left transition ${
                       isSelected
-                        ? "border-indigo-400 bg-indigo-50/70 ring-1 ring-indigo-300"
-                        : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                        ? "border-accent-border-strong bg-accent-soft/70 ring-1 ring-accent-border"
+                        : "border-line bg-card hover:border-line-strong hover:bg-hover"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="line-clamp-1 text-sm font-bold text-slate-900">
+                      <span className="line-clamp-1 text-sm font-bold text-ink">
                         {a.name}
                       </span>
-                      <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+                      <span className="shrink-0 rounded-full bg-accent-soft-hover px-2 py-0.5 text-[10px] font-bold text-accent-text">
                         {a.mode === "flexible"
                           ? `${formatScoreNum(a.max_score)}đ`
                           : "Rubric"}
                       </span>
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-muted">
                       <span>{TASK_LABELS[a.task_type] ?? a.task_type}</span>
                       <span>·</span>
                       <span>{LANG_LABELS[a.feedback_lang] ?? a.feedback_lang}</span>
                       {a.images.length > 0 && (
                         <>
                           <span>·</span>
-                          <span className="font-medium text-indigo-600">
+                          <span className="font-medium text-accent-text">
                             {a.images.length} ảnh đề
                           </span>
                         </>
                       )}
                     </div>
                     {a.requirements && (
-                      <p className="mt-1.5 line-clamp-2 text-xs text-slate-600">
+                      <p className="mt-1.5 line-clamp-2 text-xs text-ink-secondary">
                         {a.requirements}
                       </p>
                     )}
@@ -360,20 +360,20 @@ export function AssignmentsPage({
         </div>
 
         {/* Right Detail / Editor */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-8">
+        <div className="rounded-xl border border-line bg-card p-5 shadow-xs lg:col-span-8">
           {editing ? (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle pb-3">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={cancelEdit}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-subtle px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-hover"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
                     Hủy &amp; Quay lại
                   </button>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-ink">
                     {isNew ? "Tạo đề chấm lẻ mới" : `Chỉnh sửa: ${draft.name}`}
                   </h3>
                 </div>
@@ -381,7 +381,7 @@ export function AssignmentsPage({
                   type="button"
                   disabled={saving}
                   onClick={() => void handleSave()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-bold text-inverse hover:bg-accent-hover disabled:opacity-50"
                 >
                   <Save className="h-3.5 w-3.5" />
                   {saving
@@ -394,7 +394,7 @@ export function AssignmentsPage({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Tên đề / Tiêu đề lưu lịch sử
                   </label>
                   <input
@@ -404,15 +404,15 @@ export function AssignmentsPage({
                       setDraft((p) => ({ ...p, name: e.target.value }))
                     }
                     placeholder="VD: Lớp 8A - Speaking Unit 5 (Miêu tả lễ hội)"
-                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Chế độ chấm
                   </label>
-                  <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+                  <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg border border-line bg-muted p-1">
                     <button
                       type="button"
                       onClick={() =>
@@ -420,8 +420,8 @@ export function AssignmentsPage({
                       }
                       className={`rounded-md px-2 py-1.5 text-xs font-semibold transition ${
                         draft.mode === "flexible"
-                          ? "bg-white text-indigo-700 shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
+                          ? "bg-card text-accent-text shadow-xs"
+                          : "text-ink-secondary hover:text-ink"
                       }`}
                     >
                       Linh hoạt theo Đề
@@ -437,8 +437,8 @@ export function AssignmentsPage({
                       }
                       className={`rounded-md px-2 py-1.5 text-xs font-semibold transition ${
                         draft.mode === "rubric"
-                          ? "bg-white text-indigo-700 shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
+                          ? "bg-card text-accent-text shadow-xs"
+                          : "text-ink-secondary hover:text-ink"
                       }`}
                     >
                       Theo Rubric
@@ -448,7 +448,7 @@ export function AssignmentsPage({
 
                 {draft.mode === "rubric" ? (
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-ink-secondary">
                       Rubric áp dụng
                     </label>
                     <SelectField
@@ -468,7 +468,7 @@ export function AssignmentsPage({
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700">
+                      <label className="block text-xs font-semibold text-ink-secondary">
                         Thang điểm tối đa
                       </label>
                       <div className="mt-1 flex items-center gap-1">
@@ -481,8 +481,8 @@ export function AssignmentsPage({
                             }
                             className={`rounded-md border px-2 py-1 text-xs font-semibold ${
                               Math.abs(draft.max_score - sc) < 1e-6
-                                ? "border-indigo-500 bg-indigo-50 text-indigo-700"
-                                : "border-slate-200 bg-white text-slate-600"
+                                ? "border-accent bg-accent-soft text-accent-text"
+                                : "border-line bg-card text-ink-secondary"
                             }`}
                           >
                             {sc}
@@ -499,12 +499,12 @@ export function AssignmentsPage({
                               setDraft((p) => ({ ...p, max_score: val }));
                             }
                           }}
-                          className="min-w-0 flex-1 rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold focus:border-indigo-400 focus:outline-none"
+                          className="min-w-0 flex-1 rounded-md border border-line px-2 py-1 text-xs font-semibold focus:border-accent focus:outline-none"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700">
+                      <label className="block text-xs font-semibold text-ink-secondary">
                         Làm tròn điểm
                       </label>
                       <SelectField
@@ -529,7 +529,7 @@ export function AssignmentsPage({
                 )}
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Loại bài nói
                   </label>
                   <SelectField
@@ -546,7 +546,7 @@ export function AssignmentsPage({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Ngôn ngữ nhận xét
                   </label>
                   <SelectField
@@ -565,7 +565,7 @@ export function AssignmentsPage({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Phong cách Prompt
                   </label>
                   <SelectField
@@ -584,7 +584,7 @@ export function AssignmentsPage({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Yêu cầu chấm &amp; Nội dung đề bài
                   </label>
                   <textarea
@@ -594,21 +594,21 @@ export function AssignmentsPage({
                       setDraft((p) => ({ ...p, requirements: e.target.value }))
                     }
                     placeholder="Nhập đề bài, tiêu chí chia điểm, từ vựng mục tiêu hoặc lưu ý riêng cho AI..."
-                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label className="text-xs font-semibold text-ink-secondary">
                       Ảnh đề bài đính kèm ({draft.images.length})
                     </label>
                     <button
                       type="button"
                       onClick={() => void handlePickImages()}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      className="inline-flex items-center gap-1 rounded-lg border border-line bg-subtle px-2.5 py-1 text-xs font-semibold text-ink-secondary hover:bg-hover"
                     >
-                      <ImagePlus className="h-3.5 w-3.5 text-indigo-600" />
+                      <ImagePlus className="h-3.5 w-3.5 text-accent-text" />
                       Thêm ảnh đề (hoặc Ctrl+V)
                     </button>
                   </div>
@@ -617,7 +617,7 @@ export function AssignmentsPage({
                       {draft.images.map((img, idx) => (
                         <div
                           key={`${img.name}-${idx}`}
-                          className="group relative overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
+                          className="group relative overflow-hidden rounded-lg border border-line bg-subtle"
                         >
                           <img
                             src={`data:${img.mime_type};base64,${img.data_base64}`}
@@ -632,7 +632,7 @@ export function AssignmentsPage({
                                 images: p.images.filter((_, i) => i !== idx),
                               }))
                             }
-                            className="absolute top-1 right-1 rounded-full bg-slate-900/75 p-1 text-white hover:bg-rose-600"
+                            className="absolute top-1 right-1 rounded-full bg-media/75 p-1 text-inverse hover:bg-danger-hover"
                             title="Xóa ảnh này"
                           >
                             <X className="h-3 w-3" />
@@ -646,19 +646,19 @@ export function AssignmentsPage({
             </div>
           ) : selected ? (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-bold text-slate-900">
+                    <h3 className="text-lg font-bold text-ink">
                       {selected.name}
                     </h3>
-                    <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                    <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-text">
                       {selected.mode === "flexible"
                         ? `Linh hoạt · Thang ${formatScoreNum(selected.max_score)}đ`
                         : "Theo Rubric"}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-ink-muted">
                     {TASK_LABELS[selected.task_type] ?? selected.task_type} ·{" "}
                     {LANG_LABELS[selected.feedback_lang] ??
                       selected.feedback_lang}{" "}
@@ -673,7 +673,7 @@ export function AssignmentsPage({
                   <button
                     type="button"
                     onClick={() => onUseAssignment(selected)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-700"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-bold text-inverse shadow-xs hover:bg-accent-hover"
                   >
                     <Play className="h-3.5 w-3.5" />
                     Dùng đề này để chấm
@@ -681,7 +681,7 @@ export function AssignmentsPage({
                   <button
                     type="button"
                     onClick={() => startEdit(selected)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-3 py-2 text-xs font-semibold text-ink-secondary hover:bg-hover"
                   >
                     <Edit className="h-3.5 w-3.5" />
                     Sửa
@@ -689,7 +689,7 @@ export function AssignmentsPage({
                   <button
                     type="button"
                     onClick={() => startDuplicate(selected)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-3 py-2 text-xs font-semibold text-ink-secondary hover:bg-hover"
                   >
                     <Copy className="h-3.5 w-3.5" />
                     Nhân bản
@@ -697,7 +697,7 @@ export function AssignmentsPage({
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteTarget(selected)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    className="inline-flex items-center gap-1 rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-xs font-semibold text-danger-text hover:bg-danger-soft-hover"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Xóa
@@ -706,15 +706,15 @@ export function AssignmentsPage({
               </div>
 
               <div>
-                <h4 className="text-xs font-bold tracking-wide text-slate-500 uppercase">
+                <h4 className="text-xs font-bold tracking-wide text-ink-muted uppercase">
                   Yêu cầu chấm &amp; Nội dung đề bài
                 </h4>
                 {selected.requirements.trim() ? (
-                  <div className="mt-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm whitespace-pre-wrap text-slate-700">
+                  <div className="mt-1.5 rounded-xl border border-line bg-subtle/70 p-3.5 text-sm whitespace-pre-wrap text-ink-secondary">
                     {selected.requirements}
                   </div>
                 ) : (
-                  <p className="mt-1.5 text-xs italic text-slate-400">
+                  <p className="mt-1.5 text-xs italic text-ink-subtle">
                     Không có văn bản yêu cầu (chấm theo ảnh đề đính kèm).
                   </p>
                 )}
@@ -722,21 +722,21 @@ export function AssignmentsPage({
 
               {selected.images.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-bold tracking-wide text-slate-500 uppercase">
+                  <h4 className="text-xs font-bold tracking-wide text-ink-muted uppercase">
                     Ảnh đề bài đính kèm ({selected.images.length})
                   </h4>
                   <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {selected.images.map((img, idx) => (
                       <div
                         key={`${img.name}-${idx}`}
-                        className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                        className="overflow-hidden rounded-xl border border-line bg-subtle"
                       >
                         <img
                           src={`data:${img.mime_type};base64,${img.data_base64}`}
                           alt={img.name}
-                          className="h-36 w-full object-contain bg-white"
+                          className="h-36 w-full object-contain bg-card"
                         />
-                        <div className="truncate border-t border-slate-100 px-2.5 py-1 text-[11px] text-slate-500">
+                        <div className="truncate border-t border-line-subtle px-2.5 py-1 text-[11px] text-ink-muted">
                           {img.name}
                         </div>
                       </div>
@@ -747,18 +747,18 @@ export function AssignmentsPage({
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <BookmarkCheck className="h-10 w-10 text-slate-300" />
-              <p className="mt-3 text-sm font-semibold text-slate-700">
+              <BookmarkCheck className="h-10 w-10 text-ink-subtle" />
+              <p className="mt-3 text-sm font-semibold text-ink-secondary">
                 Chọn một đề bên trái hoặc tạo đề chấm lẻ mới
               </p>
-              <p className="mt-1 max-w-md text-xs text-slate-500">
+              <p className="mt-1 max-w-md text-xs text-ink-muted">
                 Các đề đã lưu giúp bạn tái sử dụng nhanh yêu cầu chấm, thang điểm
                 và ảnh đề cho nhiều học sinh mà không cần nhập lại.
               </p>
               <button
                 type="button"
                 onClick={startCreate}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-inverse hover:bg-accent-hover"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Tạo đề chấm lẻ đầu tiên

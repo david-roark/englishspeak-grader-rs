@@ -22,11 +22,11 @@ function formatLogTime(timestampMs: number): string {
 function levelBadgeClass(level: string): string {
   switch (level) {
     case "ERROR":
-      return "border-rose-200 bg-rose-50 text-rose-700";
+      return "border-danger-border bg-danger-soft text-danger-text";
     case "WARN":
-      return "border-amber-200 bg-amber-50 text-amber-700";
+      return "border-warning-border bg-warning-soft text-warning-text";
     default:
-      return "border-indigo-200 bg-indigo-50 text-indigo-700";
+      return "border-accent-border bg-accent-soft text-accent-text";
   }
 }
 
@@ -127,78 +127,78 @@ export function AboutDiagnosticsSection() {
   return (
     <div className="grid gap-4 xl:grid-cols-12">
       {/* About & Build Environment */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs xl:col-span-5">
+      <div className="rounded-xl border border-line bg-card p-4 shadow-xs xl:col-span-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <Info className="h-4 w-4 text-indigo-600" />
+          <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+            <Info className="h-4 w-4 text-accent-text" />
             Giới thiệu &amp; Môi trường
           </h2>
           {diag && (
-            <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-xs font-bold text-indigo-700">
+            <span className="rounded-full border border-accent-border bg-accent-soft px-2.5 py-0.5 font-mono text-xs font-bold text-accent-text">
               v{diag.app_version}
             </span>
           )}
         </div>
 
         {diag ? (
-          <div className="mt-3 space-y-2 text-xs text-slate-600">
-            <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
+          <div className="mt-3 space-y-2 text-xs text-ink-secondary">
+            <div className="grid grid-cols-2 gap-2 rounded-lg border border-line bg-subtle/70 p-2.5">
               <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                <span className="block text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
                   Hệ điều hành
                 </span>
-                <span className="font-mono font-semibold text-slate-900">
+                <span className="font-mono font-semibold text-ink">
                   {diag.os} / {diag.arch}
                 </span>
               </div>
               <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                <span className="block text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
                   Chế độ dữ liệu
                 </span>
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-ink">
                   {diag.is_portable ? "Portable" : "Chuẩn hệ điều hành"}
                 </span>
               </div>
               <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                <span className="block text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
                   Media Server
                 </span>
-                <span className="font-mono font-semibold text-slate-900">
+                <span className="font-mono font-semibold text-ink">
                   127.0.0.1:{diag.media_server_port}
                 </span>
               </div>
               <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                <span className="block text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
                   Giấy phép
                 </span>
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-ink">
                   Cá nhân (Phi thương mại)
                 </span>
               </div>
             </div>
 
-            <div className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50/40 p-2.5">
+            <div className="space-y-1.5 rounded-lg border border-line bg-subtle/40 p-2.5">
               <div>
-                <span className="font-semibold text-slate-700">FFmpeg: </span>
-                <code className="break-all text-[11px] text-slate-700">
+                <span className="font-semibold text-ink-secondary">FFmpeg: </span>
+                <code className="break-all text-[11px] text-ink-secondary">
                   {diag.ffmpeg_path ?? "Chưa tìm thấy"}
                 </code>
               </div>
               <div>
-                <span className="font-semibold text-slate-700">Thư mục Font: </span>
-                <code className="break-all text-[11px] text-slate-700">
+                <span className="font-semibold text-ink-secondary">Thư mục Font: </span>
+                <code className="break-all text-[11px] text-ink-secondary">
                   {diag.fonts_dir ?? "Dùng font hệ thống"}
                 </code>
               </div>
               <div>
-                <span className="font-semibold text-slate-700">Thư mục dữ liệu: </span>
-                <code className="break-all text-[11px] text-slate-700">
+                <span className="font-semibold text-ink-secondary">Thư mục dữ liệu: </span>
+                <code className="break-all text-[11px] text-ink-secondary">
                   {diag.data_dir}
                 </code>
               </div>
               <div>
-                <span className="font-semibold text-slate-700">File nhật ký: </span>
-                <code className="break-all text-[11px] text-slate-700">
+                <span className="font-semibold text-ink-secondary">File nhật ký: </span>
+                <code className="break-all text-[11px] text-ink-secondary">
                   {diag.log_file_path}
                 </code>
               </div>
@@ -208,7 +208,7 @@ export function AboutDiagnosticsSection() {
               <button
                 type="button"
                 onClick={() => void handleOpenPath(diag.data_dir)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-hover"
               >
                 <FolderOpen className="h-3.5 w-3.5" />
                 Mở thư mục dữ liệu
@@ -216,7 +216,7 @@ export function AboutDiagnosticsSection() {
               <button
                 type="button"
                 onClick={() => void handleOpenPath(diag.log_file_path)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-hover"
               >
                 <FolderOpen className="h-3.5 w-3.5" />
                 Mở file log
@@ -224,21 +224,21 @@ export function AboutDiagnosticsSection() {
             </div>
           </div>
         ) : (
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-ink-muted">
             {loading ? "Đang tải thông tin chẩn đoán..." : "Chưa có dữ liệu chẩn đoán."}
           </p>
         )}
       </div>
 
       {/* Activity & Diagnostic Logs */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs xl:col-span-7">
+      <div className="rounded-xl border border-line bg-card p-4 shadow-xs xl:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <ScrollText className="h-4 w-4 text-indigo-600" />
+            <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+              <ScrollText className="h-4 w-4 text-accent-text" />
               Nhật ký hoạt động (Debug &amp; Báo lỗi)
             </h2>
-            <p className="mt-0.5 text-[11px] text-slate-500">
+            <p className="mt-0.5 text-[11px] text-ink-muted">
               API key tự động được che trước khi lưu và sao chép.
             </p>
           </div>
@@ -248,7 +248,7 @@ export function AboutDiagnosticsSection() {
               type="button"
               onClick={() => void loadDiagnostics()}
               disabled={loading}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink-secondary hover:bg-hover disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               Làm mới
@@ -257,7 +257,7 @@ export function AboutDiagnosticsSection() {
               type="button"
               onClick={() => void handleCopyReport()}
               disabled={!diag}
-              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-text hover:bg-accent-soft-hover disabled:opacity-50"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? "Đã sao chép" : "Sao chép báo cáo"}
@@ -266,7 +266,7 @@ export function AboutDiagnosticsSection() {
               type="button"
               onClick={() => void handleClearLogs()}
               disabled={!diag || diag.logs.length === 0}
-              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-danger-border bg-card px-2.5 py-1 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Xoá log
@@ -283,8 +283,8 @@ export function AboutDiagnosticsSection() {
               onClick={() => setFilter(lvl)}
               className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
                 filter === lvl
-                  ? "border-indigo-500 bg-indigo-600 text-white"
-                  : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                  ? "border-accent bg-accent text-inverse"
+                  : "border-line bg-subtle text-ink-secondary hover:bg-hover"
               }`}
             >
               {lvl === "ALL" ? "Tất cả" : lvl} ({counts[lvl]})
@@ -293,23 +293,23 @@ export function AboutDiagnosticsSection() {
         </div>
 
         {err && (
-          <div className="mt-2 rounded bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <div className="mt-2 rounded bg-danger-soft px-3 py-2 text-xs text-danger-text">
             ⚠️ {err}
           </div>
         )}
 
-        <div className="mt-3 max-h-[260px] space-y-1.5 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/60 p-2">
+        <div className="mt-3 max-h-[260px] space-y-1.5 overflow-y-auto rounded-lg border border-line bg-subtle/60 p-2">
           {filteredLogs.length === 0 ? (
-            <p className="py-6 text-center text-xs text-slate-500">
+            <p className="py-6 text-center text-xs text-ink-muted">
               Không có dòng nhật ký nào phù hợp bộ lọc.
             </p>
           ) : (
             filteredLogs.map((entry, idx) => (
               <div
                 key={`${entry.timestamp_ms}-${idx}`}
-                className="flex flex-wrap items-start gap-1.5 rounded-md border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs"
+                className="flex flex-wrap items-start gap-1.5 rounded-md border border-line/80 bg-card px-2.5 py-1.5 text-xs"
               >
-                <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                <span className="shrink-0 font-mono text-[11px] text-ink-muted">
                   {formatLogTime(entry.timestamp_ms)}
                 </span>
                 <span
@@ -319,10 +319,10 @@ export function AboutDiagnosticsSection() {
                 >
                   {entry.level}
                 </span>
-                <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0 font-mono text-[10px] font-semibold text-slate-700">
+                <span className="shrink-0 rounded bg-muted px-1.5 py-0 font-mono text-[10px] font-semibold text-ink-secondary">
                   {entry.category}
                 </span>
-                <span className="min-w-0 flex-1 break-words text-slate-800">
+                <span className="min-w-0 flex-1 break-words text-ink">
                   {entry.message}
                 </span>
               </div>

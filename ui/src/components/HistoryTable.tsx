@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { LANG_LABELS, TASK_LABELS } from "../lib/api";
 import type { AssessmentSummary } from "../lib/types";
+import { Badge, Button } from "./ui";
 
 type SortKey =
   | "id"
@@ -64,7 +65,10 @@ export function HistoryTable({
           cmp = a.video_name.localeCompare(b.video_name, "vi");
           break;
         case "student_names":
-          cmp = (a.student_names || "").localeCompare(b.student_names || "", "vi");
+          cmp = (a.student_names || "").localeCompare(
+            b.student_names || "",
+            "vi"
+          );
           break;
         case "rubric_name":
           cmp = a.rubric_name.localeCompare(b.rubric_name, "vi");
@@ -105,9 +109,9 @@ export function HistoryTable({
       <button
         type="button"
         onClick={() => toggleSort(key)}
-        className={`inline-flex items-center gap-1 font-semibold uppercase tracking-wide transition-colors hover:text-indigo-700 ${
+        className={`inline-flex items-center gap-1 font-semibold uppercase tracking-wider transition-colors hover:text-accent-text ${
           alignRight ? "justify-end" : ""
-        } ${active ? "text-indigo-700" : "text-slate-600"}`}
+        } ${active ? "text-accent-text" : "text-ink-muted"}`}
       >
         <span>{label}</span>
         {active ? (
@@ -117,52 +121,57 @@ export function HistoryTable({
             <ArrowDown className="h-3 w-3 shrink-0" />
           )
         ) : (
-          <ArrowUpDown className="h-3 w-3 shrink-0 opacity-50" />
+          <ArrowUpDown className="h-3 w-3 shrink-0 opacity-45" />
         )}
       </button>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+    <div className="esg-card overflow-hidden">
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
         className="max-h-[calc(100vh-14.5rem)] overflow-auto"
       >
         <table className="w-full min-w-[880px] border-collapse text-left text-xs">
-          <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 shadow-2xs">
+          <thead className="sticky top-0 z-10 border-b border-line bg-subtle/95 backdrop-blur-xs">
             <tr className="text-[11px]">
-              <th className="w-14 px-3 py-2.5">{renderSortHeader("#", "id")}</th>
-              <th className="min-w-[210px] px-3 py-2.5">
+              <th className="w-16 px-3.5 py-3">{renderSortHeader("#", "id")}</th>
+              <th className="min-w-[220px] px-3.5 py-3">
                 {renderSortHeader("Video / Tóm tắt", "video_name")}
               </th>
-              <th className="min-w-[160px] px-3 py-2.5">
+              <th className="min-w-[170px] px-3.5 py-3">
                 {renderSortHeader("Học sinh", "student_names")}
               </th>
-              <th className="min-w-[140px] px-3 py-2.5">
+              <th className="min-w-[140px] px-3.5 py-3">
                 {renderSortHeader("Rubric", "rubric_name")}
               </th>
-              <th className="min-w-[130px] px-3 py-2.5 font-semibold uppercase tracking-wide text-slate-600">
+              <th className="min-w-[130px] px-3.5 py-3 font-semibold uppercase tracking-wider text-ink-muted">
                 Loại / Ngôn ngữ
               </th>
-              <th className="min-w-[130px] px-3 py-2.5">
+              <th className="min-w-[130px] px-3.5 py-3">
                 {renderSortHeader("Model", "model")}
               </th>
-              <th className="min-w-[140px] px-3 py-2.5">
+              <th className="min-w-[145px] px-3.5 py-3">
                 {renderSortHeader("Thời gian chấm", "created_at")}
               </th>
-              <th className="w-24 px-3 py-2.5 text-right font-semibold uppercase tracking-wide text-slate-600">
+              <th className="w-24 px-3.5 py-3 text-right font-semibold uppercase tracking-wider text-ink-muted">
                 Thao tác
               </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line-subtle">
             {sortedRows.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-4 py-12 text-center text-xs text-slate-400">
-                  {loading ? "Đang tải dữ liệu..." : "Không tìm thấy bản ghi lịch sử nào."}
+                <td
+                  colSpan={8}
+                  className="px-4 py-14 text-center text-sm text-ink-subtle"
+                >
+                  {loading
+                    ? "Đang tải dữ liệu..."
+                    : "Không tìm thấy bản ghi lịch sử nào."}
                 </td>
               </tr>
             ) : (
@@ -174,19 +183,17 @@ export function HistoryTable({
                     key={r.id}
                     onClick={() => onSelect(r.id)}
                     className={`cursor-pointer transition-colors ${
-                      active
-                        ? "bg-indigo-50/70"
-                        : "hover:bg-slate-50/80"
+                      active ? "bg-accent-soft/75" : "hover:bg-hover"
                     }`}
                   >
-                    <td className="px-3 py-2.5 align-top font-mono text-[11px] font-semibold text-slate-500">
+                    <td className="px-3.5 py-3 align-top font-mono text-xs font-semibold tabular-nums text-ink-muted">
                       #{r.id}
                     </td>
 
-                    <td className="max-w-[280px] px-3 py-2.5 align-top">
+                    <td className="max-w-[280px] px-3.5 py-3 align-top">
                       <div
-                        className={`truncate text-xs font-bold ${
-                          active ? "text-indigo-800" : "text-slate-900"
+                        className={`truncate text-[13px] font-bold ${
+                          active ? "text-accent-strong" : "text-ink"
                         }`}
                         title={r.video_name}
                       >
@@ -194,7 +201,7 @@ export function HistoryTable({
                       </div>
                       {r.task_summary && (
                         <p
-                          className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-500"
+                          className="mt-0.5 line-clamp-2 text-xs leading-snug text-ink-muted"
                           title={r.task_summary}
                         >
                           {r.task_summary}
@@ -202,13 +209,13 @@ export function HistoryTable({
                       )}
                     </td>
 
-                    <td className="max-w-[220px] px-3 py-2.5 align-top">
+                    <td className="max-w-[220px] px-3.5 py-3 align-top">
                       <div className="flex items-start gap-1.5">
-                        <span className="shrink-0 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
+                        <Badge tone="accent" className="shrink-0">
                           {r.student_count} HS
-                        </span>
+                        </Badge>
                         <span
-                          className="line-clamp-2 font-medium text-slate-800"
+                          className="line-clamp-2 text-xs font-medium text-ink"
                           title={r.student_names || `${r.student_count} học sinh`}
                         >
                           {r.student_names || `${r.student_count} học sinh`}
@@ -216,41 +223,45 @@ export function HistoryTable({
                       </div>
                     </td>
 
-                    <td className="max-w-[180px] px-3 py-2.5 align-top">
+                    <td className="max-w-[180px] px-3.5 py-3 align-top">
                       <span
-                        className="line-clamp-2 font-medium text-slate-700"
+                        className="line-clamp-2 text-xs font-medium text-ink-secondary"
                         title={r.rubric_name}
                       >
                         {r.rubric_name}
                       </span>
                     </td>
 
-                    <td className="px-3 py-2.5 align-top text-[11px] text-slate-600">
+                    <td className="px-3.5 py-3 align-top text-xs text-ink-secondary">
                       <div className="truncate font-medium">
                         {TASK_LABELS[r.task_type] ?? r.task_type}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[11px] text-ink-subtle">
                         {LANG_LABELS[r.feedback_lang] ?? r.feedback_lang}
                       </div>
                     </td>
 
-                    <td className="max-w-[160px] px-3 py-2.5 align-top">
+                    <td className="max-w-[160px] px-3.5 py-3 align-top">
                       <span
-                        className="inline-block max-w-full truncate rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-700"
+                        className="inline-block max-w-full truncate rounded-md border border-line/70 bg-muted/80 px-2 py-0.5 font-mono text-[11px] text-ink-secondary"
                         title={r.model}
                       >
                         {r.model}
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-3 py-2.5 align-top text-[11px] text-slate-600">
-                      <div className="font-mono">{r.created_at.replace("T", " ")}</div>
+                    <td className="whitespace-nowrap px-3.5 py-3 align-top text-xs text-ink-secondary">
+                      <div className="font-mono tabular-nums">
+                        {r.created_at.replace("T", " ")}
+                      </div>
                       {procTime && (
-                        <div className="text-[10px] text-slate-400">Xử lý: {procTime}</div>
+                        <div className="text-[11px] tabular-nums text-ink-subtle">
+                          Xử lý: {procTime}
+                        </div>
                       )}
                     </td>
 
-                    <td className="px-3 py-2.5 text-right align-top">
+                    <td className="px-3.5 py-3 text-right align-top">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
@@ -258,12 +269,13 @@ export function HistoryTable({
                             e.stopPropagation();
                             onSelect(r.id);
                           }}
-                          className={`rounded-md p-1.5 transition-colors ${
+                          className={`rounded-lg p-1.5 transition-colors ${
                             active
-                              ? "bg-indigo-600 text-white"
-                              : "text-slate-500 hover:bg-indigo-50 hover:text-indigo-700"
+                              ? "bg-accent text-inverse"
+                              : "text-ink-muted hover:bg-accent-soft hover:text-accent-text"
                           }`}
                           title="Xem chi tiết"
+                          aria-label="Xem chi tiết"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </button>
@@ -273,8 +285,9 @@ export function HistoryTable({
                             e.stopPropagation();
                             onDelete(r.id);
                           }}
-                          className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                          className="rounded-lg p-1.5 text-ink-subtle transition-colors hover:bg-danger-soft hover:text-danger-text"
                           title="Xóa bản ghi"
+                          aria-label="Xóa bản ghi"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -288,16 +301,20 @@ export function HistoryTable({
         </table>
 
         {hasMore && (
-          <div className="flex items-center justify-center border-t border-slate-100 bg-slate-50/60 py-2.5">
-            <button
-              type="button"
+          <div className="flex items-center justify-center border-t border-line-subtle bg-subtle/60 py-3">
+            <Button
+              variant="secondary"
+              size="xs"
               disabled={loading}
               onClick={onLoadMore}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              leftIcon={
+                loading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : undefined
+              }
             >
-              {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Tải thêm bản ghi
-            </button>
+            </Button>
           </div>
         )}
       </div>

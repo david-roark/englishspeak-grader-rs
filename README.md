@@ -22,7 +22,7 @@
   - Nén video (4 mức), tách MP3 tối ưu giọng nói (3 mức), cắt đoạn media (`trim`), tắt tiếng video (`mute`), hiển thị tiến trình thực và chọn nơi lưu linh hoạt.
   - **Tạo Script & Ghép phụ đề AI:** Trích xuất hội thoại từ video/audio bằng Gemini (nhận diện vai trò GV/HS, chỉnh sửa tên người nói và từng câu thoại, xuất/lưu file `.md`), xem trước phụ đề chạy đồng bộ theo video, tùy chỉnh ẩn/hiện từng thành phần phụ đề, chọn Google Font đa ngôn ngữ (hỗ trợ tiếng Việt & emoji) và xuất video **Hardsub** (in cứng) hoặc **Softsub** (phụ đề mềm).
 - **Lịch sử & Xuất báo cáo:** Chuyển đổi giữa chế độ xem **Danh sách** và **Bảng tổng hợp**, tìm kiếm nhanh, xuất **Excel (`.xlsx`)** có định dạng sẵn và sao chép báo cáo **Markdown**.
-- **Tùy biến giao diện:** Hỗ trợ chuyển đổi chế độ **Light / Dark theme**, chọn bảng màu nhấn (accent color) và điều chỉnh **kích thước chữ** cho dễ đọc khi giảng dạy/chấm bài lâu.
+- **Tùy biến giao diện:** Hỗ trợ 6 bộ chủ đề cố định chuẩn tương phản (**Sáng chuẩn**, **Giấy ấm**, **Xám sương**, **Tối chuẩn**, **Đêm sâu**, **Rừng đêm**) cùng tùy chỉnh **font chữ**, **độ dày** và **kích thước chữ** cho dễ đọc khi giảng dạy/chấm bài lâu.
 
 ---
 
@@ -76,5 +76,6 @@ Tải bộ cài tương ứng với hệ điều hành tại trang [**Releases**
   ./scripts/check.sh
   ```
 - Thiết lập môi trường dev, kiến trúc workspace và quy trình PR: xem [CONTRIBUTING.md](CONTRIBUTING.md).
+- Hệ thống thiết kế & Design Tokens bắt buộc cho UI và AI coding agents: xem [DESIGN.md](DESIGN.md) và [`design/tokens.json`](design/tokens.json).
 - Quy trình nâng phiên bản và phát hành bộ cài đa nền tảng qua GitHub Actions: xem [RELEASING.md](RELEASING.md).
 - **Giấy phép sử dụng:** Phần mềm được cấp phép theo [Personal & Non-Commercial Use License (All Rights Reserved)](LICENSE) — **chỉ cho phép sử dụng cá nhân, phi thương mại**. Nghiêm cấm mọi hành vi thương mại hóa, bán lại hoặc phân phối lại sản phẩm (mã nguồn hoặc bản dựng) khi chưa có sự đồng ý bằng văn bản từ chủ sở hữu bản quyền.

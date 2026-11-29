@@ -1,0 +1,317 @@
+/* ==========================================================================
+   EnglishSpeak Grader — Design System Tokens
+   Single source of truth for CSS Custom Properties (mirrors design/tokens.json).
+   6 fixed self-contained themes: light, sepia, mist, dark, midnight, forest.
+   All UI components consume semantic tokens via Tailwind @theme inline or var(--*).
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --app-font-family: "Be Vietnam Pro", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --app-font-mono: "JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+  --app-font-weight: 400;
+
+  /* Type Scale */
+  --text-micro: 0.6875rem;   /* 11px */
+  --text-caption: 0.75rem;   /* 12px */
+  --text-body-sm: 0.8125rem; /* 13px */
+  --text-body: 0.875rem;     /* 14px */
+  --text-title-sm: 1rem;     /* 16px */
+  --text-title-md: 1.125rem; /* 18px */
+  --text-title-lg: 1.375rem; /* 22px */
+  --text-metric: 1.75rem;    /* 28px */
+
+  /* Spacing Rhythm */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Border Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+
+  /* Motion */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 260ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Z-Index Layers */
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+
+  /* ========================================================================
+     Theme 1 (Default): Sáng chuẩn ("light" — Warm Academic Studio)
+     ======================================================================== */
+  --surface-canvas: #f6f7fb;
+  --surface-card: #ffffff;
+  --surface-card-soft: rgba(255, 255, 255, 0.82);
+  --surface-subtle: #f1f4f9;
+  --surface-muted: #e9eef5;
+  --surface-hover: #f8fafc;
+  --surface-glass: rgba(255, 255, 255, 0.84);
+  --surface-overlay: rgba(15, 23, 42, 0.46);
+  --surface-media: #000000;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #eef2f6;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 16px 32px -8px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--accent-solid) 24%, transparent);
+
+  /* Semantic Status — Light Family */
+  --status-success-solid: #059669;
+  --status-success-hover: #047857;
+  --status-success-bg: #ecfdf5;
+  --status-success-bg-hover: #d1fae5;
+  --status-success-border: #a7f3d0;
+  --status-success-text: #047857;
+  --status-success-text-strong: #064e3b;
+
+  --status-warning-solid: #d97706;
+  --status-warning-hover: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-warning-bg-hover: #fef3c7;
+  --status-warning-border: #fde68a;
+  --status-warning-text: #b45309;
+  --status-warning-text-strong: #78350f;
+
+  --status-danger-solid: #e11d48;
+  --status-danger-hover: #be123c;
+  --status-danger-bg: #fff1f2;
+  --status-danger-bg-hover: #ffe4e6;
+  --status-danger-border: #fecdd3;
+  --status-danger-text: #be123c;
+  --status-danger-text-strong: #881337;
+
+  --status-info-solid: #0284c7;
+  --status-info-hover: #0369a1;
+  --status-info-bg: #f0f9ff;
+  --status-info-bg-hover: #e0f2fe;
+  --status-info-border: #bae6fd;
+  --status-info-text: #0369a1;
+  --status-info-text-strong: #0c4a6e;
+
+  /* Fixed Accent for "light": Academic Indigo */
+  --accent-solid: #4f46e5;
+  --accent-solid-hover: #4338ca;
+  --accent-text: #4f46e5;
+  --accent-text-strong: #3730a3;
+  --accent-soft-bg: #eef2ff;
+  --accent-soft-hover: #e0e7ff;
+  --accent-soft-border: #c7d2fe;
+  --accent-strong-border: #818cf8;
+}
+
+/* ==========================================================================
+   Theme 2: Giấy ấm ("sepia" — Warm Parchment + Fixed Warm Amber Accent)
+   ========================================================================== */
+[data-theme="sepia"] {
+  --surface-canvas: #f3ece0;
+  --surface-card: #fcf8f0;
+  --surface-card-soft: rgba(252, 248, 240, 0.86);
+  --surface-subtle: #ece3d3;
+  --surface-muted: #e4d9c6;
+  --surface-hover: #f5eee2;
+  --surface-glass: rgba(252, 248, 240, 0.88);
+
+  --text-primary: #1e1812;
+  --text-secondary: #54493c;
+  --text-muted: #6f6353;
+  --text-subtle: #8c7e6a;
+
+  --border-subtle: #e8decb;
+  --border-default: #d8cbb3;
+  --border-strong: #c4b394;
+
+  /* Fixed Accent for "sepia": Warm Amber */
+  --accent-solid: #b45309;
+  --accent-solid-hover: #92400e;
+  --accent-text: #b45309;
+  --accent-text-strong: #78350f;
+  --accent-soft-bg: #fffbeb;
+  --accent-soft-hover: #fef3c7;
+  --accent-soft-border: #fde68a;
+  --accent-strong-border: #d97706;
+}
+
+/* ==========================================================================
+   Theme 3: Xám sương ("mist" — Cool Mist + Fixed Ocean Blue Accent)
+   ========================================================================== */
+[data-theme="mist"] {
+  --surface-canvas: #e8eef6;
+  --surface-card: #f7f9fc;
+  --surface-card-soft: rgba(247, 249, 252, 0.86);
+  --surface-subtle: #e2e9f3;
+  --surface-muted: #d8e1ee;
+  --surface-hover: #edf2f8;
+  --surface-glass: rgba(247, 249, 252, 0.88);
+
+  --border-subtle: #dae2ee;
+  --border-default: #c7d2e2;
+  --border-strong: #b0bfd4;
+
+  /* Fixed Accent for "mist": Ocean Blue */
+  --accent-solid: #0284c7;
+  --accent-solid-hover: #0369a1;
+  --accent-text: #0284c7;
+  --accent-text-strong: #075985;
+  --accent-soft-bg: #f0f9ff;
+  --accent-soft-hover: #e0f2fe;
+  --accent-soft-border: #bae6fd;
+  --accent-strong-border: #38bdf8;
+}
+
+/* ==========================================================================
+   Shared Dark Color-Scheme Base (Shadows, Text & Semantic Status)
+   Must precede [data-theme="dark"], [data-theme="midnight"], [data-theme="forest"]
+   ========================================================================== */
+[data-color-scheme="dark"] {
+  --surface-overlay: rgba(2, 6, 23, 0.72);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #7f91ad;
+
+  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.28);
+  --shadow-sm: 0 2px 6px rgba(2, 6, 23, 0.36);
+  --shadow-md: 0 8px 20px -4px rgba(2, 6, 23, 0.48);
+  --shadow-lg: 0 18px 36px -8px rgba(2, 6, 23, 0.65);
+
+  --status-success-solid: #059669;
+  --status-success-hover: #047857;
+  --status-success-bg: #0b2920;
+  --status-success-bg-hover: #113b2e;
+  --status-success-border: #1b5b47;
+  --status-success-text: #6ee7b7;
+  --status-success-text-strong: #d1fae5;
+
+  --status-warning-solid: #d97706;
+  --status-warning-hover: #b45309;
+  --status-warning-bg: #2a1e0a;
+  --status-warning-bg-hover: #3f2d0e;
+  --status-warning-border: #694a18;
+  --status-warning-text: #fcd34d;
+  --status-warning-text-strong: #fef3c7;
+
+  --status-danger-solid: #e11d48;
+  --status-danger-hover: #be123c;
+  --status-danger-bg: #2d121b;
+  --status-danger-bg-hover: #421826;
+  --status-danger-border: #6f253c;
+  --status-danger-text: #fda4af;
+  --status-danger-text-strong: #ffe4e6;
+
+  --status-info-solid: #0284c7;
+  --status-info-hover: #0369a1;
+  --status-info-bg: #0f273b;
+  --status-info-bg-hover: #143652;
+  --status-info-border: #1d4f77;
+  --status-info-text: #7dd3fc;
+  --status-info-text-strong: #e0f2fe;
+}
+
+/* ==========================================================================
+   Theme 4: Tối chuẩn ("dark" — Slate Navy + Fixed Indigo Dark Accent)
+   ========================================================================== */
+[data-theme="dark"] {
+  --surface-canvas: #0b1120;
+  --surface-card: #111a2e;
+  --surface-card-soft: rgba(17, 26, 46, 0.78);
+  --surface-subtle: #17223a;
+  --surface-muted: #1e2b45;
+  --surface-hover: #1d2b47;
+  --surface-glass: rgba(17, 26, 46, 0.85);
+
+  --border-subtle: #1d2942;
+  --border-default: #283755;
+  --border-strong: #3b4f75;
+
+  /* Fixed Accent for "dark": Indigo */
+  --accent-solid: #4f46e5;
+  --accent-solid-hover: #4338ca;
+  --accent-text: #818cf8;
+  --accent-text-strong: #c7d2fe;
+  --accent-soft-bg: #1a2244;
+  --accent-soft-hover: #232d59;
+  --accent-soft-border: #374382;
+  --accent-strong-border: #6366f1;
+}
+
+/* ==========================================================================
+   Theme 5: Đêm sâu ("midnight" — Deep Obsidian + Fixed Sky Dark Accent)
+   ========================================================================== */
+[data-theme="midnight"] {
+  --surface-canvas: #050811;
+  --surface-card: #0c1322;
+  --surface-card-soft: rgba(12, 19, 34, 0.84);
+  --surface-subtle: #111a2e;
+  --surface-muted: #18233c;
+  --surface-hover: #17223a;
+  --surface-glass: rgba(12, 19, 34, 0.88);
+
+  --border-subtle: #18233c;
+  --border-default: #243252;
+  --border-strong: #344770;
+
+  /* Fixed Accent for "midnight": Ocean Sky */
+  --accent-solid: #0284c7;
+  --accent-solid-hover: #0369a1;
+  --accent-text: #38bdf8;
+  --accent-text-strong: #bae6fd;
+  --accent-soft-bg: #0f273b;
+  --accent-soft-hover: #143652;
+  --accent-soft-border: #1d4f77;
+  --accent-strong-border: #0ea5e9;
+}
+
+/* ==========================================================================
+   Theme 6: Rừng đêm ("forest" — Deep Pine + Fixed Emerald Dark Accent)
+   ========================================================================== */
+[data-theme="forest"] {
+  --surface-canvas: #081411;
+  --surface-card: #0f1f1b;
+  --surface-card-soft: rgba(15, 31, 27, 0.85);
+  --surface-subtle: #152a24;
+  --surface-muted: #1c362f;
+  --surface-hover: #1c362f;
+  --surface-glass: rgba(15, 31, 27, 0.88);
+
+  --border-subtle: #1a332c;
+  --border-default: #23453c;
+  --border-strong: #325e52;
+
+  /* Fixed Accent for "forest": Emerald */
+  --accent-solid: #059669;
+  --accent-solid-hover: #047857;
+  --accent-text: #34d399;
+  --accent-text-strong: #a7f3d0;
+  --accent-soft-bg: #0b2920;
+  --accent-soft-hover: #113b2e;
+  --accent-soft-border: #1a5844;
+  --accent-strong-border: #10b981;
+}

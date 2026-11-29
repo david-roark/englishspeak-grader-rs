@@ -61,12 +61,12 @@ export function OutputLocationPicker({
   }
 
   return (
-    <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+    <div className="space-y-2 rounded-xl border border-line bg-card p-3.5 shadow-xs">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-bold text-slate-800">
+        <span className="text-xs font-bold text-ink">
           Nơi lưu kết quả
         </span>
-        <span className="text-[11px] text-slate-500">
+        <span className="text-[11px] text-ink-muted">
           {value.mode === "custom_file"
             ? "Tên file riêng"
             : "Tự nhớ cho lần sau"}
@@ -85,8 +85,8 @@ export function OutputLocationPicker({
           }
           className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition disabled:opacity-50 ${
             value.mode === "source_dir"
-              ? "border-indigo-400 bg-indigo-50 text-indigo-800"
-              : "border-slate-200 text-slate-700 hover:bg-slate-50"
+              ? "border-accent-border-strong bg-accent-soft text-accent-strong"
+              : "border-line text-ink-secondary hover:bg-hover"
           }`}
         >
           <Folder className="h-3.5 w-3.5 shrink-0" />
@@ -104,8 +104,8 @@ export function OutputLocationPicker({
           }
           className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition disabled:opacity-50 ${
             value.mode === "custom_dir"
-              ? "border-indigo-400 bg-indigo-50 text-indigo-800"
-              : "border-slate-200 text-slate-700 hover:bg-slate-50"
+              ? "border-accent-border-strong bg-accent-soft text-accent-strong"
+              : "border-line text-ink-secondary hover:bg-hover"
           }`}
         >
           <FolderOpen className="h-3.5 w-3.5 shrink-0" />
@@ -123,8 +123,8 @@ export function OutputLocationPicker({
           title={`Thư mục xuất của app: ${defaultExportDir}`}
           className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition disabled:opacity-50 ${
             value.mode === "default"
-              ? "border-indigo-400 bg-indigo-50 text-indigo-800"
-              : "border-slate-200 text-slate-700 hover:bg-slate-50"
+              ? "border-accent-border-strong bg-accent-soft text-accent-strong"
+              : "border-line text-ink-secondary hover:bg-hover"
           }`}
         >
           <HardDrive className="h-3.5 w-3.5 shrink-0" />
@@ -137,8 +137,8 @@ export function OutputLocationPicker({
           onClick={() => void handlePickSaveFile()}
           className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition disabled:opacity-50 ${
             value.mode === "custom_file"
-              ? "border-indigo-400 bg-indigo-50 text-indigo-800"
-              : "border-slate-200 text-slate-700 hover:bg-slate-50"
+              ? "border-accent-border-strong bg-accent-soft text-accent-strong"
+              : "border-line text-ink-secondary hover:bg-hover"
           }`}
         >
           <FileOutput className="h-3.5 w-3.5 shrink-0" />
@@ -147,7 +147,7 @@ export function OutputLocationPicker({
       </div>
 
       <div
-        className="truncate rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600"
+        className="truncate rounded-lg bg-subtle px-2.5 py-1.5 text-[11px] text-ink-secondary"
         title={resolvedDisplay}
       >
         <span className="font-semibold">Đích: </span>
