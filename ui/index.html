@@ -9,7 +9,24 @@
         try {
           var raw = localStorage.getItem("englishspeak_grader_theme");
           var parsed = raw ? JSON.parse(raw) : {};
-          var validThemes = ["light", "sepia", "mist", "dark", "midnight", "forest"];
+          var validThemes = [
+            "light",
+            "sepia",
+            "mist",
+            "sage",
+            "lavender",
+            "sand",
+            "arctic",
+            "mono_light",
+            "dark",
+            "midnight",
+            "forest",
+            "warm_dark",
+            "plum",
+            "nord",
+            "mocha",
+            "graphite",
+          ];
           var theme = "light";
           if (validThemes.indexOf(parsed.theme) !== -1) {
             theme = parsed.theme;
@@ -20,7 +37,16 @@
           } else if (parsed.mode === "dark") {
             theme = "dark";
           }
-          var darkThemes = ["dark", "midnight", "forest"];
+          var darkThemes = [
+            "dark",
+            "midnight",
+            "forest",
+            "warm_dark",
+            "plum",
+            "nord",
+            "mocha",
+            "graphite",
+          ];
           var colorScheme = darkThemes.indexOf(theme) !== -1 ? "dark" : "light";
           var fontSize =
             typeof parsed.fontSize === "number" &&

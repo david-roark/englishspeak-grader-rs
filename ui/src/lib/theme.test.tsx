@@ -34,8 +34,26 @@ function ThemeProbe() {
       <button type="button" onClick={() => setTheme("midnight")}>
         Midnight
       </button>
+      <button type="button" onClick={() => setTheme("sage")}>
+        Sage
+      </button>
       <button type="button" onClick={() => setTheme("forest")}>
         Forest
+      </button>
+      <button type="button" onClick={() => setTheme("warm_dark")}>
+        WarmDark
+      </button>
+      <button type="button" onClick={() => setTheme("arctic")}>
+        Arctic
+      </button>
+      <button type="button" onClick={() => setTheme("plum")}>
+        Plum
+      </button>
+      <button type="button" onClick={() => setTheme("nord")}>
+        Nord
+      </button>
+      <button type="button" onClick={() => setTheme("graphite")}>
+        Graphite
       </button>
       <button type="button" onClick={() => setFontFamily("lexend")}>
         Lexend
@@ -98,8 +116,32 @@ describe("theme preferences & provider", () => {
     expect(document.documentElement.dataset.theme).toBe("midnight");
     expect(document.documentElement.dataset.colorScheme).toBe("dark");
 
+    fireEvent.click(screen.getByText("Sage"));
+    expect(document.documentElement.dataset.theme).toBe("sage");
+    expect(document.documentElement.dataset.colorScheme).toBe("light");
+
     fireEvent.click(screen.getByText("Forest"));
     expect(document.documentElement.dataset.theme).toBe("forest");
+    expect(document.documentElement.dataset.colorScheme).toBe("dark");
+
+    fireEvent.click(screen.getByText("WarmDark"));
+    expect(document.documentElement.dataset.theme).toBe("warm_dark");
+    expect(document.documentElement.dataset.colorScheme).toBe("dark");
+
+    fireEvent.click(screen.getByText("Arctic"));
+    expect(document.documentElement.dataset.theme).toBe("arctic");
+    expect(document.documentElement.dataset.colorScheme).toBe("light");
+
+    fireEvent.click(screen.getByText("Plum"));
+    expect(document.documentElement.dataset.theme).toBe("plum");
+    expect(document.documentElement.dataset.colorScheme).toBe("dark");
+
+    fireEvent.click(screen.getByText("Nord"));
+    expect(document.documentElement.dataset.theme).toBe("nord");
+    expect(document.documentElement.dataset.colorScheme).toBe("dark");
+
+    fireEvent.click(screen.getByText("Graphite"));
+    expect(document.documentElement.dataset.theme).toBe("graphite");
     expect(document.documentElement.dataset.colorScheme).toBe("dark");
 
     fireEvent.click(screen.getByText("Lexend"));

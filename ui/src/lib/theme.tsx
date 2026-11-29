@@ -12,9 +12,19 @@ export type ThemeId =
   | "light"
   | "sepia"
   | "mist"
+  | "sage"
+  | "lavender"
+  | "sand"
+  | "arctic"
+  | "mono_light"
   | "dark"
   | "midnight"
-  | "forest";
+  | "forest"
+  | "warm_dark"
+  | "plum"
+  | "nord"
+  | "mocha"
+  | "graphite";
 export type ColorScheme = "light" | "dark";
 
 export type ThemeFontFamily =
@@ -98,6 +108,51 @@ export const THEME_PRESETS: ThemePreset[] = [
     accentSwatch: "#0284c7",
   },
   {
+    id: "sage",
+    label: "Lá trà",
+    description: "Xanh dịu giảm mỏi mắt ban ngày",
+    colorScheme: "light",
+    canvasSwatch: "#eef3ee",
+    cardSwatch: "#f7faf7",
+    accentSwatch: "#059669",
+  },
+  {
+    id: "lavender",
+    label: "Oải hương",
+    description: "Tím khói nhẹ nhàng thanh lịch",
+    colorScheme: "light",
+    canvasSwatch: "#f3f1f9",
+    cardSwatch: "#faf9fd",
+    accentSwatch: "#7c3aed",
+  },
+  {
+    id: "sand",
+    label: "Cát ấm",
+    description: "Nền cát ấm nhấn cam đất nổi bật",
+    colorScheme: "light",
+    canvasSwatch: "#f5efe6",
+    cardSwatch: "#fdfaf5",
+    accentSwatch: "#c2410c",
+  },
+  {
+    id: "arctic",
+    label: "Bắc cực",
+    description: "Xanh băng mát mẻ hiện đại",
+    colorScheme: "light",
+    canvasSwatch: "#edf4f7",
+    cardSwatch: "#f8fbfc",
+    accentSwatch: "#0d9488",
+  },
+  {
+    id: "mono_light",
+    label: "Tối giản",
+    description: "Trắng đen thuần túy tập trung đọc",
+    colorScheme: "light",
+    canvasSwatch: "#f4f4f5",
+    cardSwatch: "#ffffff",
+    accentSwatch: "#27272a",
+  },
+  {
     id: "dark",
     label: "Tối chuẩn",
     description: "Xanh than dịu mắt ban đêm",
@@ -123,6 +178,51 @@ export const THEME_PRESETS: ThemePreset[] = [
     canvasSwatch: "#081411",
     cardSwatch: "#0f1f1b",
     accentSwatch: "#059669",
+  },
+  {
+    id: "warm_dark",
+    label: "Than ấm",
+    description: "Nâu than ấm giảm ánh sáng xanh",
+    colorScheme: "dark",
+    canvasSwatch: "#171412",
+    cardSwatch: "#211d1a",
+    accentSwatch: "#d97706",
+  },
+  {
+    id: "plum",
+    label: "Mận đêm",
+    description: "Tím than dịu mắt ban đêm",
+    colorScheme: "dark",
+    canvasSwatch: "#120e1c",
+    cardSwatch: "#1a1529",
+    accentSwatch: "#8b5cf6",
+  },
+  {
+    id: "nord",
+    label: "Biển Bắc",
+    description: "Xám xanh Bắc Âu dịu mắt lâu dài",
+    colorScheme: "dark",
+    canvasSwatch: "#242933",
+    cardSwatch: "#2e3440",
+    accentSwatch: "#38bdf8",
+  },
+  {
+    id: "mocha",
+    label: "Cà phê",
+    description: "Tối mềm mại giảm độ gắt màn hình",
+    colorScheme: "dark",
+    canvasSwatch: "#181825",
+    cardSwatch: "#1e1e2e",
+    accentSwatch: "#6366f1",
+  },
+  {
+    id: "graphite",
+    label: "Than chì",
+    description: "Xám than trung tính kiểu studio",
+    colorScheme: "dark",
+    canvasSwatch: "#121214",
+    cardSwatch: "#1b1b1f",
+    accentSwatch: "#14b8a6",
   },
 ];
 
@@ -203,9 +303,19 @@ const VALID_THEMES = new Set<ThemeId>([
   "light",
   "sepia",
   "mist",
+  "sage",
+  "lavender",
+  "sand",
+  "arctic",
+  "mono_light",
   "dark",
   "midnight",
   "forest",
+  "warm_dark",
+  "plum",
+  "nord",
+  "mocha",
+  "graphite",
 ]);
 const VALID_FONTS = new Set<ThemeFontFamily>([
   "be_vietnam",

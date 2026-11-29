@@ -96,7 +96,7 @@ export function ThemeSwitcher() {
               {currentTheme.label}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid max-h-60 grid-cols-2 gap-1.5 overflow-y-auto pr-0.5">
             {THEME_PRESETS.map((item) => {
               const selected = theme === item.id;
               return (

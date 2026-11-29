@@ -22,7 +22,7 @@
   - Nén video (4 mức), tách MP3 tối ưu giọng nói (3 mức), cắt đoạn media (`trim`), tắt tiếng video (`mute`), hiển thị tiến trình thực và chọn nơi lưu linh hoạt.
   - **Tạo Script & Ghép phụ đề AI:** Trích xuất hội thoại từ video/audio bằng Gemini (nhận diện vai trò GV/HS, chỉnh sửa tên người nói và từng câu thoại, xuất/lưu file `.md`), xem trước phụ đề chạy đồng bộ theo video, tùy chỉnh ẩn/hiện từng thành phần phụ đề, chọn Google Font đa ngôn ngữ (hỗ trợ tiếng Việt & emoji) và xuất video **Hardsub** (in cứng) hoặc **Softsub** (phụ đề mềm).
 - **Lịch sử & Xuất báo cáo:** Chuyển đổi giữa chế độ xem **Danh sách** và **Bảng tổng hợp**, tìm kiếm nhanh, xuất **Excel (`.xlsx`)** có định dạng sẵn và sao chép báo cáo **Markdown**.
-- **Tùy biến giao diện:** Hỗ trợ 6 bộ chủ đề cố định chuẩn tương phản (**Sáng chuẩn**, **Giấy ấm**, **Xám sương**, **Tối chuẩn**, **Đêm sâu**, **Rừng đêm**) cùng tùy chỉnh **font chữ**, **độ dày** và **kích thước chữ** cho dễ đọc khi giảng dạy/chấm bài lâu.
+- **Tùy biến giao diện:** Hỗ trợ 16 bộ chủ đề cố định chuẩn tương phản (8 sáng: **Sáng chuẩn**, **Giấy ấm**, **Xám sương**, **Lá trà**, **Oải hương**, **Cát ấm**, **Bắc cực**, **Tối giản**; 8 tối: **Tối chuẩn**, **Đêm sâu**, **Rừng đêm**, **Than ấm**, **Mận đêm**, **Biển Bắc**, **Cà phê**, **Than chì**) cùng tùy chỉnh **font chữ**, **độ dày** và **kích thước chữ** cho dễ đọc khi giảng dạy/chấm bài lâu.
 
 ---
 

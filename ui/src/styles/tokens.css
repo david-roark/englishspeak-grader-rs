@@ -186,6 +186,166 @@
 }
 
 /* ==========================================================================
+   Theme 4: Lá trà ("sage" — Calm Botanical Green + Fixed Emerald Accent)
+   ========================================================================== */
+[data-theme="sage"] {
+  --surface-canvas: #eef3ee;
+  --surface-card: #f7faf7;
+  --surface-card-soft: rgba(247, 250, 247, 0.86);
+  --surface-subtle: #e5ede5;
+  --surface-muted: #dbe6dc;
+  --surface-hover: #edf4ed;
+  --surface-glass: rgba(247, 250, 247, 0.88);
+
+  --text-primary: #14221a;
+  --text-secondary: #3e5246;
+  --text-muted: #586e60;
+  --text-subtle: #7e9486;
+
+  --border-subtle: #dde7df;
+  --border-default: #c9d8cc;
+  --border-strong: #aebfae;
+
+  /* Fixed Accent for "sage": Emerald */
+  --accent-solid: #059669;
+  --accent-solid-hover: #047857;
+  --accent-text: #059669;
+  --accent-text-strong: #065f46;
+  --accent-soft-bg: #ecfdf5;
+  --accent-soft-hover: #d1fae5;
+  --accent-soft-border: #a7f3d0;
+  --accent-strong-border: #34d399;
+}
+
+/* ==========================================================================
+   Theme 5: Oải hương ("lavender" — Soft Lavender + Fixed Violet Accent)
+   ========================================================================== */
+[data-theme="lavender"] {
+  --surface-canvas: #f3f1f9;
+  --surface-card: #faf9fd;
+  --surface-card-soft: rgba(250, 249, 253, 0.86);
+  --surface-subtle: #eae6f5;
+  --surface-muted: #e1dcf0;
+  --surface-hover: #f0edf9;
+  --surface-glass: rgba(250, 249, 253, 0.88);
+
+  --text-primary: #1c162e;
+  --text-secondary: #4a4163;
+  --text-muted: #655c7e;
+  --text-subtle: #8b82a3;
+
+  --border-subtle: #e7e2f2;
+  --border-default: #d6cee8;
+  --border-strong: #bdb2d6;
+
+  /* Fixed Accent for "lavender": Royal Violet */
+  --accent-solid: #7c3aed;
+  --accent-solid-hover: #6d28d9;
+  --accent-text: #7c3aed;
+  --accent-text-strong: #5b21b6;
+  --accent-soft-bg: #f5f3ff;
+  --accent-soft-hover: #ede9fe;
+  --accent-soft-border: #ddd6fe;
+  --accent-strong-border: #a78bfa;
+}
+
+/* ==========================================================================
+   Theme 6: Cát ấm ("sand" — Warm Sand + Fixed Terracotta Accent)
+   ========================================================================== */
+[data-theme="sand"] {
+  --surface-canvas: #f5efe6;
+  --surface-card: #fdfaf5;
+  --surface-card-soft: rgba(253, 250, 245, 0.86);
+  --surface-subtle: #ede4d6;
+  --surface-muted: #e3d7c5;
+  --surface-hover: #f6efe4;
+  --surface-glass: rgba(253, 250, 245, 0.88);
+
+  --text-primary: #241912;
+  --text-secondary: #594639;
+  --text-muted: #786253;
+  --text-subtle: #998272;
+
+  --border-subtle: #ebe1d2;
+  --border-default: #dbcdb9;
+  --border-strong: #c4b096;
+
+  /* Fixed Accent for "sand": Terracotta */
+  --accent-solid: #c2410c;
+  --accent-solid-hover: #9a3412;
+  --accent-text: #c2410c;
+  --accent-text-strong: #7c2d12;
+  --accent-soft-bg: #fff7ed;
+  --accent-soft-hover: #ffedd5;
+  --accent-soft-border: #fed7aa;
+  --accent-strong-border: #fb923c;
+}
+
+/* ==========================================================================
+   Theme 7: Bắc cực ("arctic" — Crisp Ice + Fixed Teal Accent)
+   ========================================================================== */
+[data-theme="arctic"] {
+  --surface-canvas: #edf4f7;
+  --surface-card: #f8fbfc;
+  --surface-card-soft: rgba(248, 251, 252, 0.86);
+  --surface-subtle: #e3eef3;
+  --surface-muted: #d7e6ed;
+  --surface-hover: #eff6f9;
+  --surface-glass: rgba(248, 251, 252, 0.88);
+
+  --text-primary: #102027;
+  --text-secondary: #3b515b;
+  --text-muted: #566e79;
+  --text-subtle: #7d95a0;
+
+  --border-subtle: #dce9ef;
+  --border-default: #c6d9e2;
+  --border-strong: #a7c2cf;
+
+  /* Fixed Accent for "arctic": Teal */
+  --accent-solid: #0d9488;
+  --accent-solid-hover: #0f766e;
+  --accent-text: #0d9488;
+  --accent-text-strong: #115e59;
+  --accent-soft-bg: #f0fdfa;
+  --accent-soft-hover: #ccfbf1;
+  --accent-soft-border: #99f6e4;
+  --accent-strong-border: #2dd4bf;
+}
+
+/* ==========================================================================
+   Theme 8: Tối giản ("mono_light" — Editorial Monochrome)
+   ========================================================================== */
+[data-theme="mono_light"] {
+  --surface-canvas: #f4f4f5;
+  --surface-card: #ffffff;
+  --surface-card-soft: rgba(255, 255, 255, 0.86);
+  --surface-subtle: #ececef;
+  --surface-muted: #e4e4e7;
+  --surface-hover: #f4f4f6;
+  --surface-glass: rgba(255, 255, 255, 0.88);
+
+  --text-primary: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525b;
+  --text-subtle: #71717a;
+
+  --border-subtle: #ececef;
+  --border-default: #e4e4e7;
+  --border-strong: #d4d4d8;
+
+  /* Fixed Accent for "mono_light": Charcoal */
+  --accent-solid: #27272a;
+  --accent-solid-hover: #18181b;
+  --accent-text: #27272a;
+  --accent-text-strong: #09090b;
+  --accent-soft-bg: #f4f4f5;
+  --accent-soft-hover: #e4e4e7;
+  --accent-soft-border: #d4d4d8;
+  --accent-strong-border: #71717a;
+}
+
+/* ==========================================================================
    Shared Dark Color-Scheme Base (Shadows, Text & Semantic Status)
    Must precede [data-theme="dark"], [data-theme="midnight"], [data-theme="forest"]
    ========================================================================== */
@@ -314,4 +474,159 @@
   --accent-soft-hover: #113b2e;
   --accent-soft-border: #1a5844;
   --accent-strong-border: #10b981;
+}
+
+/* ==========================================================================
+   Theme 9: Than ấm ("warm_dark" — Warm Espresso + Fixed Amber Dark Accent)
+   ========================================================================== */
+[data-theme="warm_dark"] {
+  --surface-canvas: #171412;
+  --surface-card: #211d1a;
+  --surface-card-soft: rgba(33, 29, 26, 0.84);
+  --surface-subtle: #2b2521;
+  --surface-muted: #352e29;
+  --surface-hover: #302a25;
+  --surface-glass: rgba(33, 29, 26, 0.88);
+
+  --text-primary: #f5efe8;
+  --text-secondary: #d4cac0;
+  --text-muted: #a69a8e;
+  --text-subtle: #82766b;
+
+  --border-subtle: rgba(214, 199, 184, 0.08);
+  --border-default: rgba(214, 199, 184, 0.15);
+  --border-strong: rgba(214, 199, 184, 0.28);
+
+  /* Fixed Accent for "warm_dark": Warm Amber */
+  --accent-solid: #d97706;
+  --accent-solid-hover: #b45309;
+  --accent-text: #fbbf24;
+  --accent-text-strong: #fde68a;
+  --accent-soft-bg: #2d1f0a;
+  --accent-soft-hover: #422e0f;
+  --accent-soft-border: #6b4b18;
+  --accent-strong-border: #f59e0b;
+}
+
+/* ==========================================================================
+   Theme 10: Mận đêm ("plum" — Deep Plum + Fixed Violet Dark Accent)
+   ========================================================================== */
+[data-theme="plum"] {
+  --surface-canvas: #120e1c;
+  --surface-card: #1a1529;
+  --surface-card-soft: rgba(26, 21, 41, 0.84);
+  --surface-subtle: #231d36;
+  --surface-muted: #2c2444;
+  --surface-hover: #28213d;
+  --surface-glass: rgba(26, 21, 41, 0.88);
+
+  --border-subtle: rgba(196, 181, 253, 0.08);
+  --border-default: rgba(196, 181, 253, 0.15);
+  --border-strong: rgba(196, 181, 253, 0.28);
+
+  /* Fixed Accent for "plum": Violet */
+  --accent-solid: #7c3aed;
+  --accent-solid-hover: #6d28d9;
+  --accent-text: #a78bfa;
+  --accent-text-strong: #ddd6fe;
+  --accent-soft-bg: #241b44;
+  --accent-soft-hover: #31245c;
+  --accent-soft-border: #493587;
+  --accent-strong-border: #8b5cf6;
+}
+
+/* ==========================================================================
+   Theme 14: Biển Bắc ("nord" — Polar Slate + Fixed Frost Sky Accent)
+   ========================================================================== */
+[data-theme="nord"] {
+  --surface-canvas: #242933;
+  --surface-card: #2e3440;
+  --surface-card-soft: rgba(46, 52, 64, 0.86);
+  --surface-subtle: #373e4d;
+  --surface-muted: #404859;
+  --surface-hover: #3b4252;
+  --surface-glass: rgba(46, 52, 64, 0.88);
+
+  --text-primary: #eceff4;
+  --text-secondary: #d8dee9;
+  --text-muted: #a5b1c7;
+  --text-subtle: #8391a8;
+
+  --border-subtle: rgba(216, 222, 233, 0.08);
+  --border-default: rgba(216, 222, 233, 0.15);
+  --border-strong: rgba(216, 222, 233, 0.28);
+
+  /* Fixed Accent for "nord": Frost Sky */
+  --accent-solid: #0284c7;
+  --accent-solid-hover: #0369a1;
+  --accent-text: #7dd3fc;
+  --accent-text-strong: #e0f2fe;
+  --accent-soft-bg: #1e3346;
+  --accent-soft-hover: #254057;
+  --accent-soft-border: #355a7a;
+  --accent-strong-border: #38bdf8;
+}
+
+/* ==========================================================================
+   Theme 15: Cà phê ("mocha" — Soft Espresso Dusk + Fixed Sapphire Accent)
+   ========================================================================== */
+[data-theme="mocha"] {
+  --surface-canvas: #181825;
+  --surface-card: #1e1e2e;
+  --surface-card-soft: rgba(30, 30, 46, 0.85);
+  --surface-subtle: #27273a;
+  --surface-muted: #313244;
+  --surface-hover: #2b2b40;
+  --surface-glass: rgba(30, 30, 46, 0.88);
+
+  --text-primary: #cdd6f4;
+  --text-secondary: #bac2de;
+  --text-muted: #9399b2;
+  --text-subtle: #7f849c;
+
+  --border-subtle: rgba(186, 194, 222, 0.08);
+  --border-default: rgba(186, 194, 222, 0.15);
+  --border-strong: rgba(186, 194, 222, 0.28);
+
+  /* Fixed Accent for "mocha": Sapphire Indigo */
+  --accent-solid: #4f46e5;
+  --accent-solid-hover: #4338ca;
+  --accent-text: #818cf8;
+  --accent-text-strong: #c7d2fe;
+  --accent-soft-bg: #252645;
+  --accent-soft-hover: #2f3159;
+  --accent-soft-border: #43467a;
+  --accent-strong-border: #6366f1;
+}
+
+/* ==========================================================================
+   Theme 16: Than chì ("graphite" — Neutral Studio Dark + Fixed Teal Accent)
+   ========================================================================== */
+[data-theme="graphite"] {
+  --surface-canvas: #121214;
+  --surface-card: #1b1b1f;
+  --surface-card-soft: rgba(27, 27, 31, 0.85);
+  --surface-subtle: #242429;
+  --surface-muted: #2d2d33;
+  --surface-hover: #28282e;
+  --surface-glass: rgba(27, 27, 31, 0.88);
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --text-subtle: #71717a;
+
+  --border-subtle: rgba(228, 228, 231, 0.08);
+  --border-default: rgba(228, 228, 231, 0.14);
+  --border-strong: rgba(228, 228, 231, 0.26);
+
+  /* Fixed Accent for "graphite": Teal */
+  --accent-solid: #0d9488;
+  --accent-solid-hover: #0f766e;
+  --accent-text: #2dd4bf;
+  --accent-text-strong: #99f6e4;
+  --accent-soft-bg: #122b29;
+  --accent-soft-hover: #183a37;
+  --accent-soft-border: #22544f;
+  --accent-strong-border: #14b8a6;
 }
