@@ -4,14 +4,16 @@
 
 ---
 
-## 1. Triết lý thiết kế: *Warm Academic Studio*
+## 1. Triết lý thiết kế: *Warm Academic Studio v2*
 
-EnglishSpeak Grader là công cụ desktop chuyên dụng cho **giáo viên tiếng Anh** chấm hàng chục video bài nói liên tục trong nhiều giờ. Giao diện phải tạo cảm giác:
+EnglishSpeak Grader là công cụ desktop chuyên dụng cho **giáo viên tiếng Anh** chấm hàng chục video bài nói liên tục trong nhiều giờ. Giao diện phải tuân thủ 6 nguyên tắc cốt lõi:
 
-1. **Êm mắt & ít mệt mỏi thị giác (Low Visual Fatigue):** Hỗ trợ 6 bộ chủ đề cố định (**Sáng chuẩn**, **Giấy ấm**, **Xám sương**, **Tối chuẩn**, **Đêm sâu**, **Rừng đêm**) với bảng màu nền/chữ/accent khóa sẵn đồng bộ, tránh tương phản gắt, tránh viền dày chằng chịt.
-2. **Phân cấp thông tin rõ ràng (Calm Visual Hierarchy):** Nội dung quan trọng nhất — **Video bài nói**, **Bảng điểm & Tiêu chí**, **Nút hành động chính (Primary CTA)** — luôn nổi bật ngay trong tầm mắt; các cài đặt phụ được gom gọn vào Drawer hoặc Popover.
-3. **Tin cậy & chuyên nghiệp kiểu công cụ học thuật (Editorial Precision):** Số liệu điểm số và timestamp luôn dùng `tabular-nums` / `font-mono`, thẻ nhận xét có mã màu ngữ nghĩa rõ ràng (Điểm mạnh = Emerald, Điểm yếu = Rose, Gợi ý = Amber, Luyện tập = Accent).
-4. **Phản hồi tinh tế, không gây nhiễu (Quiet Micro-interactions):** Chỉ các nút CTA chính mới nâng độ nổi khi hover; tuyệt đối không làm rung/nhảy hàng loạt icon button, tab hay dòng bảng.
+1. **Êm mắt & Nhất quán bằng Token (Low Visual Fatigue & Token-Only Color):** Hỗ trợ 6 bộ chủ đề cố định (**Sáng chuẩn**, **Giấy ấm**, **Xám sương**, **Tối chuẩn**, **Đêm sâu**, **Rừng đêm**) với bảng màu nền/chữ/accent khóa sẵn đồng bộ 100% qua semantic tokens, tránh tương phản gắt, tránh viền dày chằng chịt.
+2. **Tuyến tính rõ bước, thấy ngay việc chính (Guided Linear Workflow & Progressive Disclosure):** Các thao tác cốt lõi (**Đề bài / Tiêu chí**, **Video & Học sinh**, **Nút Chấm điểm**) phải hiển thị trực tiếp theo trình tự tự nhiên, không giấu sau Drawer đóng kín; chỉ các tham số kỹ thuật ít đổi (*Loại bài, Ngôn ngữ, Hồ sơ Prompt, Thư mục Excel*) mới thu gọn vào *"Tùy chọn nâng cao"*.
+3. **Không gian đọc thoáng & Cân bằng thị giác (Balanced Density & Full-Width Reading):** Không đặt cụm nút hành động nằm ngang cùng hàng với đoạn mô tả/ghi chú dài; tách nội dung đọc (trải toàn chiều rộng) và thanh nút bấm thành 2 tầng riêng biệt. Không nhồi quá nhiều thẻ lồng viền khiến nút CTA chính bị đẩy xuống dưới màn hình đầu (below the fold) trong khi nửa màn hình còn lại bỏ trống.
+4. **Minh bạch AI & Giáo viên làm chủ (AI Transparency & Human-in-the-loop):** Giáo viên luôn xem trước được **Prompt gửi AI** bất kỳ lúc nào, đối chiếu được **Timestamp ↔ Video**, và **sửa trực tiếp điểm + nhận xét** trước khi chốt.
+5. **An toàn thao tác & Tối ưu chấm lặp (Safe & Effortless Repetition):** Bảo vệ thay đổi chưa lưu (`Unsaved Changes Guard`), xác nhận hành động xóa (`ConfirmDialog`), phản hồi qua `Toast` tập trung, phím tắt desktop (`Ctrl+1..6`, `Space`, `←/→`, `Ctrl+Enter`), chấm liên tục (*Chấm video tiếp theo giữ nguyên đề*), sao chép 1-click gửi phụ huynh/LMS và xuất Excel gộp cả lớp.
+6. **Chính xác học thuật & Phản hồi tinh tế (Editorial Precision & Quiet Micro-interactions):** Số liệu điểm và timestamp dùng `tabular-nums` / `font-mono`, thẻ nhận xét dùng mã màu ngữ nghĩa rõ ràng; chỉ CTA chính mới nâng độ nổi khi hover, tôn trọng `prefers-reduced-motion`.
 
 ---
 
@@ -32,15 +34,18 @@ Hệ thống token được đồng bộ giữa **file chuẩn JSON** và **CSS 
 | `--surface-canvas` | `#f6f7fb` | `#0b1120` | Nền tổng thể ứng dụng |
 | `--surface-card` | `#ffffff` | `#111a2e` | Thẻ nội dung chính, sidebar, modal, drawer |
 | `--surface-subtle` | `#f1f4f9` | `#17223a` | Vùng lồng bên trong thẻ (inset box, segmented track, metadata strip) |
+| `--surface-muted` | `#e9eef5` | `#1e2b45` | Thanh track, badge trung tính, chip phụ |
 | `--surface-hover` | `#f8fafc` | `#1d2b47` | Nền hover cho dòng bảng, danh sách, nút phụ |
 | `--surface-glass` | `rgba(255,255,255,0.84)` | `rgba(17,26,46,0.85)` | Topbar cố định có `backdrop-filter: blur(12px)` |
-| `--surface-overlay` | `rgba(15,23,42,0.46)` | `rgba(2,6,23,0.72)` | Lớp phủ nền cho Modal & Slide-over Drawer |
+| `--surface-overlay` | `rgba(15,23,42,0.46)` | `rgba(2,6,23,0.72)` | Lớp phủ nền cho Modal & Dialog |
+| `--surface-media` | `#000000` | `#000000` | Nền khung phát video / media |
 
 ### 2.2. Text & Border Tokens
 
 - `--text-primary`: Tiêu đề, nội dung chính, nhãn trường quan trọng (tương phản WCAG AAA/AA).
 - `--text-secondary`: Mô tả phụ, nội dung nhận xét, nhãn phụ.
 - `--text-muted`: Thời gian, đường dẫn file, ghi chú phụ trợ (tối thiểu tương phản 4.5:1).
+- `--text-subtle`: Placeholder, icon phụ trợ, trạng thái mờ.
 - `--border-subtle`: Đường phân tách nhẹ bên trong thẻ (`border-b`, `divide-y`).
 - `--border-default`: Viền chuẩn của thẻ, ô nhập liệu, nút secondary.
 - `--border-strong`: Viền khi hover ô nhập liệu hoặc nhấn mạnh khung.
@@ -94,8 +99,9 @@ Hệ thống token được đồng bộ giữa **file chuẩn JSON** và **CSS 
    - **Top Utility Bar (sticky + `.esg-glass-bar`):** Hiển thị tiêu đề trang + mô tả ngắn bên trái; bên phải gồm nút cấu hình nhanh Gemini (hiển thị model hiện tại + chấm trạng thái API key) và `ThemeSwitcher`.
    - **Container nội dung:** `max-w-[1680px]`, padding ngang `px-4 sm:px-6`, padding dọc `py-5`.
 2. **Split Workspace (`GradePage`, `MediaToolsPage`):**
-   - Bố cục 12 cột: cột trái `md:col-span-5 xl:col-span-4` (`md:sticky md:top-16`) chứa thao tác nhập liệu & nút hành động chính; cột phải `md:col-span-7 xl:col-span-8` hiển thị kết quả, tiến trình và nhận xét.
-   - Các cấu hình nâng cao (đề bài, ảnh đề, thang điểm, prompt profile) đặt trong **Slide-over Drawer** trượt từ phải sang để giữ màn hình chính thoáng đãng.
+   - Bố cục 12 cột cân đối giữa vùng thao tác nhập liệu và vùng hiển thị kết quả/xem trước, đảm bảo **nút hành động chính (Primary CTA) luôn nằm trọn trong màn hình đầu (above the fold)** không bị cắt mất.
+   - `GradePage` dùng quy trình **3 bước tuyến tính trực tiếp** (Đề bài & Tiêu chí → Video & Học sinh → Chấm bài) kết hợp modal **Xem trước Prompt** và `ResultView` bố cục 2 tầng (nội dung toàn chiều rộng phía trên, thanh nút hành động tách riêng phía dưới).
+   - Các tham số kỹ thuật ít đổi được gom gọn vào khối thu gọn *"Tùy chọn nâng cao"*.
 3. **Master-Detail (`HistoryPage`, `RubricsPage`, `AssignmentsPage`):**
    - Thanh công cụ (tìm kiếm + bộ lọc + chuyển chế độ xem) nằm gọn trong một thanh top bar thống nhất phía trên.
    - Danh sách trái có thanh cuộn độc lập, thẻ đang chọn có viền accent + bóng nhẹ.
@@ -111,6 +117,7 @@ Các AI agents **phải ưu tiên tái sử dụng** các component chuẩn tron
 - **`Badge`**: Nhãn trạng thái theo `tone` (`"neutral" | "accent" | "success" | "warning" | "danger" | "info"`).
 - **`Alert`**: Khối thông báo lỗi / cảnh báo / thành công / thông tin nhất quán với icon ngữ nghĩa rõ ràng (không dùng emoji `❌` / `⚠️` rời rạc trong khung cảnh báo mới).
 - **`EmptyState`**: Trạng thái rỗng có icon khung mềm, tiêu đề rõ ràng, mô tả ngắn gọn và slot hành động/hướng dẫn.
+- **`ToastProvider` / `useToast`**: Hệ thống thông báo nổi góc dưới phải (`success`, `danger`, `warning`, `info`) tự động ẩn, dùng chung toàn app để không bị khuất khi cuộn trang.
 
 ---
 
@@ -126,7 +133,8 @@ Các AI agents **phải ưu tiên tái sử dụng** các component chuẩn tron
 
 ### Tránh làm (DON'T)
 - **KHÔNG** viết CSS global ép `transform` hoặc `box-shadow` lên mọi thẻ `button` (gây giật giao diện trên icon button và tab).
-- **KHÔNG** lồng quá 2 lớp thẻ có viền đậm (`border-slate-200`) chồng lên nhau — dùng `--surface-subtle` không viền hoặc viền `--border-subtle` cho vùng lồng bên trong.
+- **KHÔNG** lồng quá 2 lớp thẻ có viền đậm (`border-line`) chồng lên nhau — dùng `--surface-subtle` không viền hoặc viền `--border-subtle` cho vùng lồng bên trong.
+- **KHÔNG** đặt cụm nút hành động nằm ngang chèn ép đoạn văn bản/ghi chú dài, và **KHÔNG** lặp lại cùng một nút hành động giống hệt nhau ở 2 nơi cạnh nhau trên cùng một màn hình.
 - **KHÔNG** dùng chữ `text-[9px]` hoặc lạm dụng `text-[10px]` cho nội dung cần đọc.
 - **KHÔNG** đặt nhiều hơn 1 nút `variant="primary"` trong cùng một vùng thao tác (card hoặc modal footer).
 - **KHÔNG** phá vỡ thuộc tính `data-theme`, `data-color-scheme`, `--accent-solid`, `--text-primary` vì `ThemeProvider` và unit test (`theme.test.tsx`) phụ thuộc trực tiếp vào chúng.

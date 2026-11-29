@@ -247,9 +247,9 @@
   --surface-hover: #1d2b47;
   --surface-glass: rgba(17, 26, 46, 0.85);
 
-  --border-subtle: #1d2942;
-  --border-default: #283755;
-  --border-strong: #3b4f75;
+  --border-subtle: rgba(148, 163, 184, 0.08);
+  --border-default: rgba(148, 163, 184, 0.15);
+  --border-strong: rgba(148, 163, 184, 0.28);
 
   /* Fixed Accent for "dark": Indigo */
   --accent-solid: #4f46e5;
@@ -274,9 +274,9 @@
   --surface-hover: #17223a;
   --surface-glass: rgba(12, 19, 34, 0.88);
 
-  --border-subtle: #18233c;
-  --border-default: #243252;
-  --border-strong: #344770;
+  --border-subtle: rgba(148, 163, 184, 0.07);
+  --border-default: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
 
   /* Fixed Accent for "midnight": Ocean Sky */
   --accent-solid: #0284c7;
@@ -301,9 +301,9 @@
   --surface-hover: #1c362f;
   --surface-glass: rgba(15, 31, 27, 0.88);
 
-  --border-subtle: #1a332c;
-  --border-default: #23453c;
-  --border-strong: #325e52;
+  --border-subtle: rgba(134, 239, 172, 0.08);
+  --border-default: rgba(134, 239, 172, 0.14);
+  --border-strong: rgba(134, 239, 172, 0.26);
 
   /* Fixed Accent for "forest": Emerald */
   --accent-solid: #059669;
