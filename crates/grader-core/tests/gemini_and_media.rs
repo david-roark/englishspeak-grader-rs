@@ -952,3 +952,61 @@ async fn test_merge_videos_args_and_real_ffmpeg_if_available() {
     assert!(merged.exists());
     assert!(std::fs::metadata(&merged).unwrap().len() > 0);
 }
+
+#[tokio::test]
+async fn test_generate_freeform_feedback_markdown() {
+    let server = MockServer::start().await;
+    let md_reply = "## Nhận xét chi tiết\n- Phát âm **rõ ràng**.\n- Cần luyện thêm âm cuối.";
+
+    Mock::given(method("POST"))
+        .and(path(
+            "/v1beta/models/gemini-flash-lite-latest:generateContent",
+        ))
+        .and(query_param("key", "test-key"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "candidates": [{
+                "content": {
+                    "parts": [{ "text": md_reply }]
+                }
+            }]
+        })))
+        .mount(&server)
+        .await;
+
+    let client = GeminiClient::with_base_url("test-key", server.uri()).unwrap();
+    let uploaded = UploadedFile {
+        name: "files/free1".into(),
+        uri: "https://example.com/files/free1".into(),
+        mime_type: "video/mp4".into(),
+        state: "ACTIVE".into(),
+    };
+
+    let out = client
+        .generate_freeform_feedback(
+            Some(&uploaded),
+            "gemini-flash-lite-latest",
+            "Bạn là Speaking Coach.",
+            "Hãy lập lộ trình 7 ngày.",
+            MediaResolution::Low,
+            0.45,
+            None,
+        )
+        .await
+        .unwrap();
+    assert!(out.contains("## Nhận xét chi tiết"));
+
+    // Also works without an uploaded video (historical record fallback)
+    let out_no_video = client
+        .generate_freeform_feedback(
+            None,
+            "gemini-flash-lite-latest",
+            "Bạn là Speaking Coach.",
+            "Soạn nhận xét gửi phụ huynh.",
+            MediaResolution::Low,
+            0.45,
+            None,
+        )
+        .await
+        .unwrap();
+    assert!(out_no_video.contains("Phát âm **rõ ràng**"));
+}

@@ -36,9 +36,17 @@ fn sample_result() -> AssessmentResult {
                     quote: "My hobby is reading.".into(),
                     note: "Rõ ràng".into(),
                 }],
-                sentence_upgrades: vec![],
-                pronunciation_notes: vec![],
-                coach_summary: String::new(),
+                sentence_upgrades: vec![grader_core::SentenceUpgrade {
+                    original: "I very like reading.".into(),
+                    improved: "I really enjoy reading.".into(),
+                    explanation: "Không dùng very trực tiếp trước động từ like.".into(),
+                }],
+                pronunciation_notes: vec![grader_core::PronunciationNote {
+                    word_or_phrase: "reading".into(),
+                    issue: "Âm /r/ hơi nhẹ".into(),
+                    tip: "Cong nhẹ đầu lưỡi khi phát âm /r/.".into(),
+                }],
+                coach_summary: "An nói tự tin, cần chú ý dùng trạng từ phù hợp hơn.".into(),
             },
             StudentAssessment {
                 student_name: "Học sinh 2".into(),
@@ -211,6 +219,16 @@ fn test_assessment_roundtrip_search_rename_and_delete() {
 
     let detail = db.get_assessment(id1).unwrap().unwrap();
     assert_eq!(detail.students.len(), 2);
+    assert_eq!(detail.students[0].assessment.sentence_upgrades.len(), 1);
+    assert_eq!(
+        detail.students[0].assessment.sentence_upgrades[0].improved,
+        "I really enjoy reading."
+    );
+    assert_eq!(detail.students[0].assessment.pronunciation_notes.len(), 1);
+    assert_eq!(
+        detail.students[0].assessment.coach_summary,
+        "An nói tự tin, cần chú ý dùng trạng từ phù hợp hơn."
+    );
     assert_eq!(detail.students[1].assessment.student_name, "Học sinh 2");
     assert!(!detail.students[1].assessment.name_confident);
 
@@ -353,15 +371,15 @@ fn test_update_student_evaluation_and_batch_export() {
     let res = sample_result();
     let id1 = db
         .save_assessment(&NewAssessment {
-            video_name: "video1.mp4".into(),
+            video_name: "video1.mp4",
             video_path: "/tmp/video1.mp4".into(),
             video_size_bytes: Some(1000),
-            rubric_id: "ielts_speaking".into(),
-            rubric_name: "IELTS Speaking".into(),
-            task_type: "presentation".into(),
-            model: "gemini-2.5-flash-lite".into(),
-            feedback_lang: "vi".into(),
-            media_resolution: "low".into(),
+            rubric_id: "ielts_speaking",
+            rubric_name: "IELTS Speaking",
+            task_type: "presentation",
+            model: "gemini-2.5-flash-lite",
+            feedback_lang: "vi",
+            media_resolution: "low",
             duration_ms: Some(2500),
             result: &res,
         })
@@ -369,15 +387,15 @@ fn test_update_student_evaluation_and_batch_export() {
 
     let id2 = db
         .save_assessment(&NewAssessment {
-            video_name: "video2.mp4".into(),
+            video_name: "video2.mp4",
             video_path: "/tmp/video2.mp4".into(),
             video_size_bytes: Some(1200),
-            rubric_id: "ielts_speaking".into(),
-            rubric_name: "IELTS Speaking".into(),
-            task_type: "presentation".into(),
-            model: "gemini-2.5-flash-lite".into(),
-            feedback_lang: "vi".into(),
-            media_resolution: "low".into(),
+            rubric_id: "ielts_speaking",
+            rubric_name: "IELTS Speaking",
+            task_type: "presentation",
+            model: "gemini-2.5-flash-lite",
+            feedback_lang: "vi",
+            media_resolution: "low",
             duration_ms: Some(3000),
             result: &res,
         })
