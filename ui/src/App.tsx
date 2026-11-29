@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   BookmarkCheck,
@@ -17,7 +17,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import { api, MEDIA_RES_OPTIONS } from "./lib/api";
+import {
+  findActiveMediaElement,
+  isEditableTarget,
+  resolveTabShortcutIndex,
+} from "./lib/keyboardShortcuts";
 import type { AppBootstrap } from "./lib/types";
+import { ConfirmDialog } from "./components/ConfirmDialog";
 import { SelectField } from "./components/SelectField";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { Button, useToast } from "./components/ui";
@@ -101,6 +107,9 @@ export function App() {
   const [mediaRes, setMediaRes] = useState("low");
   const [loadingModels, setLoadingModels] = useState(false);
   const [quickConfigOpen, setQuickConfigOpen] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [pendingTab, setPendingTab] = useState<TabKey | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const [pendingAssignmentId, setPendingAssignmentId] = useState<string | null>(
     null
   );
@@ -135,6 +144,62 @@ export function App() {
       })
       .catch((e) => setBootError(String(e)));
   }, []);
+
+  const requestTabChange = useCallback(
+    (nextTab: TabKey) => {
+      if (nextTab === tab) return;
+      if (hasUnsavedChanges) {
+        setPendingTab(nextTab);
+        return;
+      }
+      setTab(nextTab);
+    },
+    [tab, hasUnsavedChanges]
+  );
+
+  useEffect(() => {
+    function handleGlobalKeyDown(e: KeyboardEvent) {
+      const tabIdx = resolveTabShortcutIndex(e, NAV_ITEMS.length);
+      if (tabIdx !== null) {
+        e.preventDefault();
+        requestTabChange(NAV_ITEMS[tabIdx].key);
+        return;
+      }
+
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        isEditableTarget(e.target) ||
+        document.querySelector('[role="dialog"]')
+      ) {
+        return;
+      }
+
+      if (e.key === " " || e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const media = findActiveMediaElement(mainRef.current);
+        if (!media) return;
+        e.preventDefault();
+        if (e.key === " ") {
+          if (media.paused) {
+            void media.play().catch(() => {});
+          } else {
+            media.pause();
+          }
+        } else if (e.key === "ArrowLeft") {
+          media.currentTime = Math.max(0, media.currentTime - 5);
+        } else if (e.key === "ArrowRight") {
+          const maxTime = Number.isFinite(media.duration)
+            ? media.duration
+            : media.currentTime + 5;
+          media.currentTime = Math.min(maxTime, media.currentTime + 5);
+        }
+      }
+    }
+
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, [requestTabChange]);
 
   async function handleRefreshModels() {
     setLoadingModels(true);
@@ -194,12 +259,13 @@ export function App() {
 
   function renderNavButton({ key, label, icon: Icon }: NavItem) {
     const active = tab === key;
+    const shortcutNum = NAV_ITEMS.findIndex((i) => i.key === key) + 1;
     return (
       <button
         key={key}
         type="button"
-        onClick={() => setTab(key)}
-        title={sidebarCollapsed ? label : undefined}
+        onClick={() => requestTabChange(key)}
+        title={`${label} (Ctrl+${shortcutNum})`}
         aria-label={label}
         aria-current={active ? "page" : undefined}
         className={`relative flex w-full items-center rounded-xl py-2 text-[13px] font-semibold transition-colors ${
@@ -335,7 +401,7 @@ export function App() {
         <div className="space-y-1.5 border-t border-line-subtle p-2.5">
           <button
             type="button"
-            onClick={() => setTab("settings")}
+            onClick={() => requestTabChange("settings")}
             className={`flex w-full items-center rounded-lg bg-subtle/90 py-1.5 text-left transition-colors hover:bg-hover ${
               sidebarCollapsed ? "justify-center px-1.5" : "gap-2 px-2.5"
             }`}
@@ -359,7 +425,7 @@ export function App() {
 
           <button
             type="button"
-            onClick={() => setTab("settings")}
+            onClick={() => requestTabChange("settings")}
             className={`flex w-full items-center rounded-lg bg-subtle/90 py-1.5 text-left transition-colors hover:bg-hover ${
               sidebarCollapsed ? "justify-center px-1.5" : "gap-2 px-2.5"
             }`}
@@ -456,7 +522,7 @@ export function App() {
                 <button
                   key={key}
                   type="button"
-                  onClick={() => setTab(key)}
+                  onClick={() => requestTabChange(key)}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                     active
                       ? "bg-accent text-inverse shadow-2xs"
@@ -546,9 +612,13 @@ export function App() {
         </header>
 
         {/* Main Workspace */}
-        <main className="mx-auto w-full max-w-[1680px] flex-1 px-4 py-5 sm:px-6">
+        <main
+          ref={mainRef}
+          className="mx-auto w-full max-w-[1680px] flex-1 px-4 py-5 sm:px-6"
+        >
           <div className={tab === "grade" ? "" : "hidden"}>
             <GradePage
+              isActiveTab={tab === "grade"}
               apiKeyInput={apiKeyInput}
               model={selectedModel}
               mediaResolution={mediaRes}
@@ -569,9 +639,9 @@ export function App() {
               }
               externalSelectedAssignmentId={pendingAssignmentId}
               onExternalAssignmentConsumed={() => setPendingAssignmentId(null)}
-              onOpenAssignmentsManager={() => setTab("assignments")}
+              onOpenAssignmentsManager={() => requestTabChange("assignments")}
               onOpenQuickConfig={() => setQuickConfigOpen(true)}
-              onOpenSettings={() => setTab("settings")}
+              onOpenSettings={() => requestTabChange("settings")}
             />
           </div>
 
@@ -583,6 +653,7 @@ export function App() {
               onRubricsChanged={(rubrics) =>
                 setBootstrap((prev) => (prev ? { ...prev, rubrics } : prev))
               }
+              onDirtyChange={setHasUnsavedChanges}
             />
           )}
 
@@ -599,8 +670,10 @@ export function App() {
               }
               onUseAssignment={(assignment) => {
                 setPendingAssignmentId(assignment.id);
+                setHasUnsavedChanges(false);
                 setTab("grade");
               }}
+              onDirtyChange={setHasUnsavedChanges}
             />
           )}
 
@@ -626,10 +699,27 @@ export function App() {
                 setSelectedModel(next.default_model);
                 setMediaRes(next.media_resolution);
               }}
+              onDirtyChange={setHasUnsavedChanges}
             />
           )}
         </main>
       </div>
+
+      <ConfirmDialog
+        open={pendingTab !== null}
+        title="Thay đổi chưa được lưu"
+        description="Bạn đang có nội dung chỉnh sửa chưa lưu. Nếu chuyển sang trang khác ngay bây giờ, các thay đổi này sẽ bị mất."
+        confirmLabel="Chuyển trang & bỏ thay đổi"
+        cancelLabel="Ở lại trang này"
+        onConfirm={() => {
+          if (pendingTab) {
+            setHasUnsavedChanges(false);
+            setTab(pendingTab);
+          }
+          setPendingTab(null);
+        }}
+        onCancel={() => setPendingTab(null)}
+      />
     </div>
   );
 }

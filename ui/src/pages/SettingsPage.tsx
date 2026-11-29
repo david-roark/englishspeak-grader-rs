@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   FileText,
@@ -31,6 +31,7 @@ import type { AppBootstrap } from "../lib/types";
 interface SettingsPageProps {
   bootstrap: AppBootstrap;
   onBootstrapUpdated: (next: AppBootstrap) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 type SettingsTab = "system" | "appearance" | "prompt" | "about";
@@ -49,6 +50,7 @@ const SETTINGS_TABS: {
 export function SettingsPage({
   bootstrap,
   onBootstrapUpdated,
+  onDirtyChange,
 }: SettingsPageProps) {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<SettingsTab>("system");
@@ -75,6 +77,19 @@ export function SettingsPage({
   const [ffmpegCustom, setFfmpegCustom] = useState(bootstrap.ffmpeg_custom_path);
   const [settingsMsg, setSettingsMsg] = useState("");
   const [settingsErr, setSettingsErr] = useState("");
+
+  const hasUnsavedSystemChanges = Boolean(
+    apiKeyDraft.trim() ||
+      defaultModel !== bootstrap.default_model ||
+      mediaRes !== bootstrap.media_resolution ||
+      exportDir !== bootstrap.export_dir ||
+      ffmpegCustom !== bootstrap.ffmpeg_custom_path
+  );
+
+  useEffect(() => {
+    onDirtyChange?.(hasUnsavedSystemChanges);
+    return () => onDirtyChange?.(false);
+  }, [hasUnsavedSystemChanges, onDirtyChange]);
 
   async function handleSaveAppSettings(clearKey = false) {
     setSettingsMsg("");

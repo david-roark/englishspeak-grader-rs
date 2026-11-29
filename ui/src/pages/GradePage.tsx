@@ -48,6 +48,7 @@ import type {
 } from "../lib/types";
 
 interface GradePageProps {
+  isActiveTab: boolean;
   apiKeyInput: string;
   model: string;
   mediaResolution: string;
@@ -100,6 +101,7 @@ function parseTimestampToSeconds(ts: string): number | null {
 }
 
 export function GradePage({
+  isActiveTab,
   apiKeyInput,
   model,
   mediaResolution,
@@ -515,6 +517,27 @@ export function GradePage({
     }
   }
 
+  const gradeActionRef = useRef(handleGrade);
+  gradeActionRef.current = handleGrade;
+
+  useEffect(() => {
+    if (!isActiveTab) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key === "Enter" &&
+        videoInfo &&
+        busyTaskId === null &&
+        !configDrawerOpen
+      ) {
+        e.preventDefault();
+        void gradeActionRef.current();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isActiveTab, videoInfo, busyTaskId, configDrawerOpen]);
+
   const activeAssignmentName =
     gradingAssignments.find((a) => a.id === selectedAssignmentId)?.name ??
     "Đề mới / Chấm lẻ";
@@ -754,6 +777,7 @@ export function GradePage({
               type="button"
               onClick={handleGrade}
               disabled={!videoInfo || busyTaskId !== null}
+              title="Bắt đầu chấm bài (Ctrl+Enter)"
               className="esg-btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Rocket className="h-4 w-4" />

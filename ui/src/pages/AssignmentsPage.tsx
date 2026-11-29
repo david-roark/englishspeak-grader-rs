@@ -36,6 +36,7 @@ interface AssignmentsPageProps {
   activePromptProfileId: string;
   onAssignmentsChanged: (next: GradingAssignment[]) => void;
   onUseAssignment: (assignment: GradingAssignment) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 const emptyDraft = (defaultProfileId: string): GradingAssignment => ({
@@ -59,6 +60,7 @@ export function AssignmentsPage({
   activePromptProfileId,
   onAssignmentsChanged,
   onUseAssignment,
+  onDirtyChange,
 }: AssignmentsPageProps) {
   const toast = useToast();
   const [search, setSearch] = useState("");
@@ -66,6 +68,11 @@ export function AssignmentsPage({
     assignments[0]?.id ?? ""
   );
   const [editing, setEditing] = useState(false);
+
+  useEffect(() => {
+    onDirtyChange?.(editing);
+    return () => onDirtyChange?.(false);
+  }, [editing, onDirtyChange]);
   const [isNew, setIsNew] = useState(false);
   const [draft, setDraft] = useState<GradingAssignment>(() =>
     emptyDraft(activePromptProfileId)

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import {
   ArrowDown,
@@ -42,6 +42,7 @@ interface RubricsPageProps {
   promptProfiles: PromptProfile[];
   activePromptProfileId: string;
   onRubricsChanged: (next: Rubric[]) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 const SCORING_MODE_OPTIONS = [
@@ -85,6 +86,7 @@ export function RubricsPage({
   promptProfiles,
   activePromptProfileId,
   onRubricsChanged,
+  onDirtyChange,
 }: RubricsPageProps) {
   const toast = useToast();
   const [selectedId, setSelectedId] = useState<string>(rubrics[0]?.id ?? "");
@@ -271,6 +273,11 @@ export function RubricsPage({
   const [deleteTarget, setDeleteTarget] = useState<Rubric | null>(null);
   const [rightMode, setRightMode] = useState<"detail" | "editor">("detail");
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    onDirtyChange?.(rightMode === "editor");
+    return () => onDirtyChange?.(false);
+  }, [rightMode, onDirtyChange]);
 
   function handleDelete(r: Rubric) {
     setDeleteTarget(r);
