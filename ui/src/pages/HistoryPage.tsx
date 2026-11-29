@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import {
   ChevronDown,
   ChevronUp,
+  FileSpreadsheet,
   Film,
   FolderOpen,
   LayoutList,
@@ -16,8 +17,9 @@ import {
 import { HistoryTable } from "../components/HistoryTable";
 import { LocalMediaPlayer } from "../components/LocalMediaPlayer";
 import { ResultView } from "../components/ResultView";
-import { Alert, useToast } from "../components/ui";
-import { api } from "../lib/api";
+import { SelectField } from "../components/SelectField";
+import { Alert, Button, useToast } from "../components/ui";
+import { api, TASK_LABELS } from "../lib/api";
 import type { AssessmentDetail, AssessmentSummary } from "../lib/types";
 
 type HistoryViewMode = "list" | "table";
@@ -46,6 +48,83 @@ export function HistoryPage() {
   const [videoAvailable, setVideoAvailable] = useState(false);
   const [videoOpen, setVideoOpen] = useState(true);
   const [err, setErr] = useState("");
+  const [rubricFilter, setRubricFilter] = useState("");
+  const [taskFilter, setTaskFilter] = useState("");
+  const [checkedIds, setCheckedIds] = useState<Set<number>>(() => new Set());
+  const [exportingBatch, setExportingBatch] = useState(false);
+
+  const rubricOptions = useMemo(() => {
+    const unique = Array.from(new Set(rows.map((r) => r.rubric_name))).sort((a, b) =>
+      a.localeCompare(b, "vi")
+    );
+    return [
+      { value: "", label: "Tất cả Rubric" },
+      ...unique.map((name) => ({ value: name, label: name })),
+    ];
+  }, [rows]);
+
+  const taskOptions = useMemo(() => {
+    const unique = Array.from(new Set(rows.map((r) => r.task_type)));
+    return [
+      { value: "", label: "Tất cả loại bài" },
+      ...unique.map((t) => ({ value: t, label: TASK_LABELS[t] ?? t })),
+    ];
+  }, [rows]);
+
+  const filteredRows = useMemo(
+    () =>
+      rows.filter((r) => {
+        if (rubricFilter && r.rubric_name !== rubricFilter) return false;
+        if (taskFilter && r.task_type !== taskFilter) return false;
+        return true;
+      }),
+    [rows, rubricFilter, taskFilter]
+  );
+
+  function toggleCheck(id: number) {
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleCheckAllFiltered() {
+    setCheckedIds((prev) => {
+      const allSelected =
+        filteredRows.length > 0 && filteredRows.every((r) => prev.has(r.id));
+      const next = new Set(prev);
+      if (allSelected) {
+        for (const r of filteredRows) next.delete(r.id);
+      } else {
+        for (const r of filteredRows) next.add(r.id);
+      }
+      return next;
+    });
+  }
+
+  async function handleBatchExport() {
+    const targetIds =
+      checkedIds.size > 0
+        ? Array.from(checkedIds)
+        : filteredRows.map((r) => r.id);
+    if (targetIds.length === 0) {
+      toast.warning("Chưa có bản ghi nào để xuất Excel tổng hợp.");
+      return;
+    }
+    setExportingBatch(true);
+    try {
+      const savedPath = await api.exportBatchExcel(targetIds);
+      toast.success(`Đã xuất bảng điểm tổng hợp: ${savedPath}`, "Xuất Excel thành công");
+    } catch (e) {
+      const msg = String(e);
+      setErr(msg);
+      toast.error(msg, "Lỗi xuất Excel tổng hợp");
+    } finally {
+      setExportingBatch(false);
+    }
+  }
 
   const requestSeqRef = useRef(0);
   const listScrollRef = useRef<HTMLDivElement>(null);
@@ -230,9 +309,50 @@ export function HistoryPage() {
           </button>
 
           <span className="hidden text-xs font-medium text-ink-muted sm:inline">
-            {rows.length}
+            {filteredRows.length}
             {hasMore ? "+" : ""} bản ghi
           </span>
+        </div>
+
+        {/* Filters & Batch Export */}
+        <div className="flex flex-wrap items-center gap-2">
+          <SelectField
+            value={rubricFilter}
+            onChange={setRubricFilter}
+            options={rubricOptions}
+            size="xs"
+            className="min-w-[140px]"
+            ariaLabel="Lọc theo Rubric"
+          />
+          <SelectField
+            value={taskFilter}
+            onChange={setTaskFilter}
+            options={taskOptions}
+            size="xs"
+            className="min-w-[130px]"
+            ariaLabel="Lọc theo loại bài"
+          />
+          {checkedIds.size > 0 && (
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() => setCheckedIds(new Set())}
+            >
+              Bỏ chọn ({checkedIds.size})
+            </Button>
+          )}
+          <Button
+            variant="soft"
+            size="xs"
+            loading={exportingBatch}
+            disabled={filteredRows.length === 0 && checkedIds.size === 0}
+            leftIcon={<FileSpreadsheet className="h-3.5 w-3.5" />}
+            onClick={() => void handleBatchExport()}
+            title="Xuất bảng điểm tổng hợp ra 1 file Excel"
+          >
+            Xuất Excel gộp (
+            {checkedIds.size > 0 ? checkedIds.size : filteredRows.length})
+          </Button>
         </div>
 
         {/* View Mode Switcher */}
@@ -273,10 +393,13 @@ export function HistoryPage() {
       {viewMode === "table" ? (
         <div className="space-y-4">
           <HistoryTable
-            rows={rows}
+            rows={filteredRows}
             selectedId={selected?.id ?? null}
             loading={loading}
             hasMore={hasMore}
+            checkedIds={checkedIds}
+            onToggleCheck={toggleCheck}
+            onToggleCheckAll={toggleCheckAllFiltered}
             onSelect={(id) => void selectItem(id, true)}
             onDelete={(id) => void handleDelete(id)}
             onLoadMore={handleLoadMore}
@@ -362,13 +485,16 @@ export function HistoryPage() {
                 onScroll={handleListScroll}
                 className="max-h-[calc(100vh-14.5rem)] space-y-2 overflow-y-auto pr-1"
               >
-                {rows.length === 0 ? (
+                {filteredRows.length === 0 ? (
                   <p className="py-8 text-center text-xs text-ink-subtle">
-                    {loading ? "Đang tải dữ liệu..." : "Chưa có bản ghi lịch sử nào."}
+                    {loading
+                      ? "Đang tải dữ liệu..."
+                      : "Không có bản ghi phù hợp với bộ lọc."}
                   </p>
                 ) : (
-                  rows.map((r) => {
+                  filteredRows.map((r) => {
                     const active = selected?.id === r.id;
+                    const checked = checkedIds.has(r.id);
                     return (
                       <div
                         key={r.id}
@@ -380,6 +506,14 @@ export function HistoryPage() {
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleCheck(r.id)}
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={`Chọn bản ghi #${r.id}`}
+                            className="mt-1 h-3.5 w-3.5 shrink-0 rounded border-line accent-accent"
+                          />
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-sm font-bold text-ink">
                               {r.video_name}

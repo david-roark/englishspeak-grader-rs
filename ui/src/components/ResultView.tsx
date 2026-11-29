@@ -16,8 +16,12 @@ import {
   UserCheck,
 } from "lucide-react";
 import { api } from "../lib/api";
-import type { AssessmentDetail, StudentRecord } from "../lib/types";
-import { Badge, Button, Card } from "./ui";
+import type {
+  AssessmentDetail,
+  CriterionScore,
+  StudentRecord,
+} from "../lib/types";
+import { Badge, Button, Card, useToast } from "./ui";
 
 interface ResultViewProps {
   detail: AssessmentDetail;
@@ -87,13 +91,89 @@ function StudentCard({
   onRenamed: (updated: AssessmentDetail) => void;
   onSeekVideo?: (timestamp: string) => void;
 }) {
+  const toast = useToast();
   const s = record.assessment;
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState(s.student_name);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
 
-  const totalTone = getScoreTone(s.total_score, s.max_total_score);
+  const [editingEval, setEditingEval] = useState(false);
+  const [savingEval, setSavingEval] = useState(false);
+  const [draftTotal, setDraftTotal] = useState(s.total_score);
+  const [draftLevel, setDraftLevel] = useState(s.overall_level);
+  const [draftCriteria, setDraftCriteria] = useState<CriterionScore[]>(s.criteria);
+  const [draftStrengths, setDraftStrengths] = useState(s.strengths.join("\n"));
+  const [draftWeaknesses, setDraftWeaknesses] = useState(s.weaknesses.join("\n"));
+  const [draftSuggestions, setDraftSuggestions] = useState(
+    s.improvement_suggestions.join("\n")
+  );
+  const [draftPractice, setDraftPractice] = useState(
+    s.practice_directions.join("\n")
+  );
+
+  const totalTone = getScoreTone(
+    editingEval ? draftTotal : s.total_score,
+    s.max_total_score
+  );
+
+  function startEditEval() {
+    setDraftTotal(s.total_score);
+    setDraftLevel(s.overall_level);
+    setDraftCriteria(s.criteria.map((c) => ({ ...c })));
+    setDraftStrengths(s.strengths.join("\n"));
+    setDraftWeaknesses(s.weaknesses.join("\n"));
+    setDraftSuggestions(s.improvement_suggestions.join("\n"));
+    setDraftPractice(s.practice_directions.join("\n"));
+    setEditingEval(true);
+  }
+
+  function updateCriterionDraft(
+    idx: number,
+    patch: Partial<CriterionScore>
+  ) {
+    setDraftCriteria((prev) => {
+      const next = prev.map((c, i) => (i === idx ? { ...c, ...patch } : c));
+      if (patch.score !== undefined && next.length > 0) {
+        const sum = next.reduce((acc, c) => acc + (Number.isFinite(c.score) ? c.score : 0), 0);
+        const clamped = Math.min(s.max_total_score, Math.max(0, sum));
+        setDraftTotal(Number(clamped.toFixed(2)));
+      }
+      return next;
+    });
+  }
+
+  function parseLines(text: string): string[] {
+    return text
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+  }
+
+  async function saveEvaluation() {
+    setSavingEval(true);
+    try {
+      const updated = await api.updateStudentEvaluation({
+        assessmentId,
+        studentAssessmentId: record.id,
+        totalScore: Number.isFinite(draftTotal) ? draftTotal : s.total_score,
+        maxTotalScore: s.max_total_score,
+        overallLevel: draftLevel.trim() || s.overall_level,
+        criteria: draftCriteria,
+        strengths: parseLines(draftStrengths),
+        weaknesses: parseLines(draftWeaknesses),
+        improvementSuggestions: parseLines(draftSuggestions),
+        practiceDirections: parseLines(draftPractice),
+      });
+      onRenamed(updated);
+      setEditingEval(false);
+      toast.success("Đã lưu điểm và nhận xét mới.");
+    } catch (e) {
+      toast.error(String(e), "Không thể lưu chỉnh sửa điểm");
+    } finally {
+      setSavingEval(false);
+    }
+  }
 
   async function saveName() {
     if (!draftName.trim()) {
@@ -180,6 +260,17 @@ function StudentCard({
               >
                 Gán tên
               </Button>
+              {!editingEval && (
+                <Button
+                  variant="soft"
+                  size="xs"
+                  onClick={startEditEval}
+                  leftIcon={<Edit3 className="h-3 w-3" />}
+                  title="Hiệu chỉnh điểm và nhận xét của AI"
+                >
+                  Sửa điểm
+                </Button>
+              )}
             </div>
           )}
           {record.original_ai_name !== s.student_name && (
@@ -198,31 +289,85 @@ function StudentCard({
             >
               Tổng điểm
             </div>
-            <div
-              className={`text-2xl font-extrabold leading-tight tabular-nums ${totalTone.value}`}
-            >
-              {fmtScore(s.total_score)}
-              <span className="text-sm font-semibold opacity-70">
-                {" "}
-                / {fmtScore(s.max_total_score)}
-              </span>
-            </div>
+            {editingEval ? (
+              <div className="mt-1 flex items-center justify-end gap-1">
+                <input
+                  type="number"
+                  step="0.25"
+                  min={0}
+                  max={s.max_total_score}
+                  value={draftTotal}
+                  onChange={(e) => setDraftTotal(Number(e.target.value))}
+                  aria-label="Tổng điểm"
+                  className="esg-input w-20 px-2 py-1 text-right font-mono text-base font-bold tabular-nums"
+                />
+                <span className="text-xs font-semibold text-ink-muted">
+                  / {fmtScore(s.max_total_score)}
+                </span>
+              </div>
+            ) : (
+              <div
+                className={`text-2xl font-extrabold leading-tight tabular-nums ${totalTone.value}`}
+              >
+                {fmtScore(s.total_score)}
+                <span className="text-sm font-semibold opacity-70">
+                  {" "}
+                  / {fmtScore(s.max_total_score)}
+                </span>
+              </div>
+            )}
           </div>
           <div className="flex flex-col justify-center rounded-xl border border-line bg-subtle/90 px-4 py-2 text-right">
             <div className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
               Xếp loại
             </div>
-            <div className="text-base font-bold leading-tight text-ink">
-              {s.overall_level}
-            </div>
+            {editingEval ? (
+              <input
+                type="text"
+                value={draftLevel}
+                onChange={(e) => setDraftLevel(e.target.value)}
+                aria-label="Xếp loại"
+                className="esg-input mt-1 w-32 px-2 py-1 text-right text-sm font-bold"
+              />
+            ) : (
+              <div className="text-base font-bold leading-tight text-ink">
+                {s.overall_level}
+              </div>
+            )}
           </div>
         </div>
       </div>
 
+      {editingEval && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent-border bg-accent-soft/60 px-3.5 py-2.5">
+          <span className="text-xs font-semibold text-accent-strong">
+            Đang hiệu chỉnh điểm &amp; nhận xét (mỗi dòng là 1 ý trong ô nhận xét)
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="xs"
+              disabled={savingEval}
+              onClick={() => setEditingEval(false)}
+            >
+              Hủy
+            </Button>
+            <Button
+              variant="primary"
+              size="xs"
+              loading={savingEval}
+              onClick={() => void saveEvaluation()}
+            >
+              Lưu điểm &amp; nhận xét
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Chi tiết từng tiêu chí với thanh tiến trình trực quan */}
-      {s.criteria.length > 0 && (
+      {(editingEval ? draftCriteria : s.criteria).length > 0 && (
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-          {s.criteria.map((c, idx) => {
+          {(editingEval ? draftCriteria : s.criteria).map((c, idx) => {
             const pct =
               c.max_score > 0
                 ? Math.max(0, Math.min(100, (c.score / c.max_score) * 100))
@@ -237,13 +382,35 @@ function StudentCard({
                   <span className="text-sm font-semibold text-ink">
                     {c.criterion}
                   </span>
-                  <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-accent-text">
-                    {fmtScore(c.score)}
-                    <span className="text-xs font-medium text-ink-subtle">
-                      {" "}
-                      / {fmtScore(c.max_score)}
+                  {editingEval ? (
+                    <div className="flex shrink-0 items-center gap-1">
+                      <input
+                        type="number"
+                        step="0.25"
+                        min={0}
+                        max={c.max_score}
+                        value={c.score}
+                        onChange={(e) =>
+                          updateCriterionDraft(idx, {
+                            score: Number(e.target.value),
+                          })
+                        }
+                        aria-label={`Điểm ${c.criterion}`}
+                        className="esg-input w-16 px-2 py-0.5 text-right font-mono text-xs font-bold tabular-nums"
+                      />
+                      <span className="text-xs font-medium text-ink-subtle">
+                        / {fmtScore(c.max_score)}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-accent-text">
+                      {fmtScore(c.score)}
+                      <span className="text-xs font-medium text-ink-subtle">
+                        {" "}
+                        / {fmtScore(c.max_score)}
+                      </span>
                     </span>
-                  </span>
+                  )}
                 </div>
                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line/80">
                   <div
@@ -251,10 +418,22 @@ function StudentCard({
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                {c.comment && (
-                  <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
-                    {c.comment}
-                  </p>
+                {editingEval ? (
+                  <textarea
+                    rows={2}
+                    value={c.comment}
+                    onChange={(e) =>
+                      updateCriterionDraft(idx, { comment: e.target.value })
+                    }
+                    aria-label={`Nhận xét ${c.criterion}`}
+                    className="esg-input mt-2 w-full px-2.5 py-1.5 text-xs leading-relaxed"
+                  />
+                ) : (
+                  c.comment && (
+                    <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                      {c.comment}
+                    </p>
+                  )
                 )}
               </div>
             );
@@ -263,20 +442,62 @@ function StudentCard({
       )}
 
       {/* Điểm mạnh, điểm yếu, gợi ý, luyện tập */}
-      <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
-        <FeedbackList title="Điểm mạnh" items={s.strengths} tone="emerald" />
-        <FeedbackList title="Điểm yếu" items={s.weaknesses} tone="rose" />
-        <FeedbackList
-          title="Gợi ý cải thiện"
-          items={s.improvement_suggestions}
-          tone="amber"
-        />
-        <FeedbackList
-          title="Hướng luyện tập"
-          items={s.practice_directions}
-          tone="indigo"
-        />
-      </div>
+      {editingEval ? (
+        <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
+          {[
+            {
+              label: "Điểm mạnh",
+              value: draftStrengths,
+              onChange: setDraftStrengths,
+            },
+            {
+              label: "Điểm yếu",
+              value: draftWeaknesses,
+              onChange: setDraftWeaknesses,
+            },
+            {
+              label: "Gợi ý cải thiện",
+              value: draftSuggestions,
+              onChange: setDraftSuggestions,
+            },
+            {
+              label: "Hướng luyện tập",
+              value: draftPractice,
+              onChange: setDraftPractice,
+            },
+          ].map((field) => (
+            <div
+              key={field.label}
+              className="rounded-xl border border-line bg-subtle/60 p-3"
+            >
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                {field.label}
+              </label>
+              <textarea
+                rows={4}
+                value={field.value}
+                onChange={(e) => field.onChange(e.target.value)}
+                className="esg-input mt-1.5 w-full px-2.5 py-1.5 text-xs leading-relaxed"
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
+          <FeedbackList title="Điểm mạnh" items={s.strengths} tone="emerald" />
+          <FeedbackList title="Điểm yếu" items={s.weaknesses} tone="rose" />
+          <FeedbackList
+            title="Gợi ý cải thiện"
+            items={s.improvement_suggestions}
+            tone="amber"
+          />
+          <FeedbackList
+            title="Hướng luyện tập"
+            items={s.practice_directions}
+            tone="indigo"
+          />
+        </div>
+      )}
 
       {/* Dẫn chứng */}
       {s.evidence.length > 0 && (

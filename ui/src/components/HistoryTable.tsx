@@ -26,6 +26,9 @@ interface HistoryTableProps {
   selectedId: number | null;
   loading: boolean;
   hasMore: boolean;
+  checkedIds?: Set<number>;
+  onToggleCheck?: (id: number) => void;
+  onToggleCheckAll?: () => void;
   onSelect: (id: number) => void;
   onDelete: (id: number) => void;
   onLoadMore: () => void;
@@ -45,10 +48,16 @@ export function HistoryTable({
   selectedId,
   loading,
   hasMore,
+  checkedIds,
+  onToggleCheck,
+  onToggleCheckAll,
   onSelect,
   onDelete,
   onLoadMore,
 }: HistoryTableProps) {
+  const selectable = Boolean(checkedIds && onToggleCheck);
+  const allChecked =
+    selectable && rows.length > 0 && rows.every((r) => checkedIds!.has(r.id));
   const [sortKey, setSortKey] = useState<SortKey>("id");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -137,6 +146,17 @@ export function HistoryTable({
         <table className="w-full min-w-[880px] border-collapse text-left text-xs">
           <thead className="sticky top-0 z-10 border-b border-line bg-subtle/95 backdrop-blur-xs">
             <tr className="text-[11px]">
+              {selectable && (
+                <th className="w-10 px-3 py-3">
+                  <input
+                    type="checkbox"
+                    checked={allChecked}
+                    onChange={() => onToggleCheckAll?.()}
+                    aria-label="Chọn tất cả bản ghi đang hiển thị"
+                    className="h-3.5 w-3.5 rounded border-line accent-accent"
+                  />
+                </th>
+              )}
               <th className="w-16 px-3.5 py-3">{renderSortHeader("#", "id")}</th>
               <th className="min-w-[220px] px-3.5 py-3">
                 {renderSortHeader("Video / Tóm tắt", "video_name")}
@@ -166,7 +186,7 @@ export function HistoryTable({
             {sortedRows.length === 0 ? (
               <tr>
                 <td
-                  colSpan={8}
+                  colSpan={selectable ? 9 : 8}
                   className="px-4 py-14 text-center text-sm text-ink-subtle"
                 >
                   {loading
@@ -186,6 +206,20 @@ export function HistoryTable({
                       active ? "bg-accent-soft/75" : "hover:bg-hover"
                     }`}
                   >
+                    {selectable && (
+                      <td
+                        className="px-3 py-3 align-top"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checkedIds!.has(r.id)}
+                          onChange={() => onToggleCheck?.(r.id)}
+                          aria-label={`Chọn bản ghi #${r.id}`}
+                          className="mt-0.5 h-3.5 w-3.5 rounded border-line accent-accent"
+                        />
+                      </td>
+                    )}
                     <td className="px-3.5 py-3 align-top font-mono text-xs font-semibold tabular-nums text-ink-muted">
                       #{r.id}
                     </td>

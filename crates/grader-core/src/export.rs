@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use chrono::Local;
 use rust_xlsxwriter::{Color, Format, FormatAlign, Workbook};
 
+use crate::database::AssessmentDetail;
 use crate::error::{GraderError, Result};
 use crate::schemas::AssessmentResult;
 
@@ -67,6 +68,12 @@ pub fn default_export_path(export_dir: &Path, video_name: &str) -> PathBuf {
         .filter(|s| !s.is_empty())
         .unwrap_or("ket_qua");
     export_dir.join(format!("{}_{}.xlsx", slug(stem), stamp))
+}
+
+/// Tạo đường dẫn file xuất gộp nhiều bài trong `export_dir`.
+pub fn default_batch_export_path(export_dir: &Path) -> PathBuf {
+    let stamp = Local::now().format("%Y%m%d_%H%M%S").to_string();
+    export_dir.join(format!("bang_diem_tong_hop_{stamp}.xlsx"))
 }
 
 /// Xuất kết quả chấm điểm ra file Excel (`.xlsx`): sheet `Tổng quan` + mỗi học sinh 1 sheet chi tiết.
@@ -248,6 +255,173 @@ pub fn export_to_excel(
             .map_err(|e| GraderError::Export(e.to_string()))?;
         d.set_column_width(3, 50)
             .map_err(|e| GraderError::Export(e.to_string()))?;
+    }
+
+    wb.save(out_path)
+        .map_err(|e| GraderError::Export(e.to_string()))?;
+    Ok(out_path.to_path_buf())
+}
+
+/// Xuất gộp nhiều bản ghi chấm điểm ra 1 file Excel tổng hợp (`.xlsx`).
+pub fn export_batch_to_excel(details: &[AssessmentDetail], out_path: &Path) -> Result<PathBuf> {
+    if details.is_empty() {
+        return Err(GraderError::InvalidInput(
+            "Chưa có bản ghi nào để xuất Excel tổng hợp.".into(),
+        ));
+    }
+    if let Some(parent) = out_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+
+    let mut wb = Workbook::new();
+    let title_fmt = Format::new().set_bold().set_font_size(14);
+    let header_fmt = Format::new()
+        .set_bold()
+        .set_font_color(Color::White)
+        .set_background_color(Color::RGB(0x2F5496));
+    let wrap_fmt = Format::new().set_text_wrap().set_align(FormatAlign::Top);
+
+    // -- Sheet 1: Bảng điểm tổng hợp --------------------------------------- //
+    {
+        let ws = wb.add_worksheet();
+        ws.set_name("Bảng điểm tổng hợp")
+            .map_err(|e| GraderError::Export(e.to_string()))?;
+
+        ws.write_string_with_format(0, 0, "BẢNG ĐIỂM TỔNG HỢP BÀI NÓI TIẾNG ANH", &title_fmt)
+            .map_err(|e| GraderError::Export(e.to_string()))?;
+
+        let headers = [
+            "STT",
+            "ID bài",
+            "Ngày chấm",
+            "Học sinh",
+            "Video",
+            "Rubric",
+            "Tổng điểm",
+            "Điểm tối đa",
+            "Tỉ lệ (%)",
+            "Xếp loại",
+            "Điểm mạnh",
+            "Điểm yếu",
+            "Gợi ý cải thiện",
+        ];
+        for (col, h) in headers.iter().enumerate() {
+            ws.write_string_with_format(2, col as u16, *h, &header_fmt)
+                .map_err(|e| GraderError::Export(e.to_string()))?;
+        }
+
+        let mut row: u32 = 3;
+        let mut stt: usize = 1;
+        for d in details {
+            for st in &d.students {
+                let s = &st.assessment;
+                let pct = if s.max_total_score > 0.0 {
+                    (s.total_score / s.max_total_score * 1000.0).round() / 10.0
+                } else {
+                    0.0
+                };
+                ws.write_number(row, 0, stt as f64)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_number(row, 1, d.id as f64)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_string(row, 2, &d.created_at)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_string(row, 3, &s.student_name)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_string(row, 4, &d.video_name)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_string(row, 5, &d.rubric_name)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_number(row, 6, s.total_score)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_number(row, 7, s.max_total_score)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_number(row, 8, pct)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_string(row, 9, &s.overall_level)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_string_with_format(row, 10, bullets(&s.strengths), &wrap_fmt)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_string_with_format(row, 11, bullets(&s.weaknesses), &wrap_fmt)
+                    .map_err(|e| GraderError::Export(e.to_string()))?;
+                ws.write_string_with_format(
+                    row,
+                    12,
+                    bullets(&s.improvement_suggestions),
+                    &wrap_fmt,
+                )
+                .map_err(|e| GraderError::Export(e.to_string()))?;
+
+                row += 1;
+                stt += 1;
+            }
+        }
+
+        for (col, w) in [
+            6.0, 8.0, 19.0, 22.0, 26.0, 22.0, 12.0, 12.0, 11.0, 18.0, 36.0, 36.0, 36.0,
+        ]
+        .iter()
+        .enumerate()
+        {
+            ws.set_column_width(col as u16, *w)
+                .map_err(|e| GraderError::Export(e.to_string()))?;
+        }
+    }
+
+    // -- Sheet 2: Chi tiết tiêu chí ---------------------------------------- //
+    {
+        let ws = wb.add_worksheet();
+        ws.set_name("Chi tiết tiêu chí")
+            .map_err(|e| GraderError::Export(e.to_string()))?;
+
+        let headers = [
+            "ID bài",
+            "Học sinh",
+            "Video",
+            "Rubric",
+            "Tiêu chí",
+            "Điểm",
+            "Điểm tối đa",
+            "Nhận xét",
+        ];
+        for (col, h) in headers.iter().enumerate() {
+            ws.write_string_with_format(0, col as u16, *h, &header_fmt)
+                .map_err(|e| GraderError::Export(e.to_string()))?;
+        }
+
+        let mut row: u32 = 1;
+        for d in details {
+            for st in &d.students {
+                let s = &st.assessment;
+                for c in &s.criteria {
+                    ws.write_number(row, 0, d.id as f64)
+                        .map_err(|e| GraderError::Export(e.to_string()))?;
+                    ws.write_string(row, 1, &s.student_name)
+                        .map_err(|e| GraderError::Export(e.to_string()))?;
+                    ws.write_string(row, 2, &d.video_name)
+                        .map_err(|e| GraderError::Export(e.to_string()))?;
+                    ws.write_string(row, 3, &d.rubric_name)
+                        .map_err(|e| GraderError::Export(e.to_string()))?;
+                    ws.write_string(row, 4, &c.criterion)
+                        .map_err(|e| GraderError::Export(e.to_string()))?;
+                    ws.write_number(row, 5, c.score)
+                        .map_err(|e| GraderError::Export(e.to_string()))?;
+                    ws.write_number(row, 6, c.max_score)
+                        .map_err(|e| GraderError::Export(e.to_string()))?;
+                    ws.write_string_with_format(row, 7, &c.comment, &wrap_fmt)
+                        .map_err(|e| GraderError::Export(e.to_string()))?;
+                    row += 1;
+                }
+            }
+        }
+
+        for (col, w) in [8.0, 22.0, 26.0, 22.0, 26.0, 10.0, 12.0, 52.0]
+            .iter()
+            .enumerate()
+        {
+            ws.set_column_width(col as u16, *w)
+                .map_err(|e| GraderError::Export(e.to_string()))?;
+        }
     }
 
     wb.save(out_path)

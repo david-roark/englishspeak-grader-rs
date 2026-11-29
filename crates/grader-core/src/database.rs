@@ -1103,6 +1103,76 @@ impl Database {
         Ok(())
     }
 
+    /// Cập nhật điểm số, xếp loại, tiêu chí và nhận xét do giáo viên hiệu chỉnh trực tiếp.
+    #[allow(clippy::too_many_arguments)]
+    pub fn update_student_evaluation(
+        &self,
+        student_assessment_id: i64,
+        total_score: f64,
+        max_total_score: f64,
+        overall_level: &str,
+        criteria: &[CriterionScore],
+        strengths: &[String],
+        weaknesses: &[String],
+        improvement_suggestions: &[String],
+        practice_directions: &[String],
+    ) -> Result<()> {
+        let mut conn = self.connect()?;
+        let tx = conn.transaction()?;
+
+        let affected = tx.execute(
+            "UPDATE student_assessments
+             SET total_score = ?1,
+                 max_total_score = ?2,
+                 overall_level = ?3,
+                 strengths_json = ?4,
+                 weaknesses_json = ?5,
+                 suggestions_json = ?6,
+                 practice_json = ?7
+             WHERE id = ?8",
+            params![
+                total_score,
+                max_total_score,
+                overall_level.trim(),
+                serde_json::to_string(strengths)?,
+                serde_json::to_string(weaknesses)?,
+                serde_json::to_string(improvement_suggestions)?,
+                serde_json::to_string(practice_directions)?,
+                student_assessment_id,
+            ],
+        )?;
+        if affected == 0 {
+            return Err(GraderError::InvalidInput(format!(
+                "Không tìm thấy học sinh ID {student_assessment_id}."
+            )));
+        }
+
+        tx.execute(
+            "DELETE FROM criterion_scores WHERE student_assessment_id = ?1",
+            params![student_assessment_id],
+        )?;
+        {
+            let mut stmt = tx.prepare(
+                "INSERT INTO criterion_scores (
+                    student_assessment_id, sort_order, criterion_name, score, max_score, comment
+                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            )?;
+            for (c_idx, c) in criteria.iter().enumerate() {
+                stmt.execute(params![
+                    student_assessment_id,
+                    c_idx as i64,
+                    c.criterion,
+                    c.score,
+                    c.max_score,
+                    c.comment,
+                ])?;
+            }
+        }
+
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn delete_assessment(&self, id: i64) -> Result<()> {
         let conn = self.connect()?;
         conn.execute("DELETE FROM assessments WHERE id = ?1", params![id])?;

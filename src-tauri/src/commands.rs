@@ -1,7 +1,9 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use grader_core::export::{default_export_path, export_to_excel};
+use grader_core::export::{
+    default_batch_export_path, default_export_path, export_batch_to_excel, export_to_excel,
+};
 use grader_core::{
     build_prompt_parts, compress_video_to, edit_video_to, embed_subtitles_video_with_options_to,
     export_segment_clip_to, extract_mp3_to, extract_speech_mp3_to, fmt_num, format_result_markdown,
@@ -9,10 +11,10 @@ use grader_core::{
     format_transcript_srt_with_mode, format_transcript_srt_with_options, format_transcript_text,
     merge_videos_to, mp3_presets, mute_video_to, probe_duration_secs, probe_video_dimensions,
     resolve_ffmpeg, trim_media_to, video_presets, AssSubtitleOptions, AssessmentDetail,
-    AssessmentSummary, AssignmentImage, GeminiClient, GradingAssignment, MediaResolution,
-    Mp3Preset, NewAssessment, PromptParts, PromptProfile, Rubric, TranscribeOptions,
-    TranscriptResult, TrimRange, VideoAdjustments, VideoEditOptions, VideoPreset, DEFAULT_MODEL,
-    FALLBACK_MODELS,
+    AssessmentSummary, AssignmentImage, CriterionScore, GeminiClient, GradingAssignment,
+    MediaResolution, Mp3Preset, NewAssessment, PromptParts, PromptProfile, Rubric,
+    TranscribeOptions, TranscriptResult, TrimRange, VideoAdjustments, VideoEditOptions,
+    VideoPreset, DEFAULT_MODEL, FALLBACK_MODELS,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
@@ -1697,6 +1699,42 @@ pub fn rename_student(
         .ok_or_else(|| format!("Không tìm thấy bản ghi ID {assessment_id}."))
 }
 
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub fn update_student_evaluation(
+    state: State<'_, AppState>,
+    assessment_id: i64,
+    student_assessment_id: i64,
+    total_score: f64,
+    max_total_score: f64,
+    overall_level: String,
+    criteria: Vec<CriterionScore>,
+    strengths: Vec<String>,
+    weaknesses: Vec<String>,
+    improvement_suggestions: Vec<String>,
+    practice_directions: Vec<String>,
+) -> Result<AssessmentDetail, String> {
+    state
+        .db
+        .update_student_evaluation(
+            student_assessment_id,
+            total_score,
+            max_total_score,
+            &overall_level,
+            &criteria,
+            &strengths,
+            &weaknesses,
+            &improvement_suggestions,
+            &practice_directions,
+        )
+        .map_err(|e| e.to_string())?;
+    state
+        .db
+        .get_assessment(assessment_id)
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| format!("Không tìm thấy bản ghi ID {assessment_id}."))
+}
+
 #[tauri::command]
 pub fn delete_assessment(state: State<'_, AppState>, id: i64) -> Result<(), String> {
     state.db.delete_assessment(id).map_err(|e| e.to_string())
@@ -1720,6 +1758,32 @@ pub fn export_assessment_excel(
     };
     export_to_excel(&result, &detail.video_name, &detail.rubric_name, &target)
         .map_err(|e| e.to_string())?;
+    Ok(target.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+pub fn export_batch_assessments_excel(
+    state: State<'_, AppState>,
+    assessment_ids: Vec<i64>,
+    out_path: Option<String>,
+) -> Result<String, String> {
+    if assessment_ids.is_empty() {
+        return Err("Vui lòng chọn ít nhất 1 bản ghi để xuất Excel tổng hợp.".into());
+    }
+    let mut details = Vec::with_capacity(assessment_ids.len());
+    for id in assessment_ids {
+        if let Some(detail) = state.db.get_assessment(id).map_err(|e| e.to_string())? {
+            details.push(detail);
+        }
+    }
+    if details.is_empty() {
+        return Err("Không tìm thấy bản ghi hợp lệ nào để xuất.".into());
+    }
+    let target = match out_path.filter(|s| !s.trim().is_empty()) {
+        Some(p) => PathBuf::from(p),
+        None => default_batch_export_path(&state.effective_export_dir()),
+    };
+    export_batch_to_excel(&details, &target).map_err(|e| e.to_string())?;
     Ok(target.to_string_lossy().into_owned())
 }
 

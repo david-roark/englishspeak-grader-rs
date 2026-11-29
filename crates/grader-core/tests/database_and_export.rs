@@ -1,6 +1,9 @@
 use calamine::{open_workbook, Data, Reader, Xlsx};
 use grader_core::database::{Database, NewAssessment};
-use grader_core::export::{default_export_path, export_to_excel, safe_sheet_title, slug};
+use grader_core::export::{
+    default_batch_export_path, default_export_path, export_batch_to_excel, export_to_excel,
+    safe_sheet_title, slug,
+};
 use grader_core::prompts::PromptProfile;
 use grader_core::rubrics::{AssignmentImage, Criterion, CriterionLevel, GradingAssignment, Rubric};
 use grader_core::schemas::{AssessmentResult, CriterionScore, Evidence, StudentAssessment};
@@ -333,4 +336,90 @@ fn test_grading_assignment_crud_with_images() {
     // Delete
     db.delete_grading_assignment("lop8a_unit5").unwrap();
     assert!(db.get_grading_assignment("lop8a_unit5").unwrap().is_none());
+}
+
+#[test]
+fn test_update_student_evaluation_and_batch_export() {
+    let dir = TempDir::new().unwrap();
+    let db = Database::new(dir.path().join("grader.db"));
+    db.init().unwrap();
+
+    let res = sample_result();
+    let id1 = db
+        .save_assessment(&NewAssessment {
+            video_name: "video1.mp4".into(),
+            video_path: "/tmp/video1.mp4".into(),
+            video_size_bytes: Some(1000),
+            rubric_id: "ielts_speaking".into(),
+            rubric_name: "IELTS Speaking".into(),
+            task_type: "presentation".into(),
+            model: "gemini-2.5-flash-lite".into(),
+            feedback_lang: "vi".into(),
+            media_resolution: "low".into(),
+            duration_ms: Some(2500),
+            result: &res,
+        })
+        .unwrap();
+
+    let id2 = db
+        .save_assessment(&NewAssessment {
+            video_name: "video2.mp4".into(),
+            video_path: "/tmp/video2.mp4".into(),
+            video_size_bytes: Some(1200),
+            rubric_id: "ielts_speaking".into(),
+            rubric_name: "IELTS Speaking".into(),
+            task_type: "presentation".into(),
+            model: "gemini-2.5-flash-lite".into(),
+            feedback_lang: "vi".into(),
+            media_resolution: "low".into(),
+            duration_ms: Some(3000),
+            result: &res,
+        })
+        .unwrap();
+
+    let detail1 = db.get_assessment(id1).unwrap().unwrap();
+    let student_id = detail1.students[0].id;
+
+    db.update_student_evaluation(
+        student_id,
+        8.0,
+        9.0,
+        "Band 8.0",
+        &[CriterionScore {
+            criterion: "Fluency and Coherence".into(),
+            score: 8.0,
+            max_score: 9.0,
+            comment: "Giáo viên nâng điểm sau khi nghe kỹ.".into(),
+        }],
+        &["Phát âm chuẩn".into(), "Tự tin".into()],
+        &["Cần thêm ví dụ".into()],
+        &["Luyện mở rộng ý".into()],
+        &["Ghi âm 2 phút mỗi ngày".into()],
+    )
+    .unwrap();
+
+    let updated1 = db.get_assessment(id1).unwrap().unwrap();
+    assert_eq!(updated1.students[0].assessment.total_score, 8.0);
+    assert_eq!(updated1.students[0].assessment.overall_level, "Band 8.0");
+    assert_eq!(
+        updated1.students[0].assessment.criteria[0].comment,
+        "Giáo viên nâng điểm sau khi nghe kỹ."
+    );
+    assert_eq!(updated1.students[0].assessment.strengths.len(), 2);
+
+    let detail2 = db.get_assessment(id2).unwrap().unwrap();
+    let batch_path = default_batch_export_path(dir.path());
+    export_batch_to_excel(&[updated1, detail2], &batch_path).unwrap();
+    assert!(batch_path.exists());
+
+    let mut wb: Xlsx<_> = open_workbook(&batch_path).unwrap();
+    assert_eq!(
+        wb.sheet_names(),
+        vec!["Bảng điểm tổng hợp", "Chi tiết tiêu chí"]
+    );
+    let summary = wb.worksheet_range("Bảng điểm tổng hợp").unwrap();
+    assert_eq!(summary.get((3, 3)), Some(&Data::String("An".into())));
+    assert_eq!(summary.get((3, 6)), Some(&Data::Float(8.0)));
+    assert_eq!(summary.get((4, 6)), Some(&Data::Float(5.5)));
+    assert_eq!(summary.get((5, 6)), Some(&Data::Float(6.5)));
 }

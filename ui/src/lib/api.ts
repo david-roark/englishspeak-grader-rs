@@ -8,6 +8,7 @@ import type {
   AssessmentDetail,
   AssessmentSummary,
   AssignmentImage,
+  CriterionScore,
   FileInfo,
   GenerateScriptResponse,
   GradeResponse,
@@ -319,11 +320,28 @@ export const api = {
       studentAssessmentId,
       newName,
     }),
+  updateStudentEvaluation: (payload: {
+    assessmentId: number;
+    studentAssessmentId: number;
+    totalScore: number;
+    maxTotalScore: number;
+    overallLevel: string;
+    criteria: CriterionScore[];
+    strengths: string[];
+    weaknesses: string[];
+    improvementSuggestions: string[];
+    practiceDirections: string[];
+  }) => invoke<AssessmentDetail>("update_student_evaluation", payload),
   deleteAssessment: (id: number) =>
     invoke<void>("delete_assessment", { id }),
   exportAssessmentExcel: (assessmentId: number, outPath?: string) =>
     invoke<string>("export_assessment_excel", {
       assessmentId,
+      outPath: outPath || null,
+    }),
+  exportBatchExcel: (assessmentIds: number[], outPath?: string) =>
+    invoke<string>("export_batch_assessments_excel", {
+      assessmentIds,
       outPath: outPath || null,
     }),
   getAssessmentMarkdown: (assessmentId: number) =>
