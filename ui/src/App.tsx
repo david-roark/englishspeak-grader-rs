@@ -20,7 +20,7 @@ import { api, MEDIA_RES_OPTIONS } from "./lib/api";
 import type { AppBootstrap } from "./lib/types";
 import { SelectField } from "./components/SelectField";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
-import { Button } from "./components/ui";
+import { Button, useToast } from "./components/ui";
 import { AssignmentsPage } from "./pages/AssignmentsPage";
 import { GradePage } from "./pages/GradePage";
 import { HistoryPage } from "./pages/HistoryPage";
@@ -90,6 +90,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export function App() {
+  const toast = useToast();
   const [bootstrap, setBootstrap] = useState<AppBootstrap | null>(null);
   const [bootError, setBootError] = useState("");
   const [tab, setTab] = useState<TabKey>("grade");
@@ -99,7 +100,6 @@ export function App() {
   const [selectedModel, setSelectedModel] = useState("");
   const [mediaRes, setMediaRes] = useState("low");
   const [loadingModels, setLoadingModels] = useState(false);
-  const [headerNotice, setHeaderNotice] = useState("");
   const [quickConfigOpen, setQuickConfigOpen] = useState(false);
   const [pendingAssignmentId, setPendingAssignmentId] = useState<string | null>(
     null
@@ -138,16 +138,15 @@ export function App() {
 
   async function handleRefreshModels() {
     setLoadingModels(true);
-    setHeaderNotice("");
     try {
       const fetched = await api.fetchModels(apiKeyInput.trim() || undefined);
       setModels(fetched);
       if (!fetched.includes(selectedModel) && fetched.length > 0) {
         setSelectedModel(fetched[0]);
       }
-      setHeaderNotice(`Đã tải ${fetched.length} model từ tài khoản Gemini của bạn.`);
+      toast.success(`Đã tải ${fetched.length} model từ tài khoản Gemini của bạn.`);
     } catch (e) {
-      setHeaderNotice(`Không thể tải model: ${e}`);
+      toast.error(String(e), "Không thể tải danh sách model");
     } finally {
       setLoadingModels(false);
     }
@@ -542,12 +541,6 @@ export function App() {
                   </div>
                 </div>
               </div>
-
-              {headerNotice && (
-                <p className="mx-auto mt-2 max-w-[1680px] text-xs font-medium text-ink-secondary">
-                  {headerNotice}
-                </p>
-              )}
             </div>
           )}
         </header>
@@ -565,6 +558,7 @@ export function App() {
               activePromptProfileId={bootstrap.active_prompt_profile_id}
               videoPresets={bootstrap.video_presets}
               ffmpegAvailable={Boolean(bootstrap.ffmpeg_path)}
+              hasApiKey={hasEffectiveApiKey}
               exportDir={bootstrap.export_dir}
               hasCustomExportDir={bootstrap.has_custom_export_dir}
               onBootstrapUpdated={(next) => setBootstrap(next)}
@@ -576,6 +570,8 @@ export function App() {
               externalSelectedAssignmentId={pendingAssignmentId}
               onExternalAssignmentConsumed={() => setPendingAssignmentId(null)}
               onOpenAssignmentsManager={() => setTab("assignments")}
+              onOpenQuickConfig={() => setQuickConfigOpen(true)}
+              onOpenSettings={() => setTab("settings")}
             />
           </div>
 
@@ -630,12 +626,6 @@ export function App() {
                 setSelectedModel(next.default_model);
                 setMediaRes(next.media_resolution);
               }}
-              onAssignmentsChanged={(grading_assignments) =>
-                setBootstrap((prev) =>
-                  prev ? { ...prev, grading_assignments } : prev
-                )
-              }
-              onOpenAssignmentsManager={() => setTab("assignments")}
             />
           )}
         </main>

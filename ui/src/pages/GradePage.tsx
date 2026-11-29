@@ -8,6 +8,7 @@ import {
   FileVideo,
   FolderOpen,
   ImagePlus,
+  KeyRound,
   Minimize2,
   Rocket,
   Save,
@@ -21,6 +22,7 @@ import { LocalMediaPlayer } from "../components/LocalMediaPlayer";
 import { ProgressPanel } from "../components/ProgressPanel";
 import { ResultView } from "../components/ResultView";
 import { SelectField } from "../components/SelectField";
+import { Button } from "../components/ui";
 import { api, LANG_LABELS, TASK_LABELS } from "../lib/api";
 import {
   FLEX_ROUNDING_OPTIONS,
@@ -55,6 +57,7 @@ interface GradePageProps {
   activePromptProfileId: string;
   videoPresets: VideoPreset[];
   ffmpegAvailable: boolean;
+  hasApiKey: boolean;
   exportDir: string;
   hasCustomExportDir: boolean;
   onBootstrapUpdated: (next: AppBootstrap) => void;
@@ -62,6 +65,8 @@ interface GradePageProps {
   externalSelectedAssignmentId?: string | null;
   onExternalAssignmentConsumed?: () => void;
   onOpenAssignmentsManager?: () => void;
+  onOpenQuickConfig: () => void;
+  onOpenSettings: () => void;
 }
 
 const QUICK_REQUIREMENT_CHIPS = [
@@ -104,6 +109,7 @@ export function GradePage({
   activePromptProfileId,
   videoPresets,
   ffmpegAvailable,
+  hasApiKey,
   exportDir,
   hasCustomExportDir,
   onBootstrapUpdated,
@@ -111,6 +117,8 @@ export function GradePage({
   externalSelectedAssignmentId,
   onExternalAssignmentConsumed,
   onOpenAssignmentsManager,
+  onOpenQuickConfig,
+  onOpenSettings,
 }: GradePageProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const videoDropRef = useRef<HTMLDivElement | null>(null);
@@ -515,6 +523,49 @@ export function GradePage({
 
   return (
     <div className="space-y-3">
+      {!hasApiKey && (
+        <div
+          role="region"
+          aria-label="Hướng dẫn kết nối Gemini API Key"
+          className="esg-animate-fade flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-soft/80 px-4 py-3.5 shadow-2xs"
+        >
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-warning-border bg-card text-warning-text">
+              <KeyRound className="h-4 w-4" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <h3 className="text-xs font-bold text-warning-strong">
+                Chưa kết nối Gemini API Key
+              </h3>
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                Bước 1: Lấy key miễn phí tại{" "}
+                <span className="font-mono font-semibold text-ink">
+                  aistudio.google.com
+                </span>
+                . Bước 2: Dán key vào thanh cấu hình nhanh hoặc lưu cố định trong Cài đặt trước khi chấm bài.
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button
+              variant="primary"
+              size="xs"
+              leftIcon={<KeyRound className="h-3.5 w-3.5" />}
+              onClick={onOpenQuickConfig}
+            >
+              Nhập nhanh API Key
+            </Button>
+            <Button
+              variant="secondary"
+              size="xs"
+              onClick={onOpenSettings}
+            >
+              Mở Cài đặt hệ thống
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Compact Assignment Context Bar */}
       <div className="esg-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">

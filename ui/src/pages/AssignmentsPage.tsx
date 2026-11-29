@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { SelectField } from "../components/SelectField";
+import { useToast } from "../components/ui";
 import { api, LANG_LABELS, TASK_LABELS } from "../lib/api";
 import {
   FLEX_ROUNDING_OPTIONS,
@@ -59,6 +60,7 @@ export function AssignmentsPage({
   onAssignmentsChanged,
   onUseAssignment,
 }: AssignmentsPageProps) {
+  const toast = useToast();
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string>(
     assignments[0]?.id ?? ""
@@ -216,8 +218,11 @@ export function AssignmentsPage({
       setEditing(false);
       setIsNew(false);
       setMsg(`✅ Đã lưu đề "${cleanName}".`);
+      toast.success(`Đã lưu đề "${cleanName}".`);
     } catch (e) {
-      setErr(String(e));
+      const errMsg = String(e);
+      setErr(errMsg);
+      toast.error(errMsg, "Lỗi lưu đề");
     } finally {
       setSaving(false);
     }
@@ -237,8 +242,11 @@ export function AssignmentsPage({
       }
       setEditing(false);
       setMsg(`🗑️ Đã xóa đề "${target.name}".`);
+      toast.success(`Đã xóa đề "${target.name}".`);
     } catch (e) {
-      setErr(String(e));
+      const errMsg = String(e);
+      setErr(errMsg);
+      toast.error(errMsg, "Không thể xóa đề");
     }
   }
 

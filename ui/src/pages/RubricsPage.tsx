@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { RubricPromptPreview } from "../components/RubricPromptPreview";
 import { SelectField } from "../components/SelectField";
+import { useToast } from "../components/ui";
 import { api } from "../lib/api";
 import {
   buildThreeLevelTemplate,
@@ -85,6 +86,7 @@ export function RubricsPage({
   activePromptProfileId,
   onRubricsChanged,
 }: RubricsPageProps) {
+  const toast = useToast();
   const [selectedId, setSelectedId] = useState<string>(rubrics[0]?.id ?? "");
 
   // Editor mode & form state
@@ -231,13 +233,15 @@ export function RubricsPage({
       setSelectedId(effectiveId);
       setEditingOriginalId(effectiveId);
       setId(effectiveId);
-      setMsg(
-        `✅ Đã lưu rubric '${name.trim()}' (${draftRubric.criteria.length} tiêu chí, ${formatRubricScoringSummary(
-          draftRubric
-        )}).`
-      );
+      const successMsg = `Đã lưu rubric '${name.trim()}' (${draftRubric.criteria.length} tiêu chí, ${formatRubricScoringSummary(
+        draftRubric
+      )}).`;
+      setMsg(`✅ ${successMsg}`);
+      toast.success(successMsg);
     } catch (e) {
-      setErr(String(e));
+      const errMsg = String(e);
+      setErr(errMsg);
+      toast.error(errMsg, "Lỗi lưu rubric");
     } finally {
       setSaving(false);
     }
@@ -254,11 +258,13 @@ export function RubricsPage({
       setSelectedId(suggestedId);
       const cloned = updated.find((x) => x.id === suggestedId);
       if (cloned) loadForEdit(cloned);
-      setMsg(
-        `✅ Đã nhân bản '${r.name}' thành '${suggestedName}'. Bạn có thể chỉnh sửa bên phải.`
-      );
+      const cloneMsg = `Đã nhân bản '${r.name}' thành '${suggestedName}'.`;
+      setMsg(`✅ ${cloneMsg} Bạn có thể chỉnh sửa bên phải.`);
+      toast.success(cloneMsg);
     } catch (e) {
-      setErr(String(e));
+      const errMsg = String(e);
+      setErr(errMsg);
+      toast.error(errMsg, "Lỗi nhân bản rubric");
     }
   }
 
@@ -284,8 +290,11 @@ export function RubricsPage({
         resetForm();
       }
       setMsg(`✅ Đã xóa rubric '${r.name}'.`);
+      toast.success(`Đã xóa rubric '${r.name}'.`);
     } catch (e) {
-      setErr(String(e));
+      const errMsg = String(e);
+      setErr(errMsg);
+      toast.error(errMsg, "Không thể xóa rubric");
     }
   }
 

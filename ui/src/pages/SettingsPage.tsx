@@ -1,8 +1,6 @@
 import { useState } from "react";
 import {
-  BookmarkCheck,
   Check,
-  ExternalLink,
   FileText,
   FolderOpen,
   Info,
@@ -12,15 +10,13 @@ import {
   Plus,
   RotateCcw,
   Save,
-  Trash2,
   Type,
 } from "lucide-react";
-import { api, LANG_LABELS, MEDIA_RES_OPTIONS, TASK_LABELS } from "../lib/api";
+import { api, MEDIA_RES_OPTIONS } from "../lib/api";
 import { AboutDiagnosticsSection } from "../components/AboutDiagnosticsSection";
-import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PromptConfigSection } from "../components/PromptConfigSection";
 import { SelectField } from "../components/SelectField";
-import { formatScoreNum } from "../lib/rubricUtils";
+import { useToast } from "../components/ui";
 import {
   FONT_SIZE_PRESETS,
   MAX_FONT_SIZE,
@@ -30,16 +26,14 @@ import {
   THEME_PRESETS,
   useTheme,
 } from "../lib/theme";
-import type { AppBootstrap, GradingAssignment } from "../lib/types";
+import type { AppBootstrap } from "../lib/types";
 
 interface SettingsPageProps {
   bootstrap: AppBootstrap;
   onBootstrapUpdated: (next: AppBootstrap) => void;
-  onAssignmentsChanged: (next: GradingAssignment[]) => void;
-  onOpenAssignmentsManager?: () => void;
 }
 
-type SettingsTab = "system" | "appearance" | "prompt" | "assignments" | "about";
+type SettingsTab = "system" | "appearance" | "prompt" | "about";
 
 const SETTINGS_TABS: {
   id: SettingsTab;
@@ -49,22 +43,15 @@ const SETTINGS_TABS: {
   { id: "system", label: "Hệ thống & API", icon: KeyRound },
   { id: "appearance", label: "Giao diện & Theme", icon: Palette },
   { id: "prompt", label: "Cấu hình Prompt", icon: FileText },
-  { id: "assignments", label: "Đề chấm lẻ", icon: BookmarkCheck },
   { id: "about", label: "Thông tin & Nhật ký", icon: Info },
 ];
 
 export function SettingsPage({
   bootstrap,
   onBootstrapUpdated,
-  onAssignmentsChanged,
-  onOpenAssignmentsManager,
 }: SettingsPageProps) {
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState<SettingsTab>("system");
-  const [deleteTarget, setDeleteTarget] = useState<GradingAssignment | null>(
-    null
-  );
-  const [assignmentMsg, setAssignmentMsg] = useState("");
-  const [assignmentErr, setAssignmentErr] = useState("");
   const {
     theme,
     fontFamily,
@@ -103,9 +90,12 @@ export function SettingsPage({
       });
       setApiKeyDraft("");
       onBootstrapUpdated(updated);
-      setSettingsMsg("✅ Đã lưu cài đặt ứng dụng.");
+      setSettingsMsg("Đã lưu cài đặt ứng dụng.");
+      toast.success("Đã lưu cài đặt ứng dụng.");
     } catch (e) {
-      setSettingsErr(String(e));
+      const errMsg = String(e);
+      setSettingsErr(errMsg);
+      toast.error(errMsg, "Lỗi lưu cài đặt");
     }
   }
 
@@ -557,121 +547,7 @@ export function SettingsPage({
         />
       )}
 
-      {/* Tab 4: Saved Flexible Assignments */}
-      {activeTab === "assignments" && (
-        <div className="rounded-xl border border-line bg-card p-5 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle pb-3">
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-ink">
-                <BookmarkCheck className="h-4 w-4 text-accent-text" />
-                Quản lý &amp; Xóa Đề chấm lẻ ({bootstrap.grading_assignments.length})
-              </h2>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                Xem nhanh hoặc xóa các đề chấm lẻ / đợt chấm đã lưu. Việc xóa đề không ảnh hưởng tới Lịch sử bài đã chấm.
-              </p>
-            </div>
-            {onOpenAssignmentsManager && (
-              <button
-                type="button"
-                onClick={onOpenAssignmentsManager}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-text hover:bg-accent-soft-hover"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                Mở trang Đề chấm lẻ
-              </button>
-            )}
-          </div>
-
-          {assignmentMsg && (
-            <div className="mt-3 rounded-lg border border-success-border bg-success-soft px-3 py-2 text-xs font-medium text-success-strong">
-              {assignmentMsg}
-            </div>
-          )}
-          {assignmentErr && (
-            <div className="mt-3 rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-xs font-medium text-danger-strong">
-              ⚠️ {assignmentErr}
-            </div>
-          )}
-
-          {bootstrap.grading_assignments.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-line bg-subtle/70 p-8 text-center">
-              <p className="text-xs font-semibold text-ink-secondary">
-                Chưa có đề chấm lẻ nào được lưu.
-              </p>
-              <p className="mt-1 text-[11px] text-ink-subtle">
-                Bạn có thể tạo mới ở trang &ldquo;Đề chấm lẻ&rdquo; hoặc lưu nhanh trong ngăn kéo Cấu hình ở trang Chấm điểm.
-              </p>
-            </div>
-          ) : (
-            <div className="mt-4 divide-y divide-line-subtle rounded-xl border border-line">
-              {bootstrap.grading_assignments.map((a) => (
-                <div
-                  key={a.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-sm font-bold text-ink">
-                        {a.name}
-                      </span>
-                      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text">
-                        {a.mode === "flexible"
-                          ? `Linh hoạt · ${formatScoreNum(a.max_score)}đ`
-                          : "Rubric"}
-                      </span>
-                      {a.images.length > 0 && (
-                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-ink-secondary">
-                          {a.images.length} ảnh đề
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-[11px] text-ink-muted">
-                      {TASK_LABELS[a.task_type] ?? a.task_type} ·{" "}
-                      {LANG_LABELS[a.feedback_lang] ?? a.feedback_lang}
-                      {a.requirements.trim()
-                        ? ` · ${a.requirements.trim().slice(0, 90)}${a.requirements.trim().length > 90 ? "…" : ""}`
-                        : ""}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(a)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-danger-border bg-danger-soft px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-soft-hover"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Xóa
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <ConfirmDialog
-            open={deleteTarget !== null}
-            title="Xóa đề chấm lẻ?"
-            description={`Bạn có chắc muốn xóa đề "${deleteTarget?.name ?? ""}"? Các kết quả đã chấm trong Lịch sử vẫn được giữ nguyên.`}
-            confirmLabel="Xóa đề"
-            onConfirm={() => {
-              if (!deleteTarget) return;
-              const target = deleteTarget;
-              setDeleteTarget(null);
-              setAssignmentErr("");
-              setAssignmentMsg("");
-              void api
-                .deleteGradingAssignment(target.id)
-                .then((updated) => {
-                  onAssignmentsChanged(updated);
-                  setAssignmentMsg(`🗑️ Đã xóa đề "${target.name}".`);
-                })
-                .catch((e) => setAssignmentErr(String(e)));
-            }}
-            onCancel={() => setDeleteTarget(null)}
-          />
-        </div>
-      )}
-
-      {/* Tab 5: About, Environment & Activity Log */}
+      {/* Tab 4: About, Environment & Activity Log */}
       {activeTab === "about" && <AboutDiagnosticsSection />}
     </div>
   );

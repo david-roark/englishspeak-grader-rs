@@ -16,6 +16,7 @@ import {
 import { HistoryTable } from "../components/HistoryTable";
 import { LocalMediaPlayer } from "../components/LocalMediaPlayer";
 import { ResultView } from "../components/ResultView";
+import { Alert, useToast } from "../components/ui";
 import { api } from "../lib/api";
 import type { AssessmentDetail, AssessmentSummary } from "../lib/types";
 
@@ -35,6 +36,7 @@ function loadSavedViewMode(): HistoryViewMode {
 }
 
 export function HistoryPage() {
+  const toast = useToast();
   const [viewMode, setViewMode] = useState<HistoryViewMode>(() => loadSavedViewMode());
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE_STEP);
@@ -184,8 +186,11 @@ export function HistoryPage() {
       await api.deleteAssessment(id);
       if (selected?.id === id) setSelected(null);
       await refresh(query, limit);
+      toast.success("Đã xóa bản ghi khỏi lịch sử.");
     } catch (e) {
-      setErr(String(e));
+      const msg = String(e);
+      setErr(msg);
+      toast.error(msg, "Không thể xóa bản ghi");
     }
   }
 
@@ -263,11 +268,7 @@ export function HistoryPage() {
         </div>
       </div>
 
-      {err && (
-        <div className="rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 text-xs text-danger-text">
-          ⚠️ {err}
-        </div>
-      )}
+      {err && <Alert tone="danger">{err}</Alert>}
 
       {viewMode === "table" ? (
         <div className="space-y-4">
