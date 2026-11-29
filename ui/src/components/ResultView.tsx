@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -32,6 +32,37 @@ interface ResultViewProps {
 
 function fmtScore(n: number): string {
   return Number.isInteger(n) ? String(n) : Number(n.toFixed(2)).toString();
+}
+
+function formatStudentPlainText(record: StudentRecord): string {
+  const s = record.assessment;
+  const lines: string[] = [
+    `Học sinh: ${s.student_name}`,
+    `Tổng điểm: ${fmtScore(s.total_score)} / ${fmtScore(s.max_total_score)} (${s.overall_level})`,
+  ];
+  if (s.criteria.length > 0) {
+    lines.push("", "Chi tiết tiêu chí:");
+    for (const c of s.criteria) {
+      lines.push(
+        `- ${c.criterion}: ${fmtScore(c.score)}/${fmtScore(c.max_score)}${c.comment ? ` — ${c.comment}` : ""}`
+      );
+    }
+  }
+  const sections: [string, string[]][] = [
+    ["Điểm mạnh", s.strengths],
+    ["Điểm yếu", s.weaknesses],
+    ["Gợi ý cải thiện", s.improvement_suggestions],
+    ["Hướng luyện tập", s.practice_directions],
+  ];
+  for (const [label, items] of sections) {
+    if (items.length > 0) {
+      lines.push("", `${label}:`);
+      for (const it of items) {
+        lines.push(`• ${it}`);
+      }
+    }
+  }
+  return lines.join("\n");
 }
 
 function getScoreTone(score: number, maxScore: number): {
@@ -100,6 +131,29 @@ function StudentCard({
 
   const [editingEval, setEditingEval] = useState(false);
   const [savingEval, setSavingEval] = useState(false);
+  const [copiedEval, setCopiedEval] = useState(false);
+
+  useEffect(() => {
+    if (!editingEval || savingEval) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setEditingEval(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editingEval, savingEval]);
+
+  async function copyStudentEvaluation() {
+    try {
+      await navigator.clipboard.writeText(formatStudentPlainText(record));
+      setCopiedEval(true);
+      toast.success(`Đã sao chép nhận xét của ${s.student_name}.`);
+      setTimeout(() => setCopiedEval(false), 2000);
+    } catch {
+      toast.error("Không thể sao chép vào clipboard.");
+    }
+  }
   const [draftTotal, setDraftTotal] = useState(s.total_score);
   const [draftLevel, setDraftLevel] = useState(s.overall_level);
   const [draftCriteria, setDraftCriteria] = useState<CriterionScore[]>(s.criteria);
@@ -261,15 +315,32 @@ function StudentCard({
                 Gán tên
               </Button>
               {!editingEval && (
-                <Button
-                  variant="soft"
-                  size="xs"
-                  onClick={startEditEval}
-                  leftIcon={<Edit3 className="h-3 w-3" />}
-                  title="Hiệu chỉnh điểm và nhận xét của AI"
-                >
-                  Sửa điểm
-                </Button>
+                <>
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    onClick={() => void copyStudentEvaluation()}
+                    leftIcon={
+                      copiedEval ? (
+                        <Check className="h-3 w-3 text-success-text" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )
+                    }
+                    title="Sao chép nhanh nhận xét dạng văn bản để dán gửi phụ huynh / học sinh"
+                  >
+                    {copiedEval ? "Đã chép" : "Sao chép nhận xét"}
+                  </Button>
+                  <Button
+                    variant="soft"
+                    size="xs"
+                    onClick={startEditEval}
+                    leftIcon={<Edit3 className="h-3 w-3" />}
+                    title="Hiệu chỉnh điểm và nhận xét của AI"
+                  >
+                    Sửa điểm &amp; nhận xét
+                  </Button>
+                </>
               )}
             </div>
           )}
@@ -593,15 +664,21 @@ export function ResultView({
   onDetailUpdated,
   onSeekVideo,
 }: ResultViewProps) {
+  const toast = useToast();
   const [copied, setCopied] = useState(false);
   const [exportMsg, setExportMsg] = useState("");
   const [lastExcel, setLastExcel] = useState<string | null>(excelPath ?? null);
 
   async function handleCopyMarkdown() {
-    const md = await api.getAssessmentMarkdown(detail.id);
-    await navigator.clipboard.writeText(md);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      const md = await api.getAssessmentMarkdown(detail.id);
+      await navigator.clipboard.writeText(md);
+      setCopied(true);
+      toast.success("Đã sao chép báo cáo Markdown.");
+      setTimeout(() => setCopied(false), 2000);
+    } catch (e) {
+      toast.error(String(e), "Không thể sao chép Markdown");
+    }
   }
 
   async function handleExportSaveAs() {
@@ -613,8 +690,11 @@ export function ResultView({
       const saved = await api.exportAssessmentExcel(detail.id, target);
       setLastExcel(saved);
       setExportMsg(`Đã lưu Excel: ${saved}`);
+      toast.success(`Đã lưu Excel: ${saved}`);
     } catch (e) {
-      setExportMsg(`Lỗi xuất Excel: ${e}`);
+      const msg = `Lỗi xuất Excel: ${e}`;
+      setExportMsg(msg);
+      toast.error(String(e), "Lỗi xuất Excel");
     }
   }
 
@@ -624,8 +704,11 @@ export function ResultView({
       const saved = await api.exportAssessmentExcel(detail.id);
       setLastExcel(saved);
       setExportMsg(`Đã xuất Excel: ${saved}`);
+      toast.success(`Đã xuất Excel: ${saved}`);
     } catch (e) {
-      setExportMsg(`Lỗi xuất Excel: ${e}`);
+      const msg = `Lỗi xuất Excel: ${e}`;
+      setExportMsg(msg);
+      toast.error(String(e), "Lỗi xuất Excel");
     }
   }
 
@@ -633,37 +716,39 @@ export function ResultView({
     <div className="space-y-4">
       {/* Header summary card */}
       <Card padding="lg" elevated>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Badge tone="accent">
-                <Sparkles className="h-3 w-3" />
-                {detail.rubric_name}
-              </Badge>
-              <Badge tone="neutral" className="font-mono">
-                {detail.model}
-              </Badge>
-              <Badge tone="neutral">
-                <TrendingUp className="h-3 w-3" />
-                Ngôn ngữ: {detail.detected_language}
-              </Badge>
-            </div>
-            <h2 className="mt-2 text-lg font-bold tracking-tight text-ink">
-              {detail.video_name}
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
+        {/* Band 1: Full-width Title, Summary & General Notes */}
+        <div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone="accent">
+              <Sparkles className="h-3 w-3" />
+              {detail.rubric_name}
+            </Badge>
+            <Badge tone="neutral" className="font-mono">
+              {detail.model}
+            </Badge>
+            <Badge tone="neutral">
+              <TrendingUp className="h-3 w-3" />
+              Ngôn ngữ: {detail.detected_language}
+            </Badge>
+          </div>
+          <h2 className="mt-2.5 text-lg font-bold tracking-tight text-ink">
+            {detail.video_name}
+          </h2>
+          {detail.task_summary && (
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
               {detail.task_summary}
             </p>
-            {detail.general_notes && (
-              <p className="mt-2.5 rounded-lg border border-line/70 bg-subtle/80 px-3 py-2 text-sm text-ink-secondary">
-                <span className="font-semibold text-ink">
-                  Ghi chú chung:
-                </span>{" "}
-                {detail.general_notes}
-              </p>
-            )}
-          </div>
+          )}
+          {detail.general_notes && (
+            <div className="mt-3 rounded-xl border border-line/70 bg-subtle/80 px-3.5 py-2.5 text-sm leading-relaxed text-ink-secondary">
+              <span className="font-semibold text-ink">Ghi chú chung:</span>{" "}
+              {detail.general_notes}
+            </div>
+          )}
+        </div>
 
+        {/* Band 2: Clean Action Footer */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-line-subtle pt-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="success"
@@ -681,16 +766,6 @@ export function ResultView({
             >
               Lưu thành...
             </Button>
-            {lastExcel && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => api.revealInFolder(lastExcel)}
-                leftIcon={<FolderOpen className="h-4 w-4" />}
-              >
-                Mở thư mục Excel
-              </Button>
-            )}
             <Button
               variant="secondary"
               size="sm"
@@ -706,23 +781,36 @@ export function ResultView({
               {copied ? "Đã copy Markdown" : "Copy Markdown"}
             </Button>
           </div>
+
+          {lastExcel && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                variant="soft"
+                size="sm"
+                onClick={() => api.openLocalFile(lastExcel)}
+                leftIcon={<FileSpreadsheet className="h-4 w-4" />}
+              >
+                Mở file Excel
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => api.revealInFolder(lastExcel)}
+                leftIcon={<FolderOpen className="h-4 w-4" />}
+              >
+                Mở thư mục
+              </Button>
+            </div>
+          )}
         </div>
 
         {(exportMsg || lastExcel) && (
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line/70 bg-subtle/80 px-3 py-2 text-xs text-ink-secondary">
-            <span className="min-w-0 truncate">
-              {exportMsg || `File Excel: ${lastExcel}`}
-            </span>
-            {lastExcel && (
-              <button
-                type="button"
-                onClick={() => api.openLocalFile(lastExcel)}
-                className="shrink-0 font-semibold text-accent-text hover:underline"
-              >
-                Mở file Excel ngay
-              </button>
-            )}
-          </div>
+          <p
+            className="mt-2.5 truncate text-xs text-ink-muted"
+            title={exportMsg || lastExcel || undefined}
+          >
+            {exportMsg || `File Excel: ${lastExcel}`}
+          </p>
         )}
       </Card>
 

@@ -2,17 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import {
   BookmarkCheck,
   BookmarkPlus,
+  Check,
   ChevronDown,
   ChevronRight,
   ClipboardPaste,
+  Copy,
+  Eye,
   FileVideo,
   FolderOpen,
   ImagePlus,
   KeyRound,
+  Loader2,
   Minimize2,
   Rocket,
+  RotateCcw,
   Save,
-  SlidersHorizontal,
   Sparkles,
   Upload,
   X,
@@ -22,7 +26,7 @@ import { LocalMediaPlayer } from "../components/LocalMediaPlayer";
 import { ProgressPanel } from "../components/ProgressPanel";
 import { ResultView } from "../components/ResultView";
 import { SelectField } from "../components/SelectField";
-import { Button } from "../components/ui";
+import { Alert, Button, useToast } from "../components/ui";
 import { api, LANG_LABELS, TASK_LABELS } from "../lib/api";
 import {
   FLEX_ROUNDING_OPTIONS,
@@ -42,6 +46,7 @@ import type {
   AssignmentImage,
   FileInfo,
   GradingAssignment,
+  PromptParts,
   PromptProfile,
   Rubric,
   VideoPreset,
@@ -122,6 +127,7 @@ export function GradePage({
   onOpenQuickConfig,
   onOpenSettings,
 }: GradePageProps) {
+  const toast = useToast();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const videoDropRef = useRef<HTMLDivElement | null>(null);
   const imageDropRef = useRef<HTMLDivElement | null>(null);
@@ -132,7 +138,14 @@ export function GradePage({
   const [compressOpen, setCompressOpen] = useState(false);
   const [compressPreset, setCompressPreset] = useState("balanced");
   const [compressing, setCompressing] = useState(false);
-  const [configDrawerOpen, setConfigDrawerOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+
+  const [promptPreviewOpen, setPromptPreviewOpen] = useState(false);
+  const [promptPreviewLoading, setPromptPreviewLoading] = useState(false);
+  const [promptPreviewData, setPromptPreviewData] = useState<PromptParts | null>(
+    null
+  );
+  const [promptPreviewErr, setPromptPreviewErr] = useState("");
 
   const [gradingMode, setGradingMode] = useState<"flexible" | "rubric">("flexible");
   const [selectedAssignmentId, setSelectedAssignmentId] = useState("");
@@ -517,6 +530,63 @@ export function GradePage({
     }
   }
 
+  async function handleOpenPromptPreview() {
+    setPromptPreviewOpen(true);
+    setPromptPreviewLoading(true);
+    setPromptPreviewErr("");
+    try {
+      const parts = await api.previewGradingPrompt({
+        profileId: promptProfileId || undefined,
+        rubricId: gradingMode === "rubric" ? rubricId : undefined,
+        gradingMode,
+        flexibleMaxScore,
+        flexibleRoundingStep: flexibleRoundingStep
+          ? Number(flexibleRoundingStep)
+          : null,
+        taskType,
+        feedbackLang,
+        studentNamesRaw: studentNames,
+        extraInstructions,
+      });
+      setPromptPreviewData(parts);
+    } catch (e) {
+      setPromptPreviewErr(String(e));
+    } finally {
+      setPromptPreviewLoading(false);
+    }
+  }
+
+  async function handleCopyPromptText(text: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`Đã sao chép ${label}.`);
+    } catch {
+      toast.error("Không thể sao chép vào clipboard.");
+    }
+  }
+
+  function handleGradeNextVideo() {
+    setVideoInfo(null);
+    setOrigFileInfo(null);
+    setStudentNames("");
+    setResultDetail(null);
+    setExcelPath(null);
+    setErrorMsg("");
+    setStatusMsg("Sẵn sàng chấm video tiếp theo — đề bài & tiêu chí vẫn được giữ nguyên.");
+    void handlePickVideo();
+  }
+
+  useEffect(() => {
+    if (!promptPreviewOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setPromptPreviewOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [promptPreviewOpen]);
+
   const gradeActionRef = useRef(handleGrade);
   gradeActionRef.current = handleGrade;
 
@@ -528,7 +598,7 @@ export function GradePage({
         e.key === "Enter" &&
         videoInfo &&
         busyTaskId === null &&
-        !configDrawerOpen
+        !promptPreviewOpen
       ) {
         e.preventDefault();
         void gradeActionRef.current();
@@ -536,13 +606,21 @@ export function GradePage({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isActiveTab, videoInfo, busyTaskId, configDrawerOpen]);
+  }, [isActiveTab, videoInfo, busyTaskId, promptPreviewOpen]);
 
-  const activeAssignmentName =
-    gradingAssignments.find((a) => a.id === selectedAssignmentId)?.name ??
-    "Đề mới / Chấm lẻ";
   const activeRubricName =
     rubrics.find((r) => r.id === rubricId)?.name ?? rubricId;
+  const hasTopicReady =
+    gradingMode === "rubric" ||
+    extraInstructions.trim().length > 0 ||
+    images.length > 0 ||
+    Boolean(selectedAssignmentId);
+  const readinessSummary =
+    gradingMode === "flexible"
+      ? `Thang ${formatScoreNum(flexibleMaxScore)}đ${
+          images.length > 0 ? ` · ${images.length} ảnh đề` : ""
+        }`
+      : `Rubric: ${activeRubricName}`;
 
   return (
     <div className="space-y-3">
@@ -589,70 +667,504 @@ export function GradePage({
         </div>
       )}
 
-      {/* Compact Assignment Context Bar */}
-      <div className="esg-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-semibold text-ink-muted">Đợt chấm:</span>
-          <SelectField
-            value={selectedAssignmentId}
-            onChange={handleSelectAssignment}
-            disabled={busyTaskId !== null}
-            options={[
-              { value: "", label: "— Soạn đề mới / Chấm lẻ —" },
-              ...gradingAssignments.map((a) => ({
-                value: a.id,
-                label: a.name,
-                badge: `${
-                  a.mode === "flexible"
-                    ? `Linh hoạt · ${formatScoreNum(a.max_score)}đ`
-                    : "Rubric"
-                }${a.images.length > 0 ? ` · ${a.images.length} ảnh` : ""}`,
-              })),
-            ]}
-            size="xs"
-            className="min-w-[200px]"
-            ariaLabel="Chọn nhanh đợt chấm hoặc đề bài đã lưu"
-          />
-          <span className="hidden rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent-text sm:inline-flex">
-            {gradingMode === "flexible"
-              ? `Linh hoạt · ${formatScoreNum(flexibleMaxScore)}đ`
-              : `Rubric: ${activeRubricName}`}
-          </span>
-          {images.length > 0 && (
-            <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-[11px] font-semibold text-success-text">
-              {images.length} ảnh đề
-            </span>
-          )}
-          <span className="hidden rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary lg:inline-flex">
-            {TASK_LABELS[taskType] ?? taskType} · {LANG_LABELS[feedbackLang] ?? feedbackLang}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setConfigDrawerOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-text transition hover:bg-accent-soft-hover"
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          Chỉnh sửa đề &amp; cấu hình
-        </button>
-      </div>
-
       <div className="grid items-start gap-4 md:grid-cols-12">
-        {/* Left column: Video + Student Name + Primary CTA (always fits above the fold) */}
-        <div className="space-y-4 md:sticky md:top-16 md:col-span-5 xl:col-span-4">
+        {/* Left column: Clear 3-step linear grading workflow */}
+        <div className="space-y-3.5 md:col-span-5 xl:col-span-5">
+          {/* Step 1: Topic, Criteria & Exam Images */}
+          <div className="esg-card space-y-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-inverse">
+                  1
+                </span>
+                <h2 className="text-sm font-bold text-ink">
+                  Đề bài &amp; Tiêu chí chấm
+                </h2>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handleOpenPromptPreview()}
+                  className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1 text-[11px] font-semibold text-ink-secondary hover:border-accent-border-strong hover:bg-accent-soft hover:text-accent-text"
+                  title="Xem trước toàn bộ câu lệnh (Prompt) sẽ gửi cho Gemini"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  Xem trước Prompt
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenSavePanel}
+                  disabled={busyTaskId !== null}
+                  className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-text hover:bg-accent-soft-hover disabled:opacity-50"
+                  title="Lưu đề bài, thang điểm và ảnh đề để dùng lại cho nhiều video"
+                >
+                  <BookmarkPlus className="h-3.5 w-3.5" />
+                  {selectedAssignmentId ? "Cập nhật đề" : "Lưu đề"}
+                </button>
+              </div>
+            </div>
+
+            {/* Saved Assignment Quick Selector */}
+            <div className="rounded-lg border border-line bg-subtle/70 p-2.5">
+              <div className="flex items-center gap-1.5">
+                <SelectField
+                  value={selectedAssignmentId}
+                  onChange={handleSelectAssignment}
+                  disabled={busyTaskId !== null}
+                  options={[
+                    { value: "", label: "— Soạn đề mới / Chấm lẻ —" },
+                    ...gradingAssignments.map((a) => ({
+                      value: a.id,
+                      label: a.name,
+                      badge: `${
+                        a.mode === "flexible"
+                          ? `Thang ${formatScoreNum(a.max_score)}đ`
+                          : "Rubric"
+                      }${a.images.length > 0 ? ` · ${a.images.length} ảnh` : ""}`,
+                    })),
+                  ]}
+                  size="xs"
+                  className="min-w-0 flex-1"
+                  ariaLabel="Chọn nhanh đề bài đã lưu"
+                />
+                {onOpenAssignmentsManager && (
+                  <button
+                    type="button"
+                    onClick={onOpenAssignmentsManager}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-card px-2 py-1.5 text-[11px] font-semibold text-ink-secondary hover:bg-hover"
+                    title="Mở trang quản lý Đề chấm lẻ"
+                  >
+                    <BookmarkCheck className="h-3.5 w-3.5 text-accent-text" />
+                    Quản lý
+                  </button>
+                )}
+              </div>
+
+              {savePanelOpen && (
+                <div className="mt-2 space-y-2 rounded-lg border border-accent-border bg-card p-2.5">
+                  <label className="block text-[11px] font-semibold text-ink-secondary">
+                    Tên đề bài / đợt chấm
+                  </label>
+                  <input
+                    type="text"
+                    value={saveNameInput}
+                    onChange={(e) => setSaveNameInput(e.target.value)}
+                    placeholder="VD: Lớp 8A - Speaking Unit 5"
+                    className="esg-input w-full px-2.5 py-1.5 text-xs"
+                  />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {selectedAssignmentId ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={savingAssignment}
+                          onClick={() => void handleSaveAssignment(false)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-bold text-inverse hover:bg-accent-hover disabled:opacity-50"
+                        >
+                          <Save className="h-3 w-3" />
+                          Cập nhật đề này
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingAssignment}
+                          onClick={() => void handleSaveAssignment(true)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-text hover:bg-accent-soft-hover disabled:opacity-50"
+                        >
+                          Lưu thành đề mới
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={savingAssignment}
+                        onClick={() => void handleSaveAssignment(true)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-bold text-inverse hover:bg-accent-hover disabled:opacity-50"
+                      >
+                        <Save className="h-3 w-3" />
+                        Lưu đề
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSavePanelOpen(false)}
+                      className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-medium text-ink-secondary hover:bg-hover"
+                    >
+                      Hủy
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Mode Toggle: Flexible vs Standard Rubric */}
+            <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-muted p-1">
+              <button
+                type="button"
+                onClick={() => setGradingMode("flexible")}
+                disabled={busyTaskId !== null}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition ${
+                  gradingMode === "flexible"
+                    ? "bg-card text-accent-text shadow-xs"
+                    : "text-ink-secondary hover:text-ink"
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Chấm theo đề bài
+              </button>
+              <button
+                type="button"
+                onClick={() => setGradingMode("rubric")}
+                disabled={busyTaskId !== null}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition ${
+                  gradingMode === "rubric"
+                    ? "bg-card text-accent-text shadow-xs"
+                    : "text-ink-secondary hover:text-ink"
+                }`}
+              >
+                Dùng Rubric chuẩn
+              </button>
+            </div>
+
+            {gradingMode === "flexible" ? (
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-12 gap-2">
+                  <div className="col-span-7">
+                    <label className="block text-[11px] font-semibold text-ink-secondary">
+                      Thang điểm tổng
+                    </label>
+                    <div className="mt-1 flex items-center gap-1">
+                      {FLEX_SCALE_PRESETS.map((sc) => {
+                        const active = Math.abs(flexibleMaxScore - sc) < 1e-6;
+                        return (
+                          <button
+                            key={sc}
+                            type="button"
+                            onClick={() => setFlexibleMaxScore(sc)}
+                            className={`rounded-md border px-2 py-1 text-xs font-semibold transition ${
+                              active
+                                ? "border-accent bg-accent-soft text-accent-text"
+                                : "border-line bg-card text-ink-secondary hover:bg-hover"
+                            }`}
+                          >
+                            {sc}
+                          </button>
+                        );
+                      })}
+                      <input
+                        type="number"
+                        min="1"
+                        step="0.5"
+                        value={flexibleMaxScore}
+                        onChange={(e) => {
+                          const val = Number(e.target.value);
+                          if (Number.isFinite(val) && val > 0) {
+                            setFlexibleMaxScore(val);
+                          }
+                        }}
+                        aria-label="Thang điểm tối đa tùy chỉnh"
+                        className="esg-input min-w-0 flex-1 px-2 py-1 text-xs font-semibold"
+                      />
+                    </div>
+                  </div>
+                  <div className="col-span-5">
+                    <label className="block text-[11px] font-semibold text-ink-secondary">
+                      Làm tròn
+                    </label>
+                    <SelectField
+                      value={flexibleRoundingStep}
+                      onChange={setFlexibleRoundingStep}
+                      options={FLEX_ROUNDING_OPTIONS}
+                      size="xs"
+                      className="mt-1 w-full"
+                      ariaLabel="Bước làm tròn điểm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-semibold text-ink-secondary">
+                      Yêu cầu chấm &amp; Nội dung đề bài
+                    </label>
+                    {extraInstructions.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => setExtraInstructions("")}
+                        className="text-[11px] font-medium text-ink-subtle hover:text-danger-text"
+                      >
+                        Xóa chữ
+                      </button>
+                    )}
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={extraInstructions}
+                    onChange={(e) => setExtraInstructions(e.target.value)}
+                    placeholder="VD: Chấm bài nói Unit 5 theo đề trong ảnh. Trả lời đủ 4 câu hỏi (4đ), phát âm & trôi chảy (3đ), từ vựng & ngữ pháp (3đ)."
+                    className="esg-input mt-1 w-full px-2.5 py-2 text-xs leading-relaxed"
+                  />
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {QUICK_REQUIREMENT_CHIPS.map((chip) => (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={() => appendQuickRequirement(chip.text)}
+                        className="rounded-full border border-line bg-subtle px-2 py-0.5 text-[10px] font-medium text-ink-secondary hover:border-accent-border-strong hover:bg-accent-soft hover:text-accent-text"
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <div>
+                  <label className="block text-xs font-semibold text-ink-secondary">
+                    Chọn Rubric chuẩn
+                  </label>
+                  <SelectField
+                    value={rubricId}
+                    onChange={setRubricId}
+                    options={rubrics.map((r) => ({
+                      value: r.id,
+                      label: r.name,
+                      badge: r.is_builtin ? "Mặc định" : "Tùy chỉnh",
+                    }))}
+                    size="sm"
+                    className="mt-1 w-full"
+                    ariaLabel="Rubric tiêu chuẩn chấm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-ink-secondary">
+                    Ghi chú thêm cho AI (tùy chọn)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={extraInstructions}
+                    onChange={(e) => setExtraInstructions(e.target.value)}
+                    placeholder="VD: chú trọng phát âm; bỏ qua phần chào hỏi..."
+                    className="esg-input mt-1 w-full px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Multimodal Exam / Prompt Images Dropzone */}
+            <div
+              ref={imageDropRef}
+              className={`rounded-xl border border-dashed p-2.5 transition ${
+                isImageDragging
+                  ? "border-accent bg-accent-soft/40 ring-2 ring-accent/20"
+                  : "border-line bg-subtle/60"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+                  <ImagePlus className="h-3.5 w-3.5 text-accent-text" />
+                  Ảnh đề bài / Tranh ({images.length})
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 rounded bg-card px-1.5 py-0.5 text-[10px] font-medium text-ink-muted ring-1 ring-line">
+                    <ClipboardPaste className="h-2.5 w-2.5" />
+                    Ctrl+V dán
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handlePickImages()}
+                    disabled={busyTaskId !== null}
+                    className="inline-flex items-center gap-1 rounded-md border border-accent-border bg-card px-2 py-0.5 text-[11px] font-semibold text-accent-text hover:bg-accent-soft disabled:opacity-50"
+                  >
+                    + Chọn ảnh
+                  </button>
+                </div>
+              </div>
+
+              {images.length === 0 ? (
+                <p className="mt-1.5 text-[11px] text-ink-muted">
+                  {isImageDragging
+                    ? "Thả ảnh đề bài vào đây..."
+                    : "Tùy chọn: chọn file, kéo thả hoặc bấm Ctrl+V để dán ảnh chụp đề bài / tranh."}
+                </p>
+              ) : (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {images.map((img, idx) => (
+                    <div
+                      key={`${img.name}-${idx}`}
+                      className="group relative h-14 w-14 overflow-hidden rounded-lg border border-line bg-card shadow-xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setPreviewImage(img)}
+                        className="block h-full w-full"
+                        title={`Xem phóng to: ${img.name}`}
+                      >
+                        <img
+                          src={`data:${img.mime_type};base64,${img.data_base64}`}
+                          alt={img.name}
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute inset-0 flex items-center justify-center bg-overlay opacity-0 transition group-hover:opacity-100">
+                          <ZoomIn className="h-4 w-4 text-inverse" />
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeImage(idx)}
+                        disabled={busyTaskId !== null}
+                        className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-media/75 text-inverse hover:bg-danger-hover"
+                        title="Xóa ảnh này"
+                      >
+                        <X className="h-2.5 w-2.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Collapsible Advanced Options */}
+            <div className="border-t border-line-subtle pt-2">
+              <button
+                type="button"
+                onClick={() => setAdvancedOpen((v) => !v)}
+                className="flex w-full items-center justify-between text-left text-xs font-semibold text-ink-muted hover:text-accent-text"
+              >
+                <span>
+                  Tùy chọn nâng cao ({TASK_LABELS[taskType] ?? taskType} ·{" "}
+                  {LANG_LABELS[feedbackLang] ?? feedbackLang})
+                </span>
+                {advancedOpen ? (
+                  <ChevronDown className="h-4 w-4" />
+                ) : (
+                  <ChevronRight className="h-4 w-4" />
+                )}
+              </button>
+
+              {advancedOpen && (
+                <div className="mt-2.5 space-y-2.5 rounded-xl border border-line bg-subtle/50 p-3">
+                  {gradingMode === "flexible" && (
+                    <div>
+                      <label className="block text-[11px] font-semibold text-ink-secondary">
+                        Tên đề hiển thị trong Lịch sử &amp; Excel
+                      </label>
+                      <input
+                        type="text"
+                        value={assignmentName}
+                        onChange={(e) => setAssignmentName(e.target.value)}
+                        disabled={busyTaskId !== null}
+                        placeholder={`Mặc định: Chấm linh hoạt (Thang ${formatScoreNum(flexibleMaxScore)})`}
+                        className="esg-input mt-1 w-full px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                  )}
+
+                  {promptProfiles.length > 0 && (
+                    <div>
+                      <label className="block text-[11px] font-semibold text-ink-secondary">
+                        Hồ sơ Prompt
+                      </label>
+                      <SelectField
+                        value={promptProfileId}
+                        onChange={setPromptProfileId}
+                        options={promptProfiles.map((p) => ({
+                          value: p.id,
+                          label: p.name,
+                          badge:
+                            p.id === activePromptProfileId
+                              ? "Mặc định"
+                              : p.strictness === "strict"
+                                ? "Khắt khe"
+                                : p.strictness === "encouraging"
+                                  ? "Khuyến khích"
+                                  : "Tiêu chuẩn",
+                        }))}
+                        size="xs"
+                        className="mt-1 w-full"
+                        ariaLabel="Chọn hồ sơ Prompt"
+                      />
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-ink-secondary">
+                        Loại bài nói
+                      </label>
+                      <SelectField
+                        value={taskType}
+                        onChange={setTaskType}
+                        options={Object.entries(TASK_LABELS).map(([k, label]) => ({
+                          value: k,
+                          label,
+                        }))}
+                        size="xs"
+                        className="mt-1 w-full"
+                        ariaLabel="Loại bài nói"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-ink-secondary">
+                        Ngôn ngữ nhận xét
+                      </label>
+                      <SelectField
+                        value={feedbackLang}
+                        onChange={setFeedbackLang}
+                        options={Object.entries(LANG_LABELS).map(([k, label]) => ({
+                          value: k,
+                          label,
+                        }))}
+                        size="xs"
+                        className="mt-1 w-full"
+                        ariaLabel="Ngôn ngữ nhận xét"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border border-line bg-card px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-ink-secondary">
+                        Thư mục lưu Excel
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleChooseExportDir()}
+                        disabled={busyTaskId !== null}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-line bg-subtle px-2 py-0.5 text-[11px] font-semibold text-ink-secondary hover:bg-hover disabled:opacity-50"
+                      >
+                        <FolderOpen className="h-3 w-3" />
+                        Đổi thư mục...
+                      </button>
+                    </div>
+                    <div
+                      className="mt-1 truncate text-[11px] text-ink-muted"
+                      title={exportDir}
+                    >
+                      <code>{exportDir}</code>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Step 2: Student Video & Name */}
           <div
             ref={videoDropRef}
-            className={`rounded-xl border bg-card p-3.5 shadow-xs transition ${
-              isVideoDragging
-                ? "border-accent ring-2 ring-accent/30"
-                : "border-line"
+            className={`esg-card p-4 transition ${
+              isVideoDragging ? "border-accent ring-2 ring-accent/30" : ""
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-ink">
-                1. Video bài nói
-              </h2>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-inverse">
+                  2
+                </span>
+                <h2 className="text-sm font-bold text-ink">
+                  Video bài nói &amp; Học sinh
+                </h2>
+              </div>
               <button
                 type="button"
                 onClick={handlePickVideo}
@@ -660,12 +1172,12 @@ export function GradePage({
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-accent-soft px-2.5 py-1.5 text-xs font-semibold text-accent-text hover:bg-accent-soft-hover disabled:opacity-50"
               >
                 <Upload className="h-3.5 w-3.5" />
-                Chọn video
+                {videoInfo ? "Đổi video" : "Chọn video"}
               </button>
             </div>
 
             {videoInfo ? (
-              <div className="mt-2.5 space-y-2">
+              <div className="mt-3 space-y-2">
                 <LocalMediaPlayer
                   ref={videoRef}
                   path={videoInfo.path}
@@ -696,30 +1208,48 @@ export function GradePage({
               <button
                 type="button"
                 onClick={handlePickVideo}
-                className="mt-2.5 flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-subtle/70 px-4 py-6 text-center hover:border-accent-border-strong hover:bg-accent-soft/30"
+                className="mt-3 flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-subtle/70 px-4 py-5 text-center hover:border-accent-border-strong hover:bg-accent-soft/30"
               >
-                <FileVideo className="h-7 w-7 text-ink-subtle" />
-                <span className="mt-1.5 text-sm font-medium text-ink-secondary">
+                <FileVideo className="h-6 w-6 text-ink-subtle" />
+                <span className="mt-1.5 text-xs font-semibold text-ink-secondary">
                   {isVideoDragging
                     ? "Thả video vào đây ngay..."
-                    : "Kéo thả hoặc bấm để chọn file video (.mp4, .mov, .webm...)"}
+                    : "Kéo thả hoặc bấm để chọn video (.mp4, .mov, .webm...)"}
                 </span>
-                <span className="mt-0.5 text-xs text-ink-subtle">
-                  Hỗ trợ tối đa 2GB qua Gemini Files API
+                <span className="mt-0.5 text-[11px] text-ink-subtle">
+                  Hỗ trợ tối đa 2GB
                 </span>
               </button>
             )}
 
-            {/* Accordion nén video */}
-            <div className="mt-2.5 border-t border-line-subtle pt-2.5">
+            <div className="mt-3">
+              <label className="block text-xs font-semibold text-ink-secondary">
+                Tên học sinh (tùy chọn)
+              </label>
+              <input
+                type="text"
+                value={studentNames}
+                onChange={(e) => setStudentNames(e.target.value)}
+                placeholder="VD: An, Bình — để trống nếu muốn AI tự nhận diện"
+                className="esg-input mt-1 w-full px-3 py-2 text-xs"
+              />
+            </div>
+
+            {/* Optional video compression */}
+            <div className="mt-3 border-t border-line-subtle pt-2.5">
               <button
                 type="button"
                 onClick={() => setCompressOpen((v) => !v)}
-                className="flex w-full items-center justify-between text-left text-xs font-semibold text-ink-secondary hover:text-accent-text"
+                className="flex w-full items-center justify-between text-left text-xs font-semibold text-ink-muted hover:text-accent-text"
               >
                 <span className="inline-flex items-center gap-1.5">
                   <Minimize2 className="h-3.5 w-3.5" />
-                  Nén video trước khi gửi (tiết kiệm TPM)
+                  Giảm dung lượng video nếu file nặng (tùy chọn)
+                  {videoInfo && videoInfo.size_mb > 50 && (
+                    <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-bold text-warning-text">
+                      Khuyên dùng
+                    </span>
+                  )}
                 </span>
                 {compressOpen ? (
                   <ChevronDown className="h-4 w-4" />
@@ -731,9 +1261,9 @@ export function GradePage({
               {compressOpen && (
                 <div className="mt-2 space-y-2 rounded-lg bg-subtle p-2.5">
                   {!ffmpegAvailable && (
-                    <p className="text-xs text-warning-text">
-                      ⚠️ Chưa tìm thấy ffmpeg. Hãy cài ffmpeg hoặc cấu hình trong tab Cài đặt.
-                    </p>
+                    <Alert tone="warning">
+                      Chưa tìm thấy ffmpeg. Hãy cài ffmpeg hoặc cấu hình trong tab Cài đặt.
+                    </Alert>
                   )}
                   <SelectField
                     value={compressPreset}
@@ -743,7 +1273,7 @@ export function GradePage({
                       label: p.label,
                     }))}
                     size="xs"
-                    ariaLabel="Preset nén video"
+                    ariaLabel="Mức nén video"
                   />
                   <button
                     type="button"
@@ -758,19 +1288,33 @@ export function GradePage({
             </div>
           </div>
 
-          {/* Compact Student & Primary Action Card */}
-          <div className="space-y-2.5 rounded-xl border border-line bg-card p-3.5 shadow-xs">
-            <div>
-              <label className="block text-xs font-semibold text-ink-secondary">
-                2. Tên học sinh (tùy chọn)
-              </label>
-              <input
-                type="text"
-                value={studentNames}
-                onChange={(e) => setStudentNames(e.target.value)}
-                placeholder="VD: An, Bình — để trống nếu muốn AI tự lấy tên"
-                className="esg-input mt-1.5 w-full px-3 py-2 text-sm"
-              />
+          {/* Step 3: Grade Summary & Primary Action */}
+          <div className="esg-card space-y-2.5 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-inverse">
+                  3
+                </span>
+                <h2 className="text-sm font-bold text-ink">Chấm bài</h2>
+              </div>
+              <span className="truncate text-[11px] font-medium text-ink-muted">
+                {readinessSummary}
+              </span>
+            </div>
+
+            <div className="rounded-lg bg-subtle px-3 py-2 text-xs text-ink-secondary">
+              {!hasApiKey ? (
+                <span className="font-medium text-warning-text">
+                  Cần nhập Gemini API Key trước khi chấm bài.
+                </span>
+              ) : !videoInfo ? (
+                <span>Hãy chọn video bài nói ở Bước 2 để bắt đầu.</span>
+              ) : (
+                <span>
+                  Sẵn sàng chấm{" "}
+                  <strong className="text-ink">{videoInfo.name}</strong> ({readinessSummary}).
+                </span>
+              )}
             </div>
 
             <button
@@ -783,574 +1327,285 @@ export function GradePage({
               <Rocket className="h-4 w-4" />
               {busyTaskId && !compressing ? "Đang chấm bài..." : "Chấm điểm bằng AI"}
             </button>
+
+            {resultDetail && (
+              <Button
+                variant="secondary"
+                size="md"
+                fullWidth
+                disabled={busyTaskId !== null}
+                leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+                onClick={handleGradeNextVideo}
+              >
+                Chấm video tiếp theo (giữ nguyên đề)
+              </Button>
+            )}
           </div>
         </div>
 
-        {/* Right column: Status, Progress, Results */}
-        <div className="space-y-3 md:col-span-7 xl:col-span-8">
-        {busyTaskId && (
-          <ProgressPanel
-            stage={progressStage}
-            percent={progressPercent}
-            onCancel={handleCancel}
-          />
-        )}
+        {/* Right column: Status, Progress, Results or Interactive Checklist */}
+        <div className="space-y-3 md:sticky md:top-16 md:col-span-7 xl:col-span-7">
+          {busyTaskId && (
+            <ProgressPanel
+              stage={progressStage}
+              percent={progressPercent}
+              onCancel={handleCancel}
+            />
+          )}
 
-        {errorMsg && (
-          <div className="rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger-strong">
-            ❌ {errorMsg}
-          </div>
-        )}
+          {errorMsg && <Alert tone="danger">{errorMsg}</Alert>}
 
-        {!errorMsg && statusMsg && (
-          <div className="rounded-xl border border-line bg-card px-4 py-2.5 text-sm text-ink-secondary">
-            {statusMsg}
-          </div>
-        )}
+          {!errorMsg && statusMsg && (
+            <div className="rounded-xl border border-line bg-card px-4 py-2.5 text-xs text-ink-secondary">
+              {statusMsg}
+            </div>
+          )}
 
-        {resultDetail ? (
-          <ResultView
-            detail={resultDetail}
-            excelPath={excelPath}
-            onDetailUpdated={(updated) => setResultDetail(updated)}
-            onSeekVideo={handleSeek}
-          />
-        ) : (
-          <div className="esg-animate-fade rounded-2xl border border-dashed border-line bg-card/70 px-6 py-10">
-            <div className="mx-auto max-w-2xl text-center">
-              <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-accent-border bg-accent-soft text-accent-text shadow-2xs">
-                <Sparkles className="h-5 w-5" />
+          {resultDetail ? (
+            <ResultView
+              detail={resultDetail}
+              excelPath={excelPath}
+              onDetailUpdated={(updated) => setResultDetail(updated)}
+              onSeekVideo={handleSeek}
+            />
+          ) : (
+            <div className="esg-animate-fade rounded-2xl border border-line bg-card p-6 shadow-xs">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle pb-4">
+                <div>
+                  <h3 className="text-base font-bold text-ink">
+                    Bảng kiểm tra trước khi chấm
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                    Hoàn thành các bước bên trái — hệ thống tự đánh dấu xanh khi sẵn sàng.
+                  </p>
+                </div>
+                <Button
+                  variant="soft"
+                  size="xs"
+                  leftIcon={<Eye className="h-3.5 w-3.5" />}
+                  onClick={() => void handleOpenPromptPreview()}
+                >
+                  Xem trước Prompt gửi AI
+                </Button>
               </div>
-              <h3 className="text-base font-bold text-ink">
-                Sẵn sàng chấm bài nói bằng AI
-              </h3>
-              <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-ink-muted">
-                Chọn video bên trái, thiết lập yêu cầu (hoặc dán ảnh đề bài) rồi bấm{" "}
-                <span className="font-semibold text-accent-text">Chấm điểm bằng AI</span>{" "}
-                để xem bảng điểm chi tiết và dẫn chứng theo timestamp.
-              </p>
-              <div className="mt-6 grid gap-3 text-left sm:grid-cols-3">
-                <div className="esg-card p-4">
-                  <div className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-accent-soft font-mono text-xs font-bold text-accent-text">
-                    01
+
+              <div className="mt-4 space-y-2.5">
+                {[
+                  {
+                    step: "01",
+                    done: hasApiKey,
+                    title: "Kết nối Gemini API Key",
+                    desc: hasApiKey
+                      ? "Đã sẵn sàng kết nối Gemini AI."
+                      : "Cần dán key miễn phí từ aistudio.google.com.",
+                    action: !hasApiKey ? (
+                      <Button
+                        variant="primary"
+                        size="xs"
+                        onClick={onOpenQuickConfig}
+                      >
+                        Nhập API Key
+                      </Button>
+                    ) : null,
+                  },
+                  {
+                    step: "02",
+                    done: hasTopicReady,
+                    title: "Thiết lập Đề bài / Rubric",
+                    desc: `${readinessSummary} — có thể chỉnh ngay ở Bước 1 hoặc xem trước Prompt.`,
+                    action: null,
+                  },
+                  {
+                    step: "03",
+                    done: Boolean(videoInfo),
+                    title: "Chọn video bài nói",
+                    desc: videoInfo
+                      ? `Đã chọn: ${videoInfo.name} (${videoInfo.size_mb.toFixed(1)} MB)`
+                      : "Kéo thả hoặc chọn file video học sinh ở Bước 2.",
+                    action: !videoInfo ? (
+                      <Button
+                        variant="soft"
+                        size="xs"
+                        leftIcon={<Upload className="h-3.5 w-3.5" />}
+                        onClick={() => void handlePickVideo()}
+                      >
+                        Chọn video
+                      </Button>
+                    ) : null,
+                  },
+                  {
+                    step: "04",
+                    done: false,
+                    title: "Chấm điểm bằng AI & đối chiếu kết quả",
+                    desc: "Bấm nút Chấm điểm bằng AI (hoặc Ctrl+Enter). Kết quả, dẫn chứng video và nút sửa điểm sẽ hiển thị tại đây.",
+                    action:
+                      hasApiKey && videoInfo && busyTaskId === null ? (
+                        <Button
+                          variant="primary"
+                          size="xs"
+                          leftIcon={<Rocket className="h-3.5 w-3.5" />}
+                          onClick={() => void handleGrade()}
+                        >
+                          Chấm ngay
+                        </Button>
+                      ) : null,
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.step}
+                    className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition ${
+                      item.done
+                        ? "border-success-border bg-success-soft/40"
+                        : "border-line bg-subtle/50"
+                    }`}
+                  >
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                      <span
+                        className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
+                          item.done
+                            ? "bg-success text-inverse"
+                            : "bg-muted text-ink-muted"
+                        }`}
+                      >
+                        {item.done ? <Check className="h-3.5 w-3.5" /> : item.step}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-ink">
+                          {item.title}
+                        </div>
+                        <div className="mt-0.5 text-xs text-ink-muted">
+                          {item.desc}
+                        </div>
+                      </div>
+                    </div>
+                    {item.action && <div className="shrink-0">{item.action}</div>}
                   </div>
-                  <div className="mt-2.5 text-xs font-bold text-ink">
-                    Chấm linh hoạt &amp; Ảnh đề
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                    Nêu yêu cầu tự nhiên, dán ảnh đề (Ctrl+V) và lưu thành đợt chấm dùng cho nhiều video.
-                  </p>
-                </div>
-                <div className="esg-card p-4">
-                  <div className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-accent-soft font-mono text-xs font-bold text-accent-text">
-                    02
-                  </div>
-                  <div className="mt-2.5 text-xs font-bold text-ink">
-                    Đối chiếu mốc video
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                    Bấm trực tiếp vào timestamp trong dẫn chứng để tua ngay đến đoạn học sinh nói.
-                  </p>
-                </div>
-                <div className="esg-card p-4">
-                  <div className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-accent-soft font-mono text-xs font-bold text-accent-text">
-                    03
-                  </div>
-                  <div className="mt-2.5 text-xs font-bold text-ink">
-                    Xuất Excel &amp; Lịch sử
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                    Tự động lưu lịch sử SQLite cục bộ và xuất file .xlsx định dạng sẵn.
-                  </p>
-                </div>
+                ))}
               </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
       </div>
 
-      {/* Slide-over Grading Configuration Drawer */}
-      {configDrawerOpen && (
+      {/* Prompt Preview Modal */}
+      {promptPreviewOpen && (
         <div
-          className="esg-animate-fade fixed inset-0 z-40 flex justify-end bg-overlay backdrop-blur-[2px]"
-          onClick={() => setConfigDrawerOpen(false)}
+          className="esg-animate-fade fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-xs"
+          onClick={() => setPromptPreviewOpen(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Thiết lập đề bài & cấu hình chấm"
-            className="esg-animate-slide-right flex h-full w-full max-w-lg flex-col border-l border-line bg-card shadow-2xl"
+            aria-label="Xem trước Prompt gửi AI"
+            className="esg-animate-scale flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Drawer Header */}
             <div className="flex items-center justify-between gap-3 border-b border-line-subtle px-5 py-3.5">
-              <div className="min-w-0">
-                <h2 className="text-sm font-bold text-ink">
-                  Thiết lập đề bài &amp; cấu hình chấm
+              <div>
+                <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
+                  <Eye className="h-4 w-4 text-accent-text" />
+                  Xem trước Prompt sẽ gửi cho Gemini AI
                 </h2>
-                <p className="truncate text-xs text-ink-muted">
-                  Đang chọn: {activeAssignmentName}
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  Kiểm tra lại hướng dẫn hệ thống và nội dung đề bài trước khi chấm ({readinessSummary}).
                 </p>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleOpenSavePanel}
-                  disabled={busyTaskId !== null}
-                  className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-text hover:bg-accent-soft-hover disabled:opacity-50"
-                  title="Lưu yêu cầu, thang điểm và ảnh đề thành đợt chấm dùng lại nhiều video"
-                >
-                  <BookmarkPlus className="h-3.5 w-3.5" />
-                  {selectedAssignmentId ? "Lưu / Cập nhật đề" : "Lưu đợt chấm"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfigDrawerOpen(false)}
-                  className="rounded-lg p-1.5 text-ink-muted hover:bg-hover hover:text-ink"
-                  aria-label="Đóng bảng cấu hình"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Drawer Body */}
-            <div className="flex-1 space-y-3.5 overflow-y-auto p-5">
-              {/* Saved Assignment Selector */}
-              <div className="rounded-lg border border-line bg-subtle/70 p-2.5">
-                <label className="block text-[11px] font-semibold text-ink-secondary">
-                  Đợt chấm / Đề bài đã lưu
-                </label>
-                <div className="mt-1 flex items-center gap-1.5">
-                  <SelectField
-                    value={selectedAssignmentId}
-                    onChange={handleSelectAssignment}
-                    disabled={busyTaskId !== null}
-                    options={[
-                      { value: "", label: "— Soạn đề mới / Chấm lẻ —" },
-                      ...gradingAssignments.map((a) => ({
-                        value: a.id,
-                        label: a.name,
-                        badge: `${
-                          a.mode === "flexible"
-                            ? `Linh hoạt · ${formatScoreNum(a.max_score)}đ`
-                            : "Rubric"
-                        }${a.images.length > 0 ? ` · ${a.images.length} ảnh` : ""}`,
-                      })),
-                    ]}
-                    size="xs"
-                    className="min-w-0 flex-1"
-                    ariaLabel="Chọn đợt chấm hoặc đề bài đã lưu"
-                  />
-                  {onOpenAssignmentsManager && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setConfigDrawerOpen(false);
-                        onOpenAssignmentsManager();
-                      }}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-card px-2 py-1.5 text-[11px] font-semibold text-ink-secondary hover:bg-hover"
-                      title="Mở trang quản lý Đề chấm lẻ"
-                    >
-                      <BookmarkCheck className="h-3.5 w-3.5 text-accent-text" />
-                      Quản lý
-                    </button>
-                  )}
-                </div>
-
-                {savePanelOpen && (
-                  <div className="mt-2 space-y-2 rounded-lg border border-accent-border bg-card p-2.5">
-                    <label className="block text-[11px] font-semibold text-ink-secondary">
-                      Tên đợt chấm / đề bài
-                    </label>
-                    <input
-                      type="text"
-                      value={saveNameInput}
-                      onChange={(e) => setSaveNameInput(e.target.value)}
-                      placeholder="VD: Lớp 8A - Speaking Unit 5 Giữa kỳ"
-                      className="w-full rounded-lg border border-line px-2.5 py-1.5 text-xs focus:border-accent focus:outline-none"
-                    />
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {selectedAssignmentId ? (
-                        <>
-                          <button
-                            type="button"
-                            disabled={savingAssignment}
-                            onClick={() => void handleSaveAssignment(false)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-bold text-inverse hover:bg-accent-hover disabled:opacity-50"
-                          >
-                            <Save className="h-3 w-3" />
-                            Cập nhật đề này
-                          </button>
-                          <button
-                            type="button"
-                            disabled={savingAssignment}
-                            onClick={() => void handleSaveAssignment(true)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-text hover:bg-accent-soft-hover disabled:opacity-50"
-                          >
-                            Lưu thành đề mới
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={savingAssignment}
-                          onClick={() => void handleSaveAssignment(true)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-bold text-inverse hover:bg-accent-hover disabled:opacity-50"
-                        >
-                          <Save className="h-3 w-3" />
-                          Lưu đợt chấm
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setSavePanelOpen(false)}
-                        className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-medium text-ink-secondary hover:bg-hover"
-                      >
-                        Hủy
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Mode Toggle: Flexible vs Standard Rubric */}
-              <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-muted p-1">
-                <button
-                  type="button"
-                  onClick={() => setGradingMode("flexible")}
-                  disabled={busyTaskId !== null}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition ${
-                    gradingMode === "flexible"
-                      ? "bg-card text-accent-text shadow-xs"
-                      : "text-ink-secondary hover:text-ink"
-                  }`}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Linh hoạt theo Đề bài
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGradingMode("rubric")}
-                  disabled={busyTaskId !== null}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition ${
-                    gradingMode === "rubric"
-                      ? "bg-card text-accent-text shadow-xs"
-                      : "text-ink-secondary hover:text-ink"
-                  }`}
-                >
-                  Theo Rubric chuẩn
-                </button>
-              </div>
-
-              {gradingMode === "flexible" ? (
-                <div className="space-y-2.5">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-ink-secondary">
-                      Tiêu đề / Tên đề (lưu vào Lịch sử &amp; Excel)
-                    </label>
-                    <input
-                      type="text"
-                      value={assignmentName}
-                      onChange={(e) => setAssignmentName(e.target.value)}
-                      disabled={busyTaskId !== null}
-                      placeholder={`Mặc định: Chấm linh hoạt (Thang ${formatScoreNum(flexibleMaxScore)})`}
-                      className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs focus:border-accent focus:outline-none"
-                    />
-                  </div>
-                  <div className="grid grid-cols-12 gap-2">
-                    <div className="col-span-7">
-                      <label className="block text-[11px] font-semibold text-ink-secondary">
-                        Thang điểm tổng
-                      </label>
-                      <div className="mt-1 flex items-center gap-1">
-                        {FLEX_SCALE_PRESETS.map((sc) => {
-                          const active = Math.abs(flexibleMaxScore - sc) < 1e-6;
-                          return (
-                            <button
-                              key={sc}
-                              type="button"
-                              onClick={() => setFlexibleMaxScore(sc)}
-                              className={`rounded-md border px-2 py-1 text-xs font-semibold transition ${
-                                active
-                                  ? "border-accent bg-accent-soft text-accent-text"
-                                  : "border-line bg-card text-ink-secondary hover:bg-hover"
-                              }`}
-                            >
-                              {sc}
-                            </button>
-                          );
-                        })}
-                        <input
-                          type="number"
-                          min="1"
-                          step="0.5"
-                          value={flexibleMaxScore}
-                          onChange={(e) => {
-                            const val = Number(e.target.value);
-                            if (Number.isFinite(val) && val > 0) {
-                              setFlexibleMaxScore(val);
-                            }
-                          }}
-                          aria-label="Thang điểm tối đa tùy chỉnh"
-                          className="min-w-0 flex-1 rounded-md border border-line px-2 py-1 text-xs font-semibold focus:border-accent focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-span-5">
-                      <label className="block text-[11px] font-semibold text-ink-secondary">
-                        Làm tròn
-                      </label>
-                      <SelectField
-                        value={flexibleRoundingStep}
-                        onChange={setFlexibleRoundingStep}
-                        options={FLEX_ROUNDING_OPTIONS}
-                        size="xs"
-                        className="mt-1 w-full"
-                        ariaLabel="Bước làm tròn điểm"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="text-xs font-semibold text-ink-secondary">
-                        Yêu cầu chấm &amp; Nội dung đề bài
-                      </label>
-                      {extraInstructions.trim() && (
-                        <button
-                          type="button"
-                          onClick={() => setExtraInstructions("")}
-                          className="text-[11px] font-medium text-ink-subtle hover:text-danger-text"
-                        >
-                          Xóa chữ
-                        </button>
-                      )}
-                    </div>
-                    <textarea
-                      rows={4}
-                      value={extraInstructions}
-                      onChange={(e) => setExtraInstructions(e.target.value)}
-                      placeholder="VD: Chấm bài nói Unit 5 theo đề trong ảnh. Trả lời đủ 4 câu hỏi (4đ), phát âm & trôi chảy (3đ), từ vựng & ngữ pháp (3đ). Nói dưới 1 phút trừ 1đ."
-                      className="mt-1 w-full rounded-lg border border-line px-2.5 py-2 text-xs leading-relaxed focus:border-accent focus:outline-none"
-                    />
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {QUICK_REQUIREMENT_CHIPS.map((chip) => (
-                        <button
-                          key={chip.label}
-                          type="button"
-                          onClick={() => appendQuickRequirement(chip.text)}
-                          className="rounded-full border border-line bg-subtle px-2 py-0.5 text-[10px] font-medium text-ink-secondary hover:border-accent-border-strong hover:bg-accent-soft hover:text-accent-text"
-                        >
-                          {chip.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  <div>
-                    <label className="block text-xs font-semibold text-ink-secondary">
-                      Rubric (tiêu chuẩn chấm)
-                    </label>
-                    <SelectField
-                      value={rubricId}
-                      onChange={setRubricId}
-                      options={rubrics.map((r) => ({
-                        value: r.id,
-                        label: r.name,
-                        badge: r.is_builtin ? "Mặc định" : "Tùy chỉnh",
-                      }))}
-                      size="sm"
-                      className="mt-1 w-full"
-                      ariaLabel="Rubric tiêu chuẩn chấm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-ink-secondary">
-                      Yêu cầu bổ sung (tùy chọn)
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={extraInstructions}
-                      onChange={(e) => setExtraInstructions(e.target.value)}
-                      placeholder="VD: chú trọng phát âm; bỏ qua phần chào hỏi..."
-                      className="mt-1 w-full rounded-lg border border-line px-2.5 py-1.5 text-sm focus:border-accent focus:outline-none"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Multimodal Exam / Prompt Images Dropzone */}
-              <div
-                ref={imageDropRef}
-                className={`rounded-xl border border-dashed p-2.5 transition ${
-                  isImageDragging
-                    ? "border-accent bg-accent-soft/40 ring-2 ring-accent/20"
-                    : "border-line bg-subtle/60"
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
-                    <ImagePlus className="h-3.5 w-3.5 text-accent-text" />
-                    Ảnh đề bài / Slide / Tranh ({images.length})
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded bg-card px-1.5 py-0.5 text-[10px] font-medium text-ink-muted ring-1 ring-line">
-                      <ClipboardPaste className="h-2.5 w-2.5" />
-                      Ctrl+V dán
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void handlePickImages()}
-                      disabled={busyTaskId !== null}
-                      className="inline-flex items-center gap-1 rounded-md border border-accent-border bg-card px-2 py-0.5 text-[11px] font-semibold text-accent-text hover:bg-accent-soft disabled:opacity-50"
-                    >
-                      + Chọn ảnh
-                    </button>
-                  </div>
-                </div>
-
-                {images.length === 0 ? (
-                  <p className="mt-1.5 text-[11px] text-ink-muted">
-                    {isImageDragging
-                      ? "Thả ảnh đề bài vào đây..."
-                      : "Tùy chọn: chọn file, kéo thả hoặc bấm Ctrl+V để dán ảnh chụp đề bài / tranh cho AI đối chiếu."}
-                  </p>
-                ) : (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {images.map((img, idx) => (
-                      <div
-                        key={`${img.name}-${idx}`}
-                        className="group relative h-16 w-16 overflow-hidden rounded-lg border border-line bg-card shadow-xs"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setPreviewImage(img)}
-                          className="block h-full w-full"
-                          title={`Xem phóng to: ${img.name}`}
-                        >
-                          <img
-                            src={`data:${img.mime_type};base64,${img.data_base64}`}
-                            alt={img.name}
-                            className="h-full w-full object-cover"
-                          />
-                          <span className="absolute inset-0 flex items-center justify-center bg-overlay opacity-0 transition group-hover:opacity-100">
-                            <ZoomIn className="h-4 w-4 text-inverse" />
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => removeImage(idx)}
-                          disabled={busyTaskId !== null}
-                          className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-media/75 text-inverse hover:bg-danger-hover"
-                          title="Xóa ảnh này"
-                        >
-                          <X className="h-2.5 w-2.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {promptProfiles.length > 0 && (
-                <div>
-                  <label className="block text-xs font-semibold text-ink-secondary">
-                    Cấu hình Prompt
-                  </label>
-                  <SelectField
-                    value={promptProfileId}
-                    onChange={setPromptProfileId}
-                    options={promptProfiles.map((p) => ({
-                      value: p.id,
-                      label: p.name,
-                      badge:
-                        p.id === activePromptProfileId
-                          ? "Mặc định"
-                          : p.strictness === "strict"
-                          ? "Khắt khe"
-                          : p.strictness === "encouraging"
-                          ? "Khuyến khích"
-                          : "Tiêu chuẩn",
-                    }))}
-                    size="sm"
-                    className="mt-1 w-full"
-                    ariaLabel="Chọn cấu hình Prompt"
-                  />
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-xs font-semibold text-ink-secondary">
-                    Loại bài nói
-                  </label>
-                  <SelectField
-                    value={taskType}
-                    onChange={setTaskType}
-                    options={Object.entries(TASK_LABELS).map(([k, label]) => ({
-                      value: k,
-                      label,
-                    }))}
-                    size="sm"
-                    className="mt-1 w-full"
-                    ariaLabel="Loại bài nói"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink-secondary">
-                    Ngôn ngữ nhận xét
-                  </label>
-                  <SelectField
-                    value={feedbackLang}
-                    onChange={setFeedbackLang}
-                    options={Object.entries(LANG_LABELS).map(([k, label]) => ({
-                      value: k,
-                      label,
-                    }))}
-                    size="sm"
-                    className="mt-1 w-full"
-                    ariaLabel="Ngôn ngữ nhận xét"
-                  />
-                </div>
-              </div>
-
-              <div className="rounded-lg border border-line bg-subtle px-2.5 py-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-ink-secondary">
-                    Nơi lưu Excel kết quả (tự nhớ)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleChooseExportDir()}
-                    disabled={busyTaskId !== null}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-line bg-card px-2 py-0.5 text-[11px] font-semibold text-ink-secondary hover:bg-hover disabled:opacity-50"
-                  >
-                    <FolderOpen className="h-3 w-3" />
-                    Chọn nơi lưu...
-                  </button>
-                </div>
-                <div
-                  className="mt-1 truncate text-[11px] text-ink-muted"
-                  title={exportDir}
-                >
-                  <code>{exportDir}</code>
-                </div>
-              </div>
-            </div>
-
-            {/* Drawer Footer */}
-            <div className="border-t border-line-subtle px-5 py-3">
               <button
                 type="button"
-                onClick={() => setConfigDrawerOpen(false)}
-                className="w-full rounded-xl bg-accent px-4 py-2 text-xs font-bold text-inverse hover:bg-accent-hover"
+                onClick={() => setPromptPreviewOpen(false)}
+                className="rounded-lg p-1.5 text-ink-muted hover:bg-hover hover:text-ink"
+                aria-label="Đóng xem trước Prompt"
               >
-                Xong · Quay lại chấm bài
+                <X className="h-4 w-4" />
               </button>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto p-5">
+              {promptPreviewLoading ? (
+                <div className="flex items-center justify-center gap-2 py-12 text-xs font-medium text-ink-muted">
+                  <Loader2 className="h-4 w-4 animate-spin text-accent-text" />
+                  Đang tạo bản xem trước Prompt...
+                </div>
+              ) : promptPreviewErr ? (
+                <Alert tone="danger">{promptPreviewErr}</Alert>
+              ) : promptPreviewData ? (
+                <>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                        System Instruction (Vai trò &amp; Quy tắc chấm)
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        leftIcon={<Copy className="h-3 w-3" />}
+                        onClick={() =>
+                          void handleCopyPromptText(
+                            promptPreviewData.system_instruction,
+                            "System Instruction"
+                          )
+                        }
+                      >
+                        Sao chép
+                      </Button>
+                    </div>
+                    <pre className="max-h-56 overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-subtle p-3 font-mono text-xs leading-relaxed text-ink-secondary">
+                      {promptPreviewData.system_instruction}
+                    </pre>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                        User Prompt (Đề bài &amp; Yêu cầu cụ thể)
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        leftIcon={<Copy className="h-3 w-3" />}
+                        onClick={() =>
+                          void handleCopyPromptText(
+                            promptPreviewData.user_prompt,
+                            "User Prompt"
+                          )
+                        }
+                      >
+                        Sao chép
+                      </Button>
+                    </div>
+                    <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-subtle p-3 font-mono text-xs leading-relaxed text-ink-secondary">
+                      {promptPreviewData.user_prompt}
+                    </pre>
+                  </div>
+                </>
+              ) : null}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle px-5 py-3">
+              {promptPreviewData ? (
+                <Button
+                  variant="soft"
+                  size="xs"
+                  leftIcon={<Copy className="h-3.5 w-3.5" />}
+                  onClick={() =>
+                    void handleCopyPromptText(
+                      `=== SYSTEM INSTRUCTION ===\n${promptPreviewData.system_instruction}\n\n=== USER PROMPT ===\n${promptPreviewData.user_prompt}`,
+                      "toàn bộ Prompt"
+                    )
+                  }
+                >
+                  Sao chép toàn bộ Prompt
+                </Button>
+              ) : (
+                <span />
+              )}
+              <Button
+                variant="secondary"
+                size="xs"
+                onClick={() => setPromptPreviewOpen(false)}
+              >
+                Đóng
+              </Button>
             </div>
           </div>
         </div>
