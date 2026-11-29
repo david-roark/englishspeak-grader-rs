@@ -18,6 +18,7 @@ import type {
   PromptParts,
   PromptProfile,
   Rubric,
+  StudentAssessment,
   TranscriptResult,
 } from "./types";
 
@@ -201,6 +202,17 @@ export const api = {
       outDirOverride: params.outDirOverride || null,
       outPathOverride: params.outPathOverride || null,
     }),
+
+  analyzeStudentDeeply: (req: {
+    task_id: string;
+    api_key?: string;
+    video_path?: string | null;
+    model: string;
+    media_resolution: string;
+    feedback_lang: string;
+    student: StudentAssessment;
+    user_request: string;
+  }) => invoke<string>("analyze_student_deeply_cmd", { req }),
 
   probeMediaDuration: (path: string) =>
     invoke<number | null>("probe_media_duration", { path }),

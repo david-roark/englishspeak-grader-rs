@@ -837,6 +837,34 @@ pub fn format_result_markdown(result: &AssessmentResult) -> String {
         push_block("Gợi ý cải thiện", &s.improvement_suggestions);
         push_block("Hướng luyện tập", &s.practice_directions);
 
+        if !s.sentence_upgrades.is_empty() {
+            lines.push("**Sửa câu & Nâng cấp diễn đạt:**".to_string());
+            for up in &s.sentence_upgrades {
+                lines.push(format!(
+                    "- \"{}\" → \"{}\" _({})_",
+                    up.original, up.improved, up.explanation
+                ));
+            }
+            lines.push(String::new());
+        }
+
+        if !s.pronunciation_notes.is_empty() {
+            lines.push("**Ghi chú phát âm:**".to_string());
+            for pn in &s.pronunciation_notes {
+                lines.push(format!(
+                    "- **{}**: {} → _{}_",
+                    pn.word_or_phrase, pn.issue, pn.tip
+                ));
+            }
+            lines.push(String::new());
+        }
+
+        if !s.coach_summary.trim().is_empty() {
+            lines.push("**Nhận xét tổng hợp của gia sư:**".to_string());
+            lines.push(s.coach_summary.trim().to_string());
+            lines.push(String::new());
+        }
+
         if !s.evidence.is_empty() {
             lines.push("**Dẫn chứng trong video:**".to_string());
             for ev in &s.evidence {

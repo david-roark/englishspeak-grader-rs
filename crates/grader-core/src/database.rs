@@ -12,7 +12,10 @@ use crate::rubrics::{
     default_assignment_mode, default_assignment_task_type, default_scoring_mode, default_weight,
     AssignmentImage, Criterion, CriterionLevel, GradingAssignment, Rubric,
 };
-use crate::schemas::{AssessmentResult, CriterionScore, Evidence, StudentAssessment};
+use crate::schemas::{
+    AssessmentResult, CriterionScore, Evidence, PronunciationNote, SentenceUpgrade,
+    StudentAssessment,
+};
 
 /// Dữ liệu đầu vào khi lưu một lần chấm điểm mới.
 #[derive(Debug, Clone)]
@@ -246,6 +249,7 @@ impl Database {
 
         ensure_rubric_columns(&conn)?;
         ensure_prompt_profile_columns(&conn)?;
+        ensure_student_assessment_columns(&conn)?;
 
         let tx = conn.transaction()?;
         let now = now_iso();
@@ -824,8 +828,9 @@ impl Database {
                 "INSERT INTO student_assessments (
                     assessment_id, sort_order, student_name, original_ai_name,
                     name_confident, total_score, max_total_score, overall_level,
-                    strengths_json, weaknesses_json, suggestions_json, practice_json
-                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+                    strengths_json, weaknesses_json, suggestions_json, practice_json,
+                    sentence_upgrades_json, pronunciation_notes_json, coach_summary
+                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
                 params![
                     assessment_id,
                     s_idx as i64,
@@ -839,6 +844,9 @@ impl Database {
                     serde_json::to_string(&s.weaknesses)?,
                     serde_json::to_string(&s.improvement_suggestions)?,
                     serde_json::to_string(&s.practice_directions)?,
+                    serde_json::to_string(&s.sentence_upgrades)?,
+                    serde_json::to_string(&s.pronunciation_notes)?,
+                    s.coach_summary,
                 ],
             )?;
             let student_id = tx.last_insert_rowid();
@@ -1000,7 +1008,8 @@ impl Database {
         let mut s_stmt = conn.prepare(
             "SELECT id, student_name, original_ai_name, name_confident,
                     total_score, max_total_score, overall_level,
-                    strengths_json, weaknesses_json, suggestions_json, practice_json
+                    strengths_json, weaknesses_json, suggestions_json, practice_json,
+                    sentence_upgrades_json, pronunciation_notes_json, coach_summary
              FROM student_assessments
              WHERE assessment_id = ?1
              ORDER BY sort_order ASC, id ASC",
@@ -1019,6 +1028,9 @@ impl Database {
                 row.get::<_, String>(8)?,
                 row.get::<_, String>(9)?,
                 row.get::<_, String>(10)?,
+                row.get::<_, String>(11)?,
+                row.get::<_, String>(12)?,
+                row.get::<_, String>(13)?,
             ))
         })?;
 
@@ -1036,6 +1048,9 @@ impl Database {
                 weaknesses_json,
                 suggestions_json,
                 practice_json,
+                sentence_upgrades_json,
+                pronunciation_notes_json,
+                coach_summary,
             ) = s_row?;
 
             let criteria = load_criterion_scores(&conn, sid)?;
@@ -1056,6 +1071,15 @@ impl Database {
                     improvement_suggestions: serde_json::from_str(&suggestions_json)?,
                     practice_directions: serde_json::from_str(&practice_json)?,
                     evidence,
+                    sentence_upgrades: serde_json::from_str::<Vec<SentenceUpgrade>>(
+                        &sentence_upgrades_json,
+                    )
+                    .unwrap_or_default(),
+                    pronunciation_notes: serde_json::from_str::<Vec<PronunciationNote>>(
+                        &pronunciation_notes_json,
+                    )
+                    .unwrap_or_default(),
+                    coach_summary,
                 },
             });
         }
@@ -1300,6 +1324,32 @@ fn ensure_prompt_profile_columns(conn: &Connection) -> Result<()> {
     if !cols.iter().any(|c| c == "strictness") {
         conn.execute(
             "ALTER TABLE prompt_profiles ADD COLUMN strictness TEXT NOT NULL DEFAULT 'standard'",
+            [],
+        )?;
+    }
+    Ok(())
+}
+
+fn ensure_student_assessment_columns(conn: &Connection) -> Result<()> {
+    let mut stmt = conn.prepare("PRAGMA table_info(student_assessments)")?;
+    let cols: Vec<String> = stmt
+        .query_map([], |row| row.get::<_, String>(1))?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    if !cols.iter().any(|c| c == "sentence_upgrades_json") {
+        conn.execute(
+            "ALTER TABLE student_assessments ADD COLUMN sentence_upgrades_json TEXT NOT NULL DEFAULT '[]'",
+            [],
+        )?;
+    }
+    if !cols.iter().any(|c| c == "pronunciation_notes_json") {
+        conn.execute(
+            "ALTER TABLE student_assessments ADD COLUMN pronunciation_notes_json TEXT NOT NULL DEFAULT '[]'",
+            [],
+        )?;
+    }
+    if !cols.iter().any(|c| c == "coach_summary") {
+        conn.execute(
+            "ALTER TABLE student_assessments ADD COLUMN coach_summary TEXT NOT NULL DEFAULT ''",
             [],
         )?;
     }

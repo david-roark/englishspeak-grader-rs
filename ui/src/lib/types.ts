@@ -38,6 +38,18 @@ export interface Evidence {
   note: string;
 }
 
+export interface SentenceUpgrade {
+  original: string;
+  improved: string;
+  explanation: string;
+}
+
+export interface PronunciationNote {
+  word_or_phrase: string;
+  issue: string;
+  tip: string;
+}
+
 export interface StudentAssessment {
   student_name: string;
   name_confident: boolean;
@@ -50,6 +62,9 @@ export interface StudentAssessment {
   improvement_suggestions: string[];
   practice_directions: string[];
   evidence: Evidence[];
+  sentence_upgrades?: SentenceUpgrade[];
+  pronunciation_notes?: PronunciationNote[];
+  coach_summary?: string;
 }
 
 export interface StudentRecord {

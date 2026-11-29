@@ -26,6 +26,28 @@ pub struct Evidence {
     pub note: String,
 }
 
+/// Gợi ý sửa câu / nâng cấp diễn đạt từ câu nói thực tế của học sinh.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, PartialEq)]
+pub struct SentenceUpgrade {
+    /// Câu hoặc cụm từ gốc học sinh đã nói (hoặc phần diễn đạt còn lúng túng/sai).
+    pub original: String,
+    /// Phiên bản câu sửa chuẩn ngữ pháp, tự nhiên hoặc nâng band điểm hơn.
+    pub improved: String,
+    /// Giải thích ngắn gọn vì sao sửa như vậy và điểm cần ghi nhớ.
+    pub explanation: String,
+}
+
+/// Ghi chú lỗi phát âm / trọng âm / ngữ điệu cần luyện thêm.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, PartialEq)]
+pub struct PronunciationNote {
+    /// Từ hoặc cụm từ học sinh phát âm chưa chuẩn hoặc thiếu âm cuối/trọng âm.
+    pub word_or_phrase: String,
+    /// Mô tả ngắn lỗi phát âm gặp phải.
+    pub issue: String,
+    /// Mẹo sửa nhanh (cách đặt khẩu hình, trọng âm, phiên âm gợi ý).
+    pub tip: String,
+}
+
 /// Kết quả đánh giá cho MỘT học sinh.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, PartialEq)]
 pub struct StudentAssessment {
@@ -53,6 +75,15 @@ pub struct StudentAssessment {
     /// Các dẫn chứng kèm timestamp minh hoạ cho nhận xét.
     #[serde(default)]
     pub evidence: Vec<Evidence>,
+    /// Danh sách câu nói gốc của học sinh kèm phiên bản sửa/nâng cấp chuẩn hơn.
+    #[serde(default)]
+    pub sentence_upgrades: Vec<SentenceUpgrade>,
+    /// Danh sách từ/cụm từ cần sửa phát âm, trọng âm hoặc ngữ điệu.
+    #[serde(default)]
+    pub pronunciation_notes: Vec<PronunciationNote>,
+    /// Nhận xét tổng hợp liền mạch kiểu gia sư 1-1 (khích lệ, chỉ rõ trọng tâm cần cải thiện, sẵn sàng gửi cho học sinh/phụ huynh).
+    #[serde(default)]
+    pub coach_summary: String,
 }
 
 /// Kết quả chấm cho toàn bộ video (có thể gồm nhiều học sinh).

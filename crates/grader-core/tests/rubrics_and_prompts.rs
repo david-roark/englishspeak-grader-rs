@@ -52,6 +52,9 @@ fn sample_result() -> AssessmentResult {
                     quote: "I really enjoy reading novels.".into(),
                     note: "Ngữ điệu tự nhiên".into(),
                 }],
+                sentence_upgrades: vec![],
+                pronunciation_notes: vec![],
+                coach_summary: String::new(),
             },
             StudentAssessment {
                 student_name: "Học sinh 2".into(),
@@ -70,6 +73,9 @@ fn sample_result() -> AssessmentResult {
                 improvement_suggestions: vec!["Luyện nói theo dàn ý".into()],
                 practice_directions: vec!["Ghi âm 2 phút mỗi ngày".into()],
                 evidence: vec![],
+                sentence_upgrades: vec![],
+                pronunciation_notes: vec![],
+                coach_summary: String::new(),
             },
         ],
     }
@@ -302,6 +308,9 @@ fn test_flexible_rubric_scoring_normalization_and_prompt() {
                 improvement_suggestions: vec![],
                 practice_directions: vec![],
                 evidence: vec![],
+                sentence_upgrades: vec![],
+                pronunciation_notes: vec![],
+                coach_summary: String::new(),
             },
             StudentAssessment {
                 student_name: "Bình".into(),
@@ -315,6 +324,9 @@ fn test_flexible_rubric_scoring_normalization_and_prompt() {
                 improvement_suggestions: vec![],
                 practice_directions: vec![],
                 evidence: vec![],
+                sentence_upgrades: vec![],
+                pronunciation_notes: vec![],
+                coach_summary: String::new(),
             },
         ],
     };

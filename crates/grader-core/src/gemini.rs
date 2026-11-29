@@ -725,12 +725,61 @@ impl GeminiClient {
         Ok(parsed)
     }
 
-    async fn generate_json_content<T: serde::de::DeserializeOwned>(
+    /// Gửi yêu cầu phân tích tự do (Markdown) không ép JSON schema cho một học sinh.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn generate_freeform_feedback(
+        &self,
+        uploaded: Option<&UploadedFile>,
+        model: &str,
+        system_instruction: &str,
+        user_prompt: &str,
+        media_resolution: MediaResolution,
+        temperature: f32,
+        cancel: Option<&CancellationToken>,
+    ) -> Result<String> {
+        check_cancelled(cancel)?;
+        let mut parts = Vec::new();
+        if let Some(u) = uploaded {
+            parts.push(json!({
+                "fileData": {
+                    "fileUri": u.uri,
+                    "mimeType": u.mime_type
+                }
+            }));
+        }
+        parts.push(json!({ "text": user_prompt }));
+
+        let temp = if temperature.is_finite() {
+            temperature.clamp(0.0, 1.0)
+        } else {
+            0.45
+        };
+
+        let mut body = json!({
+            "contents": [{
+                "role": "user",
+                "parts": parts
+            }],
+            "generationConfig": {
+                "temperature": temp,
+                "mediaResolution": media_resolution.as_api_str()
+            }
+        });
+        if !system_instruction.trim().is_empty() {
+            body["systemInstruction"] = json!({
+                "parts": [{ "text": system_instruction }]
+            });
+        }
+
+        self.generate_raw_text_content(model, body, cancel).await
+    }
+
+    async fn generate_raw_text_content(
         &self,
         model: &str,
         body: Value,
         cancel: Option<&CancellationToken>,
-    ) -> Result<T> {
+    ) -> Result<String> {
         let model_id = model.strip_prefix("models/").unwrap_or(model);
         let url = format!(
             "{}/v1beta/models/{}:generateContent?key={}",
@@ -774,7 +823,16 @@ impl GeminiClient {
                 "Gemini không trả về kết quả. Thử lại hoặc đổi model.".into(),
             ));
         }
+        Ok(text)
+    }
 
+    async fn generate_json_content<T: serde::de::DeserializeOwned>(
+        &self,
+        model: &str,
+        body: Value,
+        cancel: Option<&CancellationToken>,
+    ) -> Result<T> {
+        let text = self.generate_raw_text_content(model, body, cancel).await?;
         let cleaned = strip_json_fence(text.trim());
         serde_json::from_str::<T>(cleaned).map_err(|e| {
             let preview: String = cleaned.chars().take(500).collect();

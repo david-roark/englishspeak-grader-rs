@@ -92,6 +92,18 @@ pub struct GradeResponse {
     pub reused_upload_cache: bool,
 }
 
+#[derive(Debug, Clone, Deserialize)]
+pub struct AnalyzeStudentDeeplyRequest {
+    pub task_id: String,
+    pub api_key: Option<String>,
+    pub video_path: Option<String>,
+    pub model: String,
+    pub media_resolution: String,
+    pub feedback_lang: String,
+    pub student: grader_core::StudentAssessment,
+    pub user_request: String,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct MediaOutput {
     pub output_path: String,
@@ -633,6 +645,111 @@ fn build_media_output(
         size_bytes,
         size_mb: size_bytes as f64 / (1024.0 * 1024.0),
         orig_size_mb,
+    }
+}
+
+#[tauri::command]
+pub async fn analyze_student_deeply_cmd(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    req: AnalyzeStudentDeeplyRequest,
+) -> Result<String, String> {
+    if req.user_request.trim().is_empty() {
+        return Err("Vui lòng nhập yêu cầu hoặc chọn mẫu phân tích cho AI.".into());
+    }
+
+    let key = state.resolve_api_key(req.api_key.as_deref());
+    let client = GeminiClient::new(&key).map_err(|e| e.to_string())?;
+    let cancel = state.register_task(&req.task_id).await;
+
+    let uploaded = if let Some(raw_path) = req
+        .video_path
+        .as_deref()
+        .map(str::trim)
+        .filter(|p| !p.is_empty())
+    {
+        let p = PathBuf::from(raw_path);
+        if p.is_file() {
+            match client
+                .get_or_upload(
+                    &p,
+                    &state.upload_cache,
+                    Duration::from_secs(2),
+                    Duration::from_secs(600),
+                    |prog| {
+                        let mapped = prog.percent.map(|v| (v * 0.4).min(40.0));
+                        emit_progress(&app, &req.task_id, prog.stage, mapped);
+                    },
+                    Some(&cancel),
+                )
+                .await
+            {
+                Ok((u, _)) => Some(u),
+                Err(e) => {
+                    state.finish_task(&req.task_id).await;
+                    return Err(e.to_string());
+                }
+            }
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
+    emit_progress(
+        &app,
+        &req.task_id,
+        "Gemini đang phân tích chuyên sâu...",
+        Some(70.0),
+    );
+
+    let lang_note = match req.feedback_lang.as_str() {
+        "en" => "Write the entire response in natural, encouraging English.",
+        "bilingual" => "Write the response bilingually (Vietnamese first, key English expressions/examples in parentheses or quotes).",
+        _ => "Viết toàn bộ phản hồi bằng tiếng Việt tự nhiên, rõ ràng, kèm ví dụ tiếng Anh minh họa.",
+    };
+
+    let system_instruction = format!(
+        "Bạn là một chuyên gia huấn luyện kỹ năng nói tiếng Anh (Speaking Coach) tận tâm.\n\
+        Giáo viên đã chấm xong bài của học sinh và muốn bạn phân tích sâu hơn hoặc soạn tài liệu hỗ trợ theo yêu cầu riêng.\n\
+        {lang_note}\n\
+        Trình bày bằng Markdown gọn đẹp, dễ đọc (dùng tiêu đề ngắn, gạch đầu dòng, in đậm từ khóa), đi thẳng vào trọng tâm thực tế."
+    );
+
+    let student_json =
+        serde_json::to_string_pretty(&req.student).unwrap_or_else(|_| "{}".to_string());
+    let user_prompt = format!(
+        "Dưới đây là kết quả chấm bài hiện tại của học sinh **{}** (Tổng điểm: {}/{} — {}):\n```json\n{}\n```\n\n\
+        YÊU CẦU CỦA GIÁO VIÊN:\n{}",
+        req.student.student_name,
+        req.student.total_score,
+        req.student.max_total_score,
+        req.student.overall_level,
+        student_json,
+        req.user_request.trim()
+    );
+
+    let media_res = MediaResolution::from_str_lossy(&req.media_resolution);
+    let res = client
+        .generate_freeform_feedback(
+            uploaded.as_ref(),
+            &req.model,
+            &system_instruction,
+            &user_prompt,
+            media_res,
+            0.45,
+            Some(&cancel),
+        )
+        .await;
+
+    state.finish_task(&req.task_id).await;
+    match res {
+        Ok(text) => {
+            emit_progress(&app, &req.task_id, "Hoàn tất phân tích.", Some(100.0));
+            Ok(text)
+        }
+        Err(e) => Err(e.to_string()),
     }
 }
 

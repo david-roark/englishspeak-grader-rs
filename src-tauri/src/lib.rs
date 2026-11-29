@@ -45,6 +45,7 @@ pub fn run() {
             commands::fetch_models,
             commands::cancel_task,
             commands::grade_video_cmd,
+            commands::analyze_student_deeply_cmd,
             commands::probe_media_duration,
             commands::compress_video_cmd,
             commands::extract_mp3_cmd,

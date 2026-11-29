@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   AlertCircle,
+  ArrowRight,
   Check,
   CheckCircle2,
   Compass,
@@ -10,12 +11,17 @@ import {
   FileSpreadsheet,
   FolderOpen,
   Lightbulb,
+  Loader2,
+  MessageSquarePlus,
+  Mic,
   Play,
   Sparkles,
   TrendingUp,
   UserCheck,
+  Wand2,
 } from "lucide-react";
 import { api } from "../lib/api";
+import { MarkdownContent } from "./MarkdownContent";
 import type {
   AssessmentDetail,
   CriterionScore,
@@ -61,6 +67,21 @@ function formatStudentPlainText(record: StudentRecord): string {
         lines.push(`• ${it}`);
       }
     }
+  }
+  if (s.sentence_upgrades && s.sentence_upgrades.length > 0) {
+    lines.push("", "Sửa câu & Nâng cấp diễn đạt:");
+    for (const up of s.sentence_upgrades) {
+      lines.push(`• "${up.original}" -> "${up.improved}" (${up.explanation})`);
+    }
+  }
+  if (s.pronunciation_notes && s.pronunciation_notes.length > 0) {
+    lines.push("", "Ghi chú phát âm:");
+    for (const pn of s.pronunciation_notes) {
+      lines.push(`• ${pn.word_or_phrase}: ${pn.issue} -> ${pn.tip}`);
+    }
+  }
+  if (s.coach_summary?.trim()) {
+    lines.push("", "Nhận xét tổng hợp của gia sư:", s.coach_summary.trim());
   }
   return lines.join("\n");
 }
@@ -113,12 +134,20 @@ function StudentCard({
   index,
   record,
   assessmentId,
+  videoPath,
+  model,
+  mediaResolution,
+  feedbackLang,
   onRenamed,
   onSeekVideo,
 }: {
   index: number;
   record: StudentRecord;
   assessmentId: number;
+  videoPath: string | null;
+  model: string;
+  mediaResolution: string;
+  feedbackLang: string;
   onRenamed: (updated: AssessmentDetail) => void;
   onSeekVideo?: (timestamp: string) => void;
 }) {
@@ -132,6 +161,66 @@ function StudentCard({
   const [editingEval, setEditingEval] = useState(false);
   const [savingEval, setSavingEval] = useState(false);
   const [copiedEval, setCopiedEval] = useState(false);
+  const [copiedCoach, setCopiedCoach] = useState(false);
+
+  // Lớp 2: Phân tích mở rộng tự do (Markdown)
+  const [deepOpen, setDeepOpen] = useState(false);
+  const [deepPrompt, setDeepPrompt] = useState("");
+  const [deepLoading, setDeepLoading] = useState(false);
+  const [deepResult, setDeepResult] = useState("");
+  const [deepErr, setDeepErr] = useState("");
+  const [copiedDeep, setCopiedDeep] = useState(false);
+
+  const DEEP_PRESETS = [
+    {
+      label: "Soạn nhận xét gửi phụ huynh",
+      prompt:
+        "Hãy viết một đoạn nhận xét thân thiện, tinh tế và mang tính khích lệ (khoảng 120–180 chữ) để giáo viên gửi thẳng cho phụ huynh về bài nói này, nêu rõ điểm tốt và 1–2 hướng cần đồng hành luyện thêm ở nhà.",
+    },
+    {
+      label: "Lộ trình luyện nói 7 ngày",
+      prompt:
+        "Dựa trên các lỗi thực tế trong bài nói, hãy lập kế hoạch luyện nói 7 ngày (mỗi ngày 10–15 phút) với bài tập cụ thể giúp học sinh khắc phục điểm yếu nhanh nhất.",
+    },
+    {
+      label: "Phân tích sâu phát âm & ngữ điệu",
+      prompt:
+        "Hãy nghe kỹ lại và phân tích chuyên sâu về phát âm (âm cuối, nguyên âm/phụ âm dễ nhầm), trọng âm từ, nối âm và ngữ điệu câu của học sinh, kèm ví dụ luyện đọc.",
+    },
+    {
+      label: "Bài tập sửa lỗi ngữ pháp & từ vựng",
+      prompt:
+        "Tổng hợp các lỗi ngữ pháp và cách dùng từ chưa tự nhiên của học sinh, giải thích ngắn gọn và tạo 5 câu luyện tập/biến đổi câu để học sinh tự sửa.",
+    },
+  ];
+
+  async function handleRunDeepAnalysis(customPrompt?: string) {
+    const query = (customPrompt ?? deepPrompt).trim();
+    if (!query) {
+      setDeepErr("Vui lòng nhập yêu cầu hoặc chọn một mẫu phân tích bên trên.");
+      return;
+    }
+    setDeepOpen(true);
+    setDeepPrompt(query);
+    setDeepErr("");
+    setDeepLoading(true);
+    try {
+      const text = await api.analyzeStudentDeeply({
+        task_id: `deep_${Date.now()}_${record.id}`,
+        video_path: videoPath,
+        model: model || "gemini-flash-lite-latest",
+        media_resolution: mediaResolution || "medium",
+        feedback_lang: feedbackLang || "vi",
+        student: s,
+        user_request: query,
+      });
+      setDeepResult(text);
+    } catch (e) {
+      setDeepErr(String(e));
+    } finally {
+      setDeepLoading(false);
+    }
+  }
 
   useEffect(() => {
     if (!editingEval || savingEval) return;
@@ -602,6 +691,209 @@ function StudentCard({
           </ul>
         </div>
       )}
+
+      {/* Lớp 1: Sửa câu & Nâng cấp diễn đạt */}
+      {s.sentence_upgrades && s.sentence_upgrades.length > 0 && (
+        <div className="mt-4 rounded-xl border border-accent-border/60 bg-accent-soft/30 p-4">
+          <h4 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent-text">
+            <Wand2 className="h-3.5 w-3.5" />
+            Sửa câu & Nâng cấp diễn đạt ({s.sentence_upgrades.length})
+          </h4>
+          <div className="mt-2.5 space-y-2.5">
+            {s.sentence_upgrades.map((up, i) => (
+              <div
+                key={i}
+                className="rounded-lg border border-line-subtle bg-card/85 p-3 text-xs leading-relaxed"
+              >
+                <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-2">
+                  <span className="text-danger-text line-through decoration-danger-border/80">
+                    “{up.original}”
+                  </span>
+                  <ArrowRight className="hidden h-3.5 w-3.5 shrink-0 text-ink-muted sm:inline" />
+                  <span className="font-semibold text-success-text">
+                    “{up.improved}”
+                  </span>
+                </div>
+                {up.explanation.trim() && (
+                  <p className="mt-1 text-ink-secondary">
+                    <span className="font-medium text-ink">Lý do: </span>
+                    {up.explanation}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Lớp 1: Ghi chú phát âm */}
+      {s.pronunciation_notes && s.pronunciation_notes.length > 0 && (
+        <div className="mt-4 rounded-xl border border-warning-border/60 bg-warning-soft/30 p-4">
+          <h4 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-warning-text">
+            <Mic className="h-3.5 w-3.5" />
+            Ghi chú phát âm & Trọng âm ({s.pronunciation_notes.length})
+          </h4>
+          <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+            {s.pronunciation_notes.map((pn, i) => (
+              <div
+                key={i}
+                className="rounded-lg border border-line-subtle bg-card/85 p-2.5 text-xs leading-relaxed"
+              >
+                <div className="font-bold text-ink">{pn.word_or_phrase}</div>
+                <div className="mt-0.5 text-ink-secondary">{pn.issue}</div>
+                {pn.tip.trim() && (
+                  <div className="mt-1 font-medium text-accent-text">
+                    Mẹo sửa: {pn.tip}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Lớp 1: Nhận xét tổng hợp của gia sư */}
+      {s.coach_summary && s.coach_summary.trim() && (
+        <div className="mt-4 rounded-xl border border-success-border/60 bg-success-soft/30 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-success-text">
+              <Sparkles className="h-3.5 w-3.5" />
+              Nhận xét tổng hợp (gửi HS / Phụ huynh)
+            </h4>
+            <Button
+              variant="secondary"
+              size="xs"
+              leftIcon={
+                copiedCoach ? (
+                  <Check className="h-3 w-3 text-success-text" />
+                ) : (
+                  <Copy className="h-3 w-3" />
+                )
+              }
+              onClick={() => {
+                void navigator.clipboard
+                  .writeText(s.coach_summary?.trim() || "")
+                  .then(() => {
+                    setCopiedCoach(true);
+                    toast.success("Đã sao chép lời nhận xét tổng hợp.");
+                    setTimeout(() => setCopiedCoach(false), 2000);
+                  })
+                  .catch(() =>
+                    toast.error("Không thể sao chép vào clipboard.")
+                  );
+              }}
+            >
+              {copiedCoach ? "Đã chép" : "Chép lời nhận xét"}
+            </Button>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-ink">
+            {s.coach_summary}
+          </p>
+        </div>
+      )}
+
+      {/* Lớp 2: Phân tích mở rộng tự do theo yêu cầu giáo viên */}
+      <div className="mt-4 rounded-xl border border-line bg-subtle/40 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <MessageSquarePlus className="h-4 w-4 text-accent-text" />
+            <span className="text-xs font-bold text-ink">
+              Hỏi sâu AI / Phân tích mở rộng (không giới hạn khuôn mẫu)
+            </span>
+          </div>
+          <Button
+            variant="secondary"
+            size="xs"
+            onClick={() => setDeepOpen((v) => !v)}
+          >
+            {deepOpen ? "Thu gọn" : "Mở phân tích thêm"}
+          </Button>
+        </div>
+
+        {deepOpen && (
+          <div className="mt-3 space-y-3 border-t border-line-subtle pt-3">
+            <div className="flex flex-wrap gap-1.5">
+              {DEEP_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  disabled={deepLoading}
+                  onClick={() => void handleRunDeepAnalysis(preset.prompt)}
+                  className="rounded-full border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink-secondary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent-text disabled:opacity-50"
+                >
+                  + {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <textarea
+                rows={2}
+                value={deepPrompt}
+                onChange={(e) => setDeepPrompt(e.target.value)}
+                placeholder="Nhập bất kỳ yêu cầu nào cho học sinh này (VD: Soạn nhận xét gửi phụ huynh, lập lộ trình luyện 7 ngày, gợi ý bài tập sửa lỗi thì quá khứ...)"
+                className="esg-input w-full flex-1 px-3 py-2 text-xs leading-relaxed"
+              />
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={deepLoading}
+                leftIcon={
+                  deepLoading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5" />
+                  )
+                }
+                onClick={() => void handleRunDeepAnalysis()}
+                className="shrink-0 self-end sm:self-stretch"
+              >
+                {deepLoading ? "Đang phân tích..." : "Phân tích ngay"}
+              </Button>
+            </div>
+
+            {deepErr && (
+              <p className="text-xs font-medium text-danger-text">{deepErr}</p>
+            )}
+
+            {deepResult && (
+              <div className="rounded-xl border border-line bg-card p-3.5">
+                <div className="mb-2 flex items-center justify-between gap-2 border-b border-line-subtle pb-2">
+                  <span className="text-xs font-bold text-accent-text">
+                    Kết quả phân tích mở rộng
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    leftIcon={
+                      copiedDeep ? (
+                        <Check className="h-3 w-3 text-success-text" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )
+                    }
+                    onClick={() => {
+                      void navigator.clipboard
+                        .writeText(deepResult)
+                        .then(() => {
+                          setCopiedDeep(true);
+                          toast.success("Đã sao chép kết quả phân tích.");
+                          setTimeout(() => setCopiedDeep(false), 2000);
+                        })
+                        .catch(() =>
+                          toast.error("Không thể sao chép vào clipboard.")
+                        );
+                    }}
+                  >
+                    {copiedDeep ? "Đã chép" : "Sao chép"}
+                  </Button>
+                </div>
+                <MarkdownContent content={deepResult} />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </Card>
   );
 }
@@ -821,6 +1113,10 @@ export function ResultView({
           index={idx}
           record={rec}
           assessmentId={detail.id}
+          videoPath={detail.video_path}
+          model={detail.model}
+          mediaResolution={detail.media_resolution}
+          feedbackLang={detail.feedback_lang}
           onRenamed={(updated) => onDetailUpdated?.(updated)}
           onSeekVideo={onSeekVideo}
         />

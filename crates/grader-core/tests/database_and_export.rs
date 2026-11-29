@@ -36,6 +36,9 @@ fn sample_result() -> AssessmentResult {
                     quote: "My hobby is reading.".into(),
                     note: "Rõ ràng".into(),
                 }],
+                sentence_upgrades: vec![],
+                pronunciation_notes: vec![],
+                coach_summary: String::new(),
             },
             StudentAssessment {
                 student_name: "Học sinh 2".into(),
@@ -54,6 +57,9 @@ fn sample_result() -> AssessmentResult {
                 improvement_suggestions: vec!["Luyện nói chậm".into()],
                 practice_directions: vec!["Ghi âm".into()],
                 evidence: vec![],
+                sentence_upgrades: vec![],
+                pronunciation_notes: vec![],
+                coach_summary: String::new(),
             },
         ],
     }
