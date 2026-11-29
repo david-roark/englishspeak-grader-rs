@@ -395,7 +395,7 @@ export function RubricsPage({
       <div className="grid items-start gap-4 md:grid-cols-12">
         {/* Left: Full-height Rubric List */}
         <div className="md:sticky md:top-4 md:col-span-5 xl:col-span-4">
-          <div className="rounded-xl border border-line bg-card p-3.5 shadow-xs">
+          <div className="esg-card p-3.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-ink">
                 Danh sách Rubric ({rubrics.length})
@@ -456,7 +456,7 @@ export function RubricsPage({
                               {r.name}
                             </span>
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                 r.is_builtin
                                   ? "bg-muted text-ink-secondary"
                                   : "bg-accent-soft-hover text-accent-text"
@@ -523,7 +523,7 @@ export function RubricsPage({
         {/* Right: Detail View OR Create/Edit Form */}
         <div className="md:col-span-7 xl:col-span-8">
           {rightMode === "detail" && selected ? (
-            <div className="rounded-xl border border-line bg-card p-5 shadow-xs">
+            <div className="esg-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle pb-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -606,7 +606,7 @@ export function RubricsPage({
                   return (
                     <div
                       key={i}
-                      className="rounded-xl border border-line-subtle bg-subtle/70 p-3.5"
+                      className="rounded-xl bg-subtle/75 p-3.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -665,7 +665,7 @@ export function RubricsPage({
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-line bg-card p-4 shadow-xs">
+            <div className="esg-card p-4">
               <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line-subtle pb-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -675,7 +675,7 @@ export function RubricsPage({
                         : "Tạo Rubric mới"}
                     </h2>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         editingOriginalId
                           ? "bg-accent-soft-hover text-accent-text"
                           : "bg-success-soft text-success-text"
@@ -788,7 +788,7 @@ export function RubricsPage({
             </div>
 
             {/* Scoring Mode & Scale Configuration */}
-            <div className="mt-4 rounded-xl border border-line bg-subtle/60 p-3">
+            <div className="mt-4 rounded-xl bg-subtle/70 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wide text-ink-secondary">
                   Cách tính điểm tổng &amp; Làm tròn
@@ -887,7 +887,7 @@ export function RubricsPage({
                   return (
                     <div
                       key={idx}
-                      className="rounded-xl border border-line bg-subtle/70 p-2.5"
+                      className="rounded-xl bg-subtle/75 p-3"
                     >
                       <div className="grid grid-cols-12 items-center gap-2">
                         <div className="col-span-12 flex items-center gap-1.5 sm:col-span-4">
@@ -1042,7 +1042,7 @@ export function RubricsPage({
 
                       {/* Expanded Level Descriptors */}
                       {isExpanded && (
-                        <div className="mt-2 space-y-1.5 rounded-lg border border-line bg-card p-2.5 ml-6">
+                        <div className="mt-2 ml-6 space-y-1.5 rounded-lg bg-card p-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-[11px] font-semibold text-ink-secondary">
                               Mô tả chi tiết từng mức điểm (giúp AI chấm sát tiêu chuẩn lớp)

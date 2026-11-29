@@ -276,7 +276,7 @@ export function AssignmentsPage({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left Master List */}
-        <div className="space-y-3 rounded-xl border border-line bg-card p-4 shadow-xs lg:col-span-4">
+        <div className="esg-card space-y-3 p-4 lg:col-span-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="flex items-center gap-2 text-base font-bold text-ink">
@@ -343,7 +343,7 @@ export function AssignmentsPage({
                       <span className="line-clamp-1 text-sm font-bold text-ink">
                         {a.name}
                       </span>
-                      <span className="shrink-0 rounded-full bg-accent-soft-hover px-2 py-0.5 text-[10px] font-bold text-accent-text">
+                      <span className="shrink-0 rounded-full bg-accent-soft-hover px-2 py-0.5 text-[11px] font-bold text-accent-text">
                         {a.mode === "flexible"
                           ? `${formatScoreNum(a.max_score)}đ`
                           : "Rubric"}
@@ -375,7 +375,7 @@ export function AssignmentsPage({
         </div>
 
         {/* Right Detail / Editor */}
-        <div className="rounded-xl border border-line bg-card p-5 shadow-xs lg:col-span-8">
+        <div className="esg-card p-5 lg:col-span-8">
           {editing ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle pb-3">
@@ -427,7 +427,7 @@ export function AssignmentsPage({
                   <label className="block text-xs font-semibold text-ink-secondary">
                     Chế độ chấm
                   </label>
-                  <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg border border-line bg-muted p-1">
+                  <div className="mt-1 grid grid-cols-2 gap-1 rounded-xl bg-subtle p-1">
                     <button
                       type="button"
                       onClick={() =>
@@ -725,7 +725,7 @@ export function AssignmentsPage({
                   Yêu cầu chấm &amp; Nội dung đề bài
                 </h4>
                 {selected.requirements.trim() ? (
-                  <div className="mt-1.5 rounded-xl border border-line bg-subtle/70 p-3.5 text-sm whitespace-pre-wrap text-ink-secondary">
+                  <div className="mt-1.5 rounded-xl bg-subtle/75 p-3.5 text-sm whitespace-pre-wrap text-ink-secondary">
                     {selected.requirements}
                   </div>
                 ) : (

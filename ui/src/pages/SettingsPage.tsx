@@ -117,7 +117,7 @@ export function SettingsPage({
   return (
     <div className="space-y-4">
       {/* Segmented Settings Navigation */}
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-line bg-muted p-1">
+      <div className="flex flex-wrap gap-1 rounded-xl bg-subtle p-1">
         {SETTINGS_TABS.map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -145,7 +145,7 @@ export function SettingsPage({
 
       {/* Tab 1: System & API Settings */}
       {activeTab === "system" && (
-        <div className="rounded-xl border border-line bg-card p-5 shadow-xs">
+        <div className="esg-card p-5">
           <div className="border-b border-line-subtle pb-3">
             <h2 className="flex items-center gap-2 text-base font-bold text-ink">
               <KeyRound className="h-4 w-4 text-accent-text" />
@@ -376,7 +376,7 @@ export function SettingsPage({
               </div>
 
               {/* Live Theme Preview */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-subtle px-3 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-subtle/80 px-3.5 py-2.5">
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span className="font-semibold text-ink-secondary">Thử màu:</span>
                   <span className="rounded-full bg-accent-soft px-2 py-0.5 font-medium text-accent-text">
@@ -465,7 +465,7 @@ export function SettingsPage({
                         }`}
                       >
                         <div className="text-xs">{p.label}</div>
-                        <div className="font-mono text-[10px] text-ink-muted">
+                        <div className="font-mono text-[11px] text-ink-muted">
                           {p.size}px
                         </div>
                       </button>
@@ -501,7 +501,7 @@ export function SettingsPage({
                         <div className="truncate text-xs font-semibold text-ink">
                           {item.label}
                         </div>
-                        <div className="truncate text-[10px] text-ink-muted">
+                        <div className="truncate text-[11px] text-ink-muted">
                           {item.description}
                         </div>
                       </button>
@@ -541,7 +541,7 @@ export function SettingsPage({
                         }`}
                       >
                         <div className="text-xs">{w.label}</div>
-                        <div className="font-mono text-[10px] text-ink-muted">
+                        <div className="font-mono text-[11px] text-ink-muted">
                           {w.numeric}
                         </div>
                       </button>

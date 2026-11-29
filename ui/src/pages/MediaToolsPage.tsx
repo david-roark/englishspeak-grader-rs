@@ -1245,13 +1245,13 @@ export function MediaToolsPage({
               <p className="text-xs font-bold leading-tight text-ink">
                 Xưởng Media
               </p>
-              <p className="text-[10px] text-ink-muted">
+              <p className="text-[11px] text-ink-muted">
                 {ffmpegAvailable ? "FFmpeg sẵn sàng" : "Thiếu FFmpeg"}
               </p>
             </div>
           </div>
 
-          <div className="grid flex-1 grid-cols-2 gap-1 rounded-xl border border-line bg-muted p-1 sm:grid-cols-4">
+          <div className="grid flex-1 grid-cols-2 gap-1 rounded-xl bg-subtle p-1 sm:grid-cols-4">
             {TOOL_TABS.map((t) => {
               const Icon = t.icon;
               const active = activeTool === t.id;
@@ -1296,7 +1296,7 @@ export function MediaToolsPage({
                 </div>
                 {mergePreviewPath && (
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       latestResult?.output.output_path === mergePreviewPath
                         ? "bg-success-soft-hover text-success-strong"
                         : "bg-accent-soft-hover text-accent-text"
@@ -1331,7 +1331,7 @@ export function MediaToolsPage({
                         }
                       }}
                     />
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-subtle px-3 py-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-subtle px-3 py-2 text-xs">
                       <span className="min-w-0 flex-1 truncate font-medium text-ink-secondary">
                         {mergePreviewPath.split(/[/\\]/).pop() || mergePreviewPath}
                       </span>
@@ -1377,7 +1377,7 @@ export function MediaToolsPage({
                     {sourceFile ? sourceFile.name : "Monitor xem trước"}
                   </span>
                   {sourceFile && (
-                    <span className="rounded bg-line/80 px-1.5 py-0.5 text-[10px] font-semibold text-ink-secondary">
+                    <span className="rounded bg-line/80 px-1.5 py-0.5 text-[11px] font-semibold text-ink-secondary">
                       {isSourceAudio ? "AUDIO" : "VIDEO"}
                     </span>
                   )}
@@ -1456,10 +1456,10 @@ export function MediaToolsPage({
                     />
 
                     {/* Studio Transport Bar: Speed, Loop, Light Adjustments & In/Out Markers */}
-                    <div className="space-y-2.5 rounded-xl border border-line bg-subtle/90 px-3 py-2.5">
+                    <div className="space-y-2.5 rounded-xl bg-subtle/80 px-3 py-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-1">
-                          <span className="mr-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                          <span className="mr-0.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                             Tốc độ
                           </span>
                           {[0.75, 1, 1.25, 1.5].map((rate) => (
@@ -1544,7 +1544,7 @@ export function MediaToolsPage({
                         durationSecs > 0 &&
                         parsedTrimEndSecs != null && (
                           <div className="space-y-1.5 border-t border-line pt-2">
-                            <div className="flex items-center justify-between text-[10px] text-ink-muted">
+                            <div className="flex items-center justify-between text-[11px] text-ink-muted">
                               <span className="font-semibold text-ink-secondary">
                                 Thanh chọn đoạn cắt{" "}
                                 {!editTrim && (
@@ -1588,7 +1588,7 @@ export function MediaToolsPage({
                               />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2 text-[10px]">
+                            <div className="grid grid-cols-2 gap-2 text-[11px]">
                               <label className="flex items-center gap-2 text-ink-secondary">
                                 <span className="shrink-0 font-mono font-semibold text-ink-secondary">
                                   In: {formatEditableTimecode(parsedTrimStartSecs)}
@@ -1649,7 +1649,7 @@ export function MediaToolsPage({
                                     setVideoContrast(preset.c);
                                     setVideoGamma(preset.g);
                                   }}
-                                  className="rounded border border-line bg-card px-2 py-0.5 text-[10px] font-semibold text-ink-secondary hover:border-warning-border hover:bg-warning-soft"
+                                  className="rounded border border-line bg-card px-2 py-0.5 text-[11px] font-semibold text-ink-secondary hover:border-warning-border hover:bg-warning-soft"
                                 >
                                   {preset.label}
                                 </button>
@@ -1663,7 +1663,7 @@ export function MediaToolsPage({
                                   setVideoContrast(1);
                                   setVideoGamma(1);
                                 }}
-                                className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-ink-muted hover:text-ink"
+                                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-ink-muted hover:text-ink"
                               >
                                 <RotateCcw className="h-2.5 w-2.5" />
                                 Đặt lại
@@ -1671,7 +1671,7 @@ export function MediaToolsPage({
                             )}
                           </div>
 
-                          <div className="grid gap-1.5 text-[10px] text-ink-secondary">
+                          <div className="grid gap-1.5 text-[11px] text-ink-secondary">
                             <label className="flex items-center gap-2">
                               <span className="w-24 shrink-0 font-semibold">
                                 Độ sáng ({videoBrightness >= 0 ? "+" : ""}
@@ -1777,7 +1777,7 @@ export function MediaToolsPage({
             </div>
 
             {/* Active Tool Config Panel */}
-            <div className="mt-3 rounded-xl border border-line bg-subtle p-3.5">
+            <div className="mt-3 rounded-xl bg-subtle/80 p-3.5">
               {activeTool === "edit" && (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2043,7 +2043,7 @@ export function MediaToolsPage({
                                 type="button"
                                 disabled={effectiveEditMute || taskId !== null}
                                 onClick={() => setEditAudioVolume(v)}
-                                className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold transition disabled:opacity-50 ${
+                                className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold transition disabled:opacity-50 ${
                                   Math.abs(editAudioVolume - v) < 0.01
                                     ? "bg-accent text-inverse"
                                     : "border border-line bg-card text-ink-secondary hover:bg-accent-soft"
@@ -2660,23 +2660,23 @@ export function MediaToolsPage({
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span
-                        className={`inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold text-inverse ${
+                        className={`inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold text-inverse ${
                           isFinished ? "bg-success" : "bg-accent"
                         }`}
                       >
                         #{idx + 1}
                       </span>
                       {startOffset !== null && endOffset !== null ? (
-                        <span className="font-mono text-[10px] font-semibold text-ink-muted">
+                        <span className="font-mono text-[11px] font-semibold text-ink-muted">
                           {formatDuration(startOffset)} →{" "}
                           {formatDuration(endOffset)}
                         </span>
                       ) : item.durationSecs != null ? (
-                        <span className="font-mono text-[10px] text-ink-muted">
+                        <span className="font-mono text-[11px] text-ink-muted">
                           {formatDuration(item.durationSecs)}
                         </span>
                       ) : isPreviewing ? (
-                        <span className="text-[10px] font-semibold text-accent-text">
+                        <span className="text-[11px] font-semibold text-accent-text">
                           Đang xem
                         </span>
                       ) : null}
@@ -2684,7 +2684,7 @@ export function MediaToolsPage({
                     <p className="mt-1.5 truncate text-xs font-semibold text-ink">
                       {item.name}
                     </p>
-                    <p className="truncate text-[10px] text-ink-subtle">
+                    <p className="truncate text-[11px] text-ink-subtle">
                       {item.path}
                     </p>
                   </button>
@@ -2768,7 +2768,7 @@ export function MediaToolsPage({
                         style={{ width: `${clipPct}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between font-mono text-[9px] text-ink-muted">
+                    <div className="flex items-center justify-between font-mono text-[11px] text-ink-muted">
                       <span>
                         {isActiveInMerged && startOffset !== null
                           ? `${formatDuration(mergeCurrentTime - startOffset)} / ${formatDuration(clipDur ?? 0)}`

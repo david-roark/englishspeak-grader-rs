@@ -276,7 +276,7 @@ export function HistoryPage() {
   return (
     <div className="space-y-4">
       {/* Unified Search & View Mode Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-line bg-card p-3 shadow-xs">
+      <div className="esg-card flex flex-wrap items-center justify-between gap-2.5 p-3">
         <div className="flex min-w-[240px] flex-1 items-center gap-2">
           <div className="relative flex-1 sm:max-w-md">
             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-ink-subtle" />
@@ -357,7 +357,7 @@ export function HistoryPage() {
 
         {/* View Mode Switcher */}
         <div
-          className="inline-flex items-center rounded-lg border border-line bg-subtle p-0.5"
+          className="inline-flex items-center rounded-xl bg-subtle p-1"
           role="group"
           aria-label="Chế độ hiển thị lịch sử"
         >
@@ -556,7 +556,7 @@ export function HistoryPage() {
                       type="button"
                       disabled={loading}
                       onClick={handleLoadMore}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-subtle py-1.5 text-xs font-medium text-ink-secondary hover:bg-hover disabled:opacity-50"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-subtle py-2 text-xs font-semibold text-ink-secondary hover:bg-hover disabled:opacity-50"
                     >
                       {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       Tải thêm bản ghi
