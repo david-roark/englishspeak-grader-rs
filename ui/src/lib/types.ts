@@ -255,3 +255,14 @@ export interface AppDiagnostics {
   license_summary: string;
   logs: ActivityLogEntry[];
 }
+
+export interface MediaHandoffPayload {
+  id: string;
+  file: FileInfo;
+  scriptResult: GenerateScriptResponse | null;
+  targetTool?: "script" | "edit" | "mp3";
+  speakerHints?: string;
+  verbatimMode?: "verbatim" | "clean";
+  includeTranslation?: boolean;
+  includeGrammarNotes?: boolean;
+}

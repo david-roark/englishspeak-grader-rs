@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -54,6 +54,7 @@ import {
 import type {
   FileInfo,
   GenerateScriptResponse,
+  MediaHandoffPayload,
   MediaOutput,
   Mp3Preset,
   TranscriptSegment,
@@ -77,6 +78,8 @@ interface MediaToolsPageProps {
   ffmpegAvailable: boolean;
   defaultExportDir: string;
   hasCustomExportDir: boolean;
+  externalHandoff?: MediaHandoffPayload | null;
+  onExternalHandoffConsumed?: () => void;
 }
 
 interface SessionHistoryItem {
@@ -125,6 +128,8 @@ export function MediaToolsPage({
   ffmpegAvailable,
   defaultExportDir,
   hasCustomExportDir,
+  externalHandoff,
+  onExternalHandoffConsumed,
 }: MediaToolsPageProps) {
   const playerRef = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const mergePlayerRef = useRef<HTMLVideoElement & HTMLAudioElement>(null);
@@ -151,6 +156,60 @@ export function MediaToolsPage({
     setOutputTarget(next);
     saveOutputTarget(next);
   }
+
+  useEffect(() => {
+    if (!externalHandoff) return;
+    let cancelled = false;
+
+    setErrMsg("");
+    setLatestResult(null);
+    setSubtitledVideoOutput(null);
+    setEditingSegIdx(null);
+    setPlayerCurrentTime(0);
+    setScriptSearch("");
+    setExportNotice("");
+    setScriptDirty(false);
+
+    setSourceFile(externalHandoff.file);
+    setScriptResult(externalHandoff.scriptResult);
+    setActiveTool(
+      externalHandoff.targetTool ??
+        (externalHandoff.scriptResult ? "script" : "edit")
+    );
+    if (externalHandoff.speakerHints !== undefined) {
+      setSpeakerHints(externalHandoff.speakerHints);
+    }
+    if (externalHandoff.verbatimMode) {
+      setVerbatimMode(externalHandoff.verbatimMode);
+    }
+    if (externalHandoff.includeTranslation !== undefined) {
+      setIncludeTranslation(externalHandoff.includeTranslation);
+    }
+    if (externalHandoff.includeGrammarNotes !== undefined) {
+      setIncludeGrammarNotes(externalHandoff.includeGrammarNotes);
+    }
+    setDurationSecs(null);
+    setTrimStart("00:00");
+    setTrimEnd("");
+
+    void api
+      .probeMediaDuration(externalHandoff.file.path)
+      .then((dur) => {
+        if (cancelled) return;
+        setDurationSecs(dur);
+        if (dur && dur > 0) {
+          setTrimEnd(formatEditableTimecode(dur));
+        }
+      })
+      .catch(() => {});
+
+    onExternalHandoffConsumed?.();
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalHandoff]);
 
   // Tool options
   const [compPreset, setCompPreset] = useState("balanced");

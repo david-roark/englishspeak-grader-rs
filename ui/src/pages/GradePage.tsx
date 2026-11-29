@@ -7,6 +7,7 @@ import {
   ClipboardPaste,
   Copy,
   Eye,
+  FileText,
   FileVideo,
   FolderOpen,
   ImagePlus,
@@ -21,6 +22,7 @@ import {
   X,
   ZoomIn,
 } from "lucide-react";
+import { GradingTranscriptPanel } from "../components/GradingTranscriptPanel";
 import { LocalMediaPlayer } from "../components/LocalMediaPlayer";
 import { ProgressPanel } from "../components/ProgressPanel";
 import { ResultView } from "../components/ResultView";
@@ -44,7 +46,9 @@ import type {
   AssessmentDetail,
   AssignmentImage,
   FileInfo,
+  GenerateScriptResponse,
   GradingAssignment,
+  MediaHandoffPayload,
   PromptParts,
   PromptProfile,
   Rubric,
@@ -72,6 +76,7 @@ interface GradePageProps {
   onOpenAssignmentsManager?: () => void;
   onOpenQuickConfig: () => void;
   onOpenSettings: () => void;
+  onSendToMediaTools?: (payload: MediaHandoffPayload) => void;
 }
 
 const QUICK_REQUIREMENT_CHIPS = [
@@ -125,6 +130,7 @@ export function GradePage({
   onOpenAssignmentsManager,
   onOpenQuickConfig,
   onOpenSettings,
+  onSendToMediaTools,
 }: GradePageProps) {
   const toast = useToast();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -184,6 +190,17 @@ export function GradePage({
   const [errorMsg, setErrorMsg] = useState("");
   const [resultDetail, setResultDetail] = useState<AssessmentDetail | null>(null);
   const [excelPath, setExcelPath] = useState<string | null>(null);
+  const [resultTab, setResultTab] = useState<"grading" | "script">("grading");
+  const [scriptResult, setScriptResult] =
+    useState<GenerateScriptResponse | null>(null);
+  const [generatingScript, setGeneratingScript] = useState(false);
+  const [scriptVerbatimMode, setScriptVerbatimMode] = useState<
+    "verbatim" | "clean"
+  >("verbatim");
+  const [scriptIncludeTranslation, setScriptIncludeTranslation] =
+    useState(false);
+  const [scriptIncludeGrammarNotes, setScriptIncludeGrammarNotes] =
+    useState(false);
 
   async function loadImagesFromPaths(paths: string[]) {
     if (paths.length === 0) return;
@@ -351,6 +368,8 @@ export function GradePage({
       const info = await api.inspectFile(path);
       setVideoInfo(info);
       setOrigFileInfo(info);
+      setScriptResult(null);
+      setResultTab("grading");
       setStatusMsg(`Đã chọn video: ${info.name} (${info.size_mb.toFixed(2)} MB).`);
     } catch (e) {
       setErrorMsg(String(e));
@@ -459,6 +478,7 @@ export function GradePage({
       return;
     }
     setErrorMsg("");
+    setResultTab("grading");
     const taskId = `grade_${Date.now()}`;
     setBusyTaskId(taskId);
     setProgressStage("Đang kết nối Gemini...");
@@ -523,6 +543,65 @@ export function GradePage({
     await api.cancelTask(busyTaskId);
   }
 
+  async function handleGenerateScript() {
+    if (!videoInfo) {
+      setErrorMsg("Chưa chọn video bài nói.");
+      return;
+    }
+    if (!ffmpegAvailable) {
+      setErrorMsg("Cần có FFmpeg để tách âm thanh trước khi tạo Script.");
+      return;
+    }
+    setErrorMsg("");
+    setResultTab("script");
+    const taskId = `grade_script_${Date.now()}`;
+    setBusyTaskId(taskId);
+    setGeneratingScript(true);
+    setProgressStage("Đang chuẩn bị tách âm thanh tạo Script...");
+    setProgressPercent(2);
+
+    const unlisten = await api.listenProgress(taskId, (p) => {
+      setProgressStage(p.stage);
+      setProgressPercent(p.percent);
+    });
+
+    const interactionMode =
+      taskType === "monologue" ||
+      taskType === "interview" ||
+      taskType === "pair" ||
+      taskType === "group"
+        ? taskType
+        : "auto";
+
+    try {
+      const resp = await api.generateScript({
+        task_id: taskId,
+        api_key: apiKeyInput.trim() || undefined,
+        input_path: videoInfo.path,
+        model,
+        mp3_preset: "balanced",
+        enhance_speech: false,
+        keep_mp3: false,
+        interaction_mode: interactionMode,
+        speaker_hints: studentNames.trim(),
+        verbatim_mode: scriptVerbatimMode,
+        include_translation: scriptIncludeTranslation,
+        include_grammar_notes: scriptIncludeGrammarNotes,
+        extra_instructions: "",
+      });
+      setScriptResult(resp);
+      toast.success(
+        `Đã tạo Script (${resp.transcript.segments.length} đoạn thoại).`
+      );
+    } catch (e) {
+      setErrorMsg(String(e));
+    } finally {
+      unlisten();
+      setGeneratingScript(false);
+      setBusyTaskId(null);
+    }
+  }
+
   function handleSeek(ts: string) {
     const secs = parseTimestampToSeconds(ts);
     if (secs !== null && videoRef.current) {
@@ -571,6 +650,8 @@ export function GradePage({
     setOrigFileInfo(null);
     setStudentNames("");
     setResultDetail(null);
+    setScriptResult(null);
+    setResultTab("grading");
     setExcelPath(null);
     setErrorMsg("");
     setStatusMsg("Sẵn sàng chấm video tiếp theo — đề bài & tiêu chí vẫn được giữ nguyên.");
@@ -1430,7 +1511,9 @@ export function GradePage({
                   onClick={handleGrade}
                   title="Chấm lại video này với cấu hình mới (Ctrl+Enter)"
                 >
-                  {busyTaskId && !compressing ? "Đang chấm..." : "Chấm lại"}
+                  {busyTaskId && !compressing && !generatingScript
+                    ? "Đang chấm..."
+                    : "Chấm lại"}
                 </Button>
                 <Button
                   variant="primary"
@@ -1455,12 +1538,84 @@ export function GradePage({
             )}
 
             {resultDetail && (
-              <ResultView
-                detail={resultDetail}
-                excelPath={excelPath}
-                onDetailUpdated={(updated) => setResultDetail(updated)}
-                onSeekVideo={handleSeek}
-              />
+              <div className="space-y-3.5">
+                <div className="esg-card inline-flex w-full items-center gap-1.5 p-1.5 sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => setResultTab("grading")}
+                    className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:flex-initial ${
+                      resultTab === "grading"
+                        ? "bg-accent text-white shadow-xs"
+                        : "text-ink-secondary hover:bg-hover hover:text-ink"
+                    }`}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Nhận xét & Điểm AI
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setResultTab("script")}
+                    className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:flex-initial ${
+                      resultTab === "script"
+                        ? "bg-accent text-white shadow-xs"
+                        : "text-ink-secondary hover:bg-hover hover:text-ink"
+                    }`}
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    Script lời thoại
+                    {scriptResult && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
+                          resultTab === "script"
+                            ? "bg-white/20 text-white"
+                            : "bg-accent-soft text-accent-text"
+                        }`}
+                      >
+                        {scriptResult.transcript.segments.length}
+                      </span>
+                    )}
+                  </button>
+                </div>
+
+                {resultTab === "grading" ? (
+                  <ResultView
+                    detail={resultDetail}
+                    excelPath={excelPath}
+                    onDetailUpdated={(updated) => setResultDetail(updated)}
+                    onSeekVideo={handleSeek}
+                  />
+                ) : (
+                  <GradingTranscriptPanel
+                    scriptResult={scriptResult}
+                    ffmpegAvailable={ffmpegAvailable}
+                    isBusy={busyTaskId !== null}
+                    isGeneratingScript={generatingScript}
+                    verbatimMode={scriptVerbatimMode}
+                    onVerbatimModeChange={setScriptVerbatimMode}
+                    includeTranslation={scriptIncludeTranslation}
+                    onIncludeTranslationChange={setScriptIncludeTranslation}
+                    includeGrammarNotes={scriptIncludeGrammarNotes}
+                    onIncludeGrammarNotesChange={setScriptIncludeGrammarNotes}
+                    onGenerateScript={() => void handleGenerateScript()}
+                    onSeekVideo={handleSeek}
+                    onOpenInMediaTools={
+                      onSendToMediaTools && videoInfo
+                        ? () =>
+                            onSendToMediaTools({
+                              id: `handoff_${Date.now()}`,
+                              file: videoInfo,
+                              scriptResult,
+                              targetTool: scriptResult ? "script" : "edit",
+                              speakerHints: studentNames.trim(),
+                              verbatimMode: scriptVerbatimMode,
+                              includeTranslation: scriptIncludeTranslation,
+                              includeGrammarNotes: scriptIncludeGrammarNotes,
+                            })
+                        : undefined
+                    }
+                  />
+                )}
+              </div>
             )}
           </div>
         </div>

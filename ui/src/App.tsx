@@ -22,7 +22,7 @@ import {
   isEditableTarget,
   resolveTabShortcutIndex,
 } from "./lib/keyboardShortcuts";
-import type { AppBootstrap } from "./lib/types";
+import type { AppBootstrap, MediaHandoffPayload } from "./lib/types";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { SelectField } from "./components/SelectField";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
@@ -113,6 +113,8 @@ export function App() {
   const [pendingAssignmentId, setPendingAssignmentId] = useState<string | null>(
     null
   );
+  const [pendingMediaHandoff, setPendingMediaHandoff] =
+    useState<MediaHandoffPayload | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
       return localStorage.getItem("esg-sidebar-collapsed") === "true";
@@ -642,6 +644,10 @@ export function App() {
               onOpenAssignmentsManager={() => requestTabChange("assignments")}
               onOpenQuickConfig={() => setQuickConfigOpen(true)}
               onOpenSettings={() => requestTabChange("settings")}
+              onSendToMediaTools={(payload) => {
+                setPendingMediaHandoff(payload);
+                requestTabChange("media");
+              }}
             />
           </div>
 
@@ -686,6 +692,8 @@ export function App() {
               ffmpegAvailable={Boolean(bootstrap.ffmpeg_path)}
               defaultExportDir={bootstrap.export_dir}
               hasCustomExportDir={bootstrap.has_custom_export_dir}
+              externalHandoff={pendingMediaHandoff}
+              onExternalHandoffConsumed={() => setPendingMediaHandoff(null)}
             />
           </div>
 

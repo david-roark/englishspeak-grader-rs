@@ -355,13 +355,16 @@ impl GeminiClient {
         let meta = tokio::fs::metadata(video_path).await?;
         let total_bytes = meta.len();
         let mime_type = detect_video_mime(video_path);
+        let is_audio = mime_type.starts_with("audio/");
+        let media_label = if is_audio { "audio" } else { "video" };
+        let media_title = if is_audio { "Audio" } else { "Video" };
         let display_name = video_path
             .file_name()
             .and_then(|s| s.to_str())
             .unwrap_or("video.mp4");
 
         on_progress(UploadProgress {
-            stage: "Đang khởi tạo tải video lên Gemini...".into(),
+            stage: format!("Đang khởi tạo tải {media_label} lên Gemini..."),
             percent: Some(0.0),
             bytes_sent: 0,
             total_bytes,
@@ -426,14 +429,14 @@ impl GeminiClient {
                         Some(100.0)
                     };
                     on_progress(UploadProgress {
-                        stage: "Đang tải video lên Gemini...".into(),
+                        stage: format!("Đang tải {media_label} lên Gemini..."),
                         percent: pct,
                         bytes_sent: sent,
                         total_bytes,
                     });
                 }
                 res = &mut upload_fut => {
-                    break res.map_err(|e| GraderError::Gemini(format!("Upload video thất bại: {e}")))?;
+                    break res.map_err(|e| GraderError::Gemini(format!("Upload {media_label} thất bại: {e}")))?;
                 }
             }
         };
@@ -444,7 +447,7 @@ impl GeminiClient {
             let status = upload_resp.status();
             let txt = upload_resp.text().await.unwrap_or_default();
             return Err(GraderError::Gemini(format!(
-                "Upload video bị từ chối ({status}): {txt}"
+                "Upload {media_label} bị từ chối ({status}): {txt}"
             )));
         }
 
@@ -454,9 +457,9 @@ impl GeminiClient {
             .map_err(|e| GraderError::Gemini(format!("Phản hồi upload không hợp lệ: {e}")))?;
         let mut uploaded = wrapper.file.into_uploaded();
         if uploaded.name.is_empty() {
-            return Err(GraderError::Gemini(
-                "Upload video lỗi: không nhận được mã file từ Gemini.".into(),
-            ));
+            return Err(GraderError::Gemini(format!(
+                "Upload {media_label} lỗi: không nhận được mã file từ Gemini."
+            )));
         }
 
         // 3. Poll until ACTIVE
@@ -464,12 +467,12 @@ impl GeminiClient {
         while uploaded.state != "ACTIVE" && uploaded.state != "FAILED" {
             check_cancelled(cancel)?;
             if tokio::time::Instant::now() > deadline {
-                return Err(GraderError::Gemini(
-                    "Hết thời gian chờ Gemini xử lý video.".into(),
-                ));
+                return Err(GraderError::Gemini(format!(
+                    "Hết thời gian chờ Gemini xử lý {media_label}."
+                )));
             }
             on_progress(UploadProgress {
-                stage: "Gemini đang xử lý video...".into(),
+                stage: format!("Gemini đang xử lý {media_label}..."),
                 percent: None,
                 bytes_sent: total_bytes,
                 total_bytes,
@@ -480,13 +483,13 @@ impl GeminiClient {
         }
 
         if uploaded.state == "FAILED" {
-            return Err(GraderError::Gemini(
-                "Gemini xử lý video thất bại. Thử lại hoặc đổi định dạng video.".into(),
-            ));
+            return Err(GraderError::Gemini(format!(
+                "Gemini xử lý {media_label} thất bại. Thử lại hoặc đổi định dạng tệp."
+            )));
         }
 
         on_progress(UploadProgress {
-            stage: "Video sẵn sàng để chấm.".into(),
+            stage: format!("{media_title} sẵn sàng."),
             percent: Some(100.0),
             bytes_sent: total_bytes,
             total_bytes,
