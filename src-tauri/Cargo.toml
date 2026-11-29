@@ -5,6 +5,10 @@ description = "App AI (Gemini) hỗ trợ giáo viên tiếng Anh chấm bài n�
 authors = ["EnglishSpeak Grader Contributors"]
 edition = "2021"
 
+# Keep debug symbols off for external dependencies to prevent multi-GB target/debug bloat
+[profile.dev.package."*"]
+debug = 0
+
 [lib]
 name = "englishspeak_grader_app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
