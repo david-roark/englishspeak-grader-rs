@@ -27,8 +27,18 @@ import { LocalMediaPlayer } from "../components/LocalMediaPlayer";
 import { ProgressPanel } from "../components/ProgressPanel";
 import { ResultView } from "../components/ResultView";
 import { SelectField } from "../components/SelectField";
+import { VideoQueuePanel } from "../components/VideoQueuePanel";
 import { Alert, Button, useToast } from "../components/ui";
 import { api, LANG_LABELS, TASK_LABELS } from "../lib/api";
+import {
+  computeRetryBackoffSeconds,
+  isCancelledError,
+  isRateLimitError,
+  isRetryableGradeError,
+  MAX_AUTO_RETRIES,
+  sleepWithAbort,
+  type VideoQueueItem,
+} from "../lib/queueHelpers";
 import {
   FLEX_ROUNDING_OPTIONS,
   FLEX_SCALE_PRESETS,
@@ -202,6 +212,18 @@ export function GradePage({
   const [scriptIncludeGrammarNotes, setScriptIncludeGrammarNotes] =
     useState(false);
 
+  // Multi-video queue & auto-batch state
+  const [videoQueue, setVideoQueue] = useState<VideoQueueItem[]>([]);
+  const [activeQueueIndex, setActiveQueueIndex] = useState<number>(-1);
+  const [autoBatchRunning, setAutoBatchRunning] = useState(false);
+  const [autoStatusText, setAutoStatusText] = useState("");
+  const [interVideoDelaySecs, setInterVideoDelaySecs] = useState(5);
+  const [exportingBatch, setExportingBatch] = useState(false);
+  const autoBatchAbortRef = useRef<AbortController | null>(null);
+  const busyTaskIdRef = useRef<string | null>(null);
+  const videoQueueRef = useRef<VideoQueueItem[]>([]);
+  videoQueueRef.current = videoQueue;
+
   async function loadImagesFromPaths(paths: string[]) {
     if (paths.length === 0) return;
     setErrorMsg("");
@@ -362,33 +384,132 @@ export function GradePage({
     });
   }
 
-  async function loadVideoFromPath(path: string) {
+  function selectQueueItem(index: number, queueOverride?: VideoQueueItem[]) {
+    const list = queueOverride ?? videoQueueRef.current;
+    const item = list[index];
+    if (!item) return;
+    setActiveQueueIndex(index);
+    setVideoInfo(item.file);
+    setOrigFileInfo(item.file);
+    setStudentNames(item.studentNames);
+    setResultDetail(item.detail ?? null);
+    setExcelPath(item.excelPath ?? null);
+    setScriptResult(item.scriptResult ?? null);
+    setResultTab("grading");
+    setErrorMsg(item.error ?? "");
+  }
+
+  function updateStudentNamesWithQueue(val: string) {
+    setStudentNames(val);
+    if (activeQueueIndex >= 0) {
+      setVideoQueue((prev) =>
+        prev.map((it, idx) =>
+          idx === activeQueueIndex ? { ...it, studentNames: val } : it
+        )
+      );
+    }
+  }
+
+  async function addVideosToQueue(
+    paths: string[],
+    replaceIfSinglePending = false
+  ) {
+    if (paths.length === 0) return;
     setErrorMsg("");
     try {
-      const info = await api.inspectFile(path);
-      setVideoInfo(info);
-      setOrigFileInfo(info);
-      setScriptResult(null);
-      setResultTab("grading");
-      setStatusMsg(`Đã chọn video: ${info.name} (${info.size_mb.toFixed(2)} MB).`);
+      const infos = await Promise.all(paths.map((p) => api.inspectFile(p)));
+      const current = videoQueueRef.current;
+      const shouldReplace =
+        replaceIfSinglePending &&
+        current.length <= 1 &&
+        (current.length === 0 || !current[0].detail);
+
+      const baseList = shouldReplace ? [] : current;
+      const existingPaths = new Set(baseList.map((it) => it.file.path));
+      const newItems: VideoQueueItem[] = infos
+        .filter((info) => !existingPaths.has(info.path))
+        .map((info, i) => ({
+          id: `q_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+          file: info,
+          studentNames: "",
+          status: "pending",
+          attempts: 0,
+        }));
+
+      if (newItems.length === 0) {
+        toast.info("Các video này đã có trong hàng đợi.");
+        return;
+      }
+
+      const nextQueue = [...baseList, ...newItems];
+      setVideoQueue(nextQueue);
+
+      if (baseList.length === 0 || activeQueueIndex < 0) {
+        selectQueueItem(0, nextQueue);
+      }
+
+      if (nextQueue.length === 1) {
+        setStatusMsg(
+          `Đã chọn video: ${nextQueue[0].file.name} (${nextQueue[0].file.size_mb.toFixed(2)} MB).`
+        );
+      } else {
+        setStatusMsg(
+          `Đã thêm ${newItems.length} video vào hàng đợi (tổng ${nextQueue.length} video).`
+        );
+      }
     } catch (e) {
       setErrorMsg(String(e));
     }
   }
 
-  async function handlePickVideo() {
+  async function handlePickVideo(appendMode = false) {
     setErrorMsg("");
-    const path = await api.pickVideoFile();
-    if (!path) return;
-    await loadVideoFromPath(path);
+    const paths = await api.pickVideoFiles();
+    if (!paths || paths.length === 0) return;
+    await addVideosToQueue(paths, !appendMode);
+  }
+
+  function handleRemoveQueueItem(index: number) {
+    const next = videoQueue.filter((_, i) => i !== index);
+    setVideoQueue(next);
+    if (next.length === 0) {
+      setActiveQueueIndex(-1);
+      setVideoInfo(null);
+      setOrigFileInfo(null);
+      setStudentNames("");
+      setResultDetail(null);
+      setScriptResult(null);
+      setExcelPath(null);
+      return;
+    }
+    const nextIdx =
+      activeQueueIndex === index
+        ? Math.min(index, next.length - 1)
+        : activeQueueIndex > index
+          ? activeQueueIndex - 1
+          : activeQueueIndex;
+    selectQueueItem(nextIdx, next);
+  }
+
+  function handleClearQueue() {
+    setVideoQueue([]);
+    setActiveQueueIndex(-1);
+    setVideoInfo(null);
+    setOrigFileInfo(null);
+    setStudentNames("");
+    setResultDetail(null);
+    setScriptResult(null);
+    setExcelPath(null);
+    setErrorMsg("");
+    setStatusMsg("Đã xóa hàng đợi video.");
   }
 
   const { isDraggingOver: isVideoDragging } = useFileDrop({
     targetRef: videoDropRef,
-    disabled: busyTaskId !== null,
+    disabled: busyTaskId !== null || autoBatchRunning,
     acceptedExtensions: VIDEO_EXTENSIONS,
     onDropFiles: (paths) => {
-      if (paths[0]) void loadVideoFromPath(paths[0]);
+      if (paths.length > 0) void addVideosToQueue(paths, false);
     },
     onRejected: (msg) => setErrorMsg(msg),
   });
@@ -462,11 +583,186 @@ export function GradePage({
     }
   }
 
+  function updateQueueItem(
+    index: number,
+    patch: Partial<VideoQueueItem>
+  ) {
+    setVideoQueue((prev) =>
+      prev.map((it, idx) => (idx === index ? { ...it, ...patch } : it))
+    );
+  }
+
+  async function gradeQueueItemAt(
+    index: number,
+    useAutoRetry: boolean,
+    abortSignal?: AbortSignal
+  ): Promise<"done" | "error" | "cancelled"> {
+    const targetItem = videoQueueRef.current[index];
+    if (!targetItem) return "error";
+
+    if (
+      gradingMode === "flexible" &&
+      !extraInstructions.trim() &&
+      images.length === 0
+    ) {
+      setErrorMsg(
+        "Chế độ chấm linh hoạt cần nhập yêu cầu chấm hoặc đính kèm ít nhất 1 ảnh đề bài."
+      );
+      return "error";
+    }
+
+    setErrorMsg("");
+    setResultTab("grading");
+
+    let retryAttempt = 0;
+    while (true) {
+      if (abortSignal?.aborted) {
+        updateQueueItem(index, { status: "cancelled" });
+        return "cancelled";
+      }
+
+      const taskId = `grade_${Date.now()}_${index}`;
+      busyTaskIdRef.current = taskId;
+      setBusyTaskId(taskId);
+      setProgressStage("Đang kết nối Gemini...");
+      setProgressPercent(2);
+      updateQueueItem(index, {
+        status: "grading",
+        attempts: retryAttempt + 1,
+        error: undefined,
+      });
+
+      const unlisten = await api.listenProgress(taskId, (p) => {
+        setProgressStage(p.stage);
+        setProgressPercent(p.percent);
+      });
+
+      try {
+        const resp = await api.gradeVideo({
+          task_id: taskId,
+          api_key: apiKeyInput.trim() || undefined,
+          video_path: targetItem.file.path,
+          rubric_id: rubricId,
+          task_type: taskType,
+          feedback_lang: feedbackLang,
+          model,
+          student_names_raw: targetItem.studentNames,
+          extra_instructions: extraInstructions,
+          media_resolution: mediaResolution,
+          prompt_profile_id: promptProfileId,
+          grading_mode: gradingMode,
+          assignment_name:
+            gradingMode === "flexible"
+              ? assignmentName.trim() || undefined
+              : undefined,
+          flexible_max_score:
+            gradingMode === "flexible" ? flexibleMaxScore : undefined,
+          flexible_rounding_step:
+            gradingMode === "flexible"
+              ? flexibleRoundingStep
+                ? Number(flexibleRoundingStep)
+                : null
+              : undefined,
+          images,
+        });
+
+        updateQueueItem(index, {
+          status: "done",
+          detail: resp.detail,
+          excelPath: resp.excel_path,
+          error: undefined,
+        });
+        setResultDetail(resp.detail);
+        setExcelPath(resp.excel_path);
+        setStatusMsg(
+          `✅ Đã chấm ${resp.detail.students.length} học sinh (${targetItem.file.name}).${
+            resp.reused_upload_cache
+              ? " (Dùng lại video đã tải trên Gemini — siêu nhanh)"
+              : ""
+          }`
+        );
+        return "done";
+      } catch (e) {
+        const errMsg = String(e);
+        if (abortSignal?.aborted || isCancelledError(errMsg)) {
+          updateQueueItem(index, {
+            status: "cancelled",
+            error: "Đã hủy bởi người dùng.",
+          });
+          setErrorMsg("Đã hủy chấm bài.");
+          return "cancelled";
+        }
+
+        if (
+          useAutoRetry &&
+          retryAttempt < MAX_AUTO_RETRIES &&
+          isRetryableGradeError(errMsg) &&
+          abortSignal
+        ) {
+          retryAttempt += 1;
+          const backoffSecs = computeRetryBackoffSeconds(
+            retryAttempt,
+            isRateLimitError(errMsg)
+          );
+          updateQueueItem(index, {
+            status: "waiting",
+            error: `Lỗi tạm thời — thử lại ${retryAttempt}/${MAX_AUTO_RETRIES} sau ${backoffSecs}s`,
+          });
+          const completedWait = await sleepWithAbort(
+            backoffSecs,
+            abortSignal,
+            (rem) =>
+              setAutoStatusText(
+                `Gặp lỗi (${targetItem.file.name}) — tự động thử lại lần ${retryAttempt}/${MAX_AUTO_RETRIES} sau ${rem}s...`
+              )
+          );
+          if (!completedWait) {
+            updateQueueItem(index, {
+              status: "cancelled",
+              error: "Đã dừng tự động.",
+            });
+            return "cancelled";
+          }
+          continue;
+        }
+
+        updateQueueItem(index, {
+          status: "error",
+          error: errMsg,
+        });
+        setErrorMsg(errMsg);
+        return "error";
+      } finally {
+        unlisten();
+        busyTaskIdRef.current = null;
+        setBusyTaskId(null);
+      }
+    }
+  }
+
   async function handleGrade() {
     if (!videoInfo) {
       setErrorMsg("Chưa chọn video bài nói.");
       return;
     }
+    const idx = activeQueueIndex >= 0 ? activeQueueIndex : 0;
+    if (videoQueueRef.current.length === 0) {
+      const seed: VideoQueueItem = {
+        id: `q_${Date.now()}`,
+        file: videoInfo,
+        studentNames,
+        status: "pending",
+        attempts: 0,
+      };
+      videoQueueRef.current = [seed];
+      setVideoQueue([seed]);
+      setActiveQueueIndex(0);
+    }
+    await gradeQueueItemAt(idx, false);
+  }
+
+  async function handleStartAutoBatch() {
+    if (autoBatchRunning || busyTaskId !== null) return;
     if (
       gradingMode === "flexible" &&
       !extraInstructions.trim() &&
@@ -477,68 +773,104 @@ export function GradePage({
       );
       return;
     }
+
+    const pendingIndices = videoQueueRef.current
+      .map((it, idx) => (it.status !== "done" ? idx : -1))
+      .filter((idx) => idx >= 0);
+
+    if (pendingIndices.length === 0) {
+      toast.info("Tất cả video trong hàng đợi đã được chấm xong.");
+      return;
+    }
+
+    const controller = new AbortController();
+    autoBatchAbortRef.current = controller;
+    setAutoBatchRunning(true);
     setErrorMsg("");
-    setResultTab("grading");
-    const taskId = `grade_${Date.now()}`;
-    setBusyTaskId(taskId);
-    setProgressStage("Đang kết nối Gemini...");
-    setProgressPercent(2);
 
-    const unlisten = await api.listenProgress(taskId, (p) => {
-      setProgressStage(p.stage);
-      setProgressPercent(p.percent);
-    });
-
-    try {
-      const resp = await api.gradeVideo({
-        task_id: taskId,
-        api_key: apiKeyInput.trim() || undefined,
-        video_path: videoInfo.path,
-        rubric_id: rubricId,
-        task_type: taskType,
-        feedback_lang: feedbackLang,
-        model,
-        student_names_raw: studentNames,
-        extra_instructions: extraInstructions,
-        media_resolution: mediaResolution,
-        prompt_profile_id: promptProfileId,
-        grading_mode: gradingMode,
-        assignment_name:
-          gradingMode === "flexible"
-            ? assignmentName.trim() || undefined
-            : undefined,
-        flexible_max_score:
-          gradingMode === "flexible" ? flexibleMaxScore : undefined,
-        flexible_rounding_step:
-          gradingMode === "flexible"
-            ? flexibleRoundingStep
-              ? Number(flexibleRoundingStep)
-              : null
-            : undefined,
-        images,
-      });
-      setResultDetail(resp.detail);
-      setExcelPath(resp.excel_path);
-      setStatusMsg(
-        `✅ Đã chấm ${resp.detail.students.length} học sinh.${
-          resp.reused_upload_cache
-            ? " (Dùng lại video đã tải trên Gemini — siêu nhanh)"
-            : ""
-        } ${
-          gradingMode === "flexible"
-            ? "Yêu cầu & ảnh đề được giữ nguyên — chỉ cần chọn video tiếp theo để chấm tiếp cả đợt."
-            : "Đổi rubric / loại bài / ngôn ngữ rồi bấm Chấm điểm lại sẽ không cần upload lại video."
-        }`
+    let doneInRun = 0;
+    for (let pos = 0; pos < pendingIndices.length; pos++) {
+      if (controller.signal.aborted) break;
+      const idx = pendingIndices[pos];
+      selectQueueItem(idx);
+      const item = videoQueueRef.current[idx];
+      setAutoStatusText(
+        `Đang chấm tự động (${pos + 1}/${pendingIndices.length}): ${item?.file.name ?? ""}`
       );
+
+      const outcome = await gradeQueueItemAt(idx, true, controller.signal);
+      if (outcome === "done") {
+        doneInRun += 1;
+      } else if (outcome === "cancelled") {
+        break;
+      }
+
+      if (
+        pos + 1 < pendingIndices.length &&
+        interVideoDelaySecs > 0 &&
+        !controller.signal.aborted
+      ) {
+        const nextIdx = pendingIndices[pos + 1];
+        updateQueueItem(nextIdx, { status: "waiting" });
+        const ok = await sleepWithAbort(
+          interVideoDelaySecs,
+          controller.signal,
+          (rem) =>
+            setAutoStatusText(
+              `Nghỉ ${rem}s trước video tiếp theo (${pos + 2}/${pendingIndices.length}) để tránh rate limit...`
+            )
+        );
+        if (!ok) {
+          updateQueueItem(nextIdx, { status: "pending" });
+          break;
+        }
+      }
+    }
+
+    autoBatchAbortRef.current = null;
+    setAutoBatchRunning(false);
+    setAutoStatusText("");
+    if (controller.signal.aborted) {
+      toast.info(`Đã dừng chạy tự động (đã chấm ${doneInRun} video).`);
+    } else {
+      toast.success(
+        `Hoàn tất hàng đợi: ${doneInRun}/${pendingIndices.length} video chấm thành công.`
+      );
+    }
+  }
+
+  function handleStopAutoBatch() {
+    autoBatchAbortRef.current?.abort();
+    if (busyTaskIdRef.current) {
+      void api.cancelTask(busyTaskIdRef.current);
+    }
+  }
+
+  async function handleExportBatchExcel() {
+    const doneIds = videoQueue
+      .filter((it) => it.status === "done" && it.detail?.id)
+      .map((it) => it.detail!.id);
+    if (doneIds.length < 2) {
+      toast.info("Cần ít nhất 2 bài đã chấm xong để xuất Excel tổng hợp.");
+      return;
+    }
+    setExportingBatch(true);
+    try {
+      const outPath = await api.exportBatchExcel(doneIds);
+      toast.success(`Đã xuất Excel tổng hợp (${doneIds.length} bài): ${outPath}`);
+      void api.openLocalFile(outPath);
     } catch (e) {
-      setErrorMsg(String(e));
+      toast.error(`Xuất Excel thất bại: ${String(e)}`);
     } finally {
-      unlisten();
-      setBusyTaskId(null);
+      setExportingBatch(false);
     }
   }
 
   async function handleCancel() {
+    if (autoBatchRunning) {
+      handleStopAutoBatch();
+      return;
+    }
     if (!busyTaskId) return;
     await api.cancelTask(busyTaskId);
   }
@@ -590,6 +922,9 @@ export function GradePage({
         extra_instructions: "",
       });
       setScriptResult(resp);
+      if (activeQueueIndex >= 0) {
+        updateQueueItem(activeQueueIndex, { scriptResult: resp });
+      }
       toast.success(
         `Đã tạo Script (${resp.transcript.segments.length} đoạn thoại).`
       );
@@ -646,6 +981,20 @@ export function GradePage({
   }
 
   function handleGradeNextVideo() {
+    if (
+      activeQueueIndex >= 0 &&
+      activeQueueIndex + 1 < videoQueue.length
+    ) {
+      const nextIdx = activeQueueIndex + 1;
+      selectQueueItem(nextIdx);
+      setStatusMsg(
+        `Đã chuyển sang video ${nextIdx + 1}/${videoQueue.length}: ${videoQueue[nextIdx].file.name}`
+      );
+      return;
+    }
+
+    setVideoQueue([]);
+    setActiveQueueIndex(-1);
     setVideoInfo(null);
     setOrigFileInfo(null);
     setStudentNames("");
@@ -655,7 +1004,7 @@ export function GradePage({
     setExcelPath(null);
     setErrorMsg("");
     setStatusMsg("Sẵn sàng chấm video tiếp theo — đề bài & tiêu chí vẫn được giữ nguyên.");
-    void handlePickVideo();
+    void handlePickVideo(false);
   }
 
   useEffect(() => {
@@ -701,7 +1050,8 @@ export function GradePage({
           images.length > 0 ? ` · ${images.length} ảnh đề` : ""
         }`
       : `Rubric: ${activeRubricName}`;
-  const isResultViewMode = busyTaskId !== null || resultDetail !== null;
+  const isResultViewMode =
+    busyTaskId !== null || resultDetail !== null || autoBatchRunning;
 
   function renderStepOneCard() {
     return (
@@ -1269,15 +1619,17 @@ export function GradePage({
                 </h2>
               </div>
               {videoInfo && (
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  disabled={busyTaskId !== null}
-                  leftIcon={<Upload className="h-3.5 w-3.5" />}
-                  onClick={handlePickVideo}
-                >
-                  Đổi video
-                </Button>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    disabled={busyTaskId !== null || autoBatchRunning}
+                    leftIcon={<Upload className="h-3.5 w-3.5" />}
+                    onClick={() => void handlePickVideo(false)}
+                  >
+                    Đổi video
+                  </Button>
+                </div>
               )}
             </div>
 
@@ -1312,33 +1664,65 @@ export function GradePage({
             ) : (
               <button
                 type="button"
-                onClick={handlePickVideo}
+                onClick={() => void handlePickVideo(false)}
                 className="flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-subtle/60 px-5 py-10 text-center transition hover:border-accent-border-strong hover:bg-subtle"
               >
                 <FileVideo className="h-8 w-8 text-ink-subtle" />
                 <span className="mt-2.5 text-sm font-semibold text-ink">
                   {isVideoDragging
                     ? "Thả video vào đây ngay..."
-                    : "Kéo thả hoặc bấm để chọn video bài nói"}
+                    : "Kéo thả hoặc bấm để chọn 1 hoặc nhiều video"}
                 </span>
                 <span className="mt-1 text-xs text-ink-muted">
-                  Hỗ trợ .mp4, .mov, .webm... (tối đa 2GB)
+                  Hỗ trợ .mp4, .mov, .webm... (chọn nhiều file để chấm theo hàng đợi)
                 </span>
               </button>
             )}
 
-            <div>
-              <label className="block text-xs font-semibold text-ink-secondary">
-                Tên học sinh (tùy chọn)
-              </label>
-              <input
-                type="text"
-                value={studentNames}
-                onChange={(e) => setStudentNames(e.target.value)}
-                placeholder="VD: An, Bình — để trống nếu muốn AI tự nhận diện"
-                className="esg-input mt-1.5 w-full px-3 py-2.5 text-sm"
+            {videoQueue.length >= 2 && (
+              <VideoQueuePanel
+                items={videoQueue}
+                activeIndex={activeQueueIndex}
+                autoRunning={autoBatchRunning}
+                autoStatusText={autoStatusText}
+                delaySeconds={interVideoDelaySecs}
+                onDelaySecondsChange={setInterVideoDelaySecs}
+                isBusy={busyTaskId !== null}
+                exportingBatch={exportingBatch}
+                onSelectItem={(idx) => selectQueueItem(idx)}
+                onUpdateItemStudentNames={(idx, name) => {
+                  updateQueueItem(idx, { studentNames: name });
+                  if (idx === activeQueueIndex) {
+                    setStudentNames(name);
+                  }
+                }}
+                onAddVideos={() => void handlePickVideo(true)}
+                onRemoveItem={handleRemoveQueueItem}
+                onClearQueue={handleClearQueue}
+                onStartAutoBatch={() => void handleStartAutoBatch()}
+                onStopAutoBatch={handleStopAutoBatch}
+                onRetryItem={(idx) => {
+                  selectQueueItem(idx);
+                  void gradeQueueItemAt(idx, false);
+                }}
+                onExportBatchExcel={() => void handleExportBatchExcel()}
               />
-            </div>
+            )}
+
+            {videoQueue.length < 2 && (
+              <div>
+                <label className="block text-xs font-semibold text-ink-secondary">
+                  Tên học sinh (tùy chọn)
+                </label>
+                <input
+                  type="text"
+                  value={studentNames}
+                  onChange={(e) => updateStudentNamesWithQueue(e.target.value)}
+                  placeholder="VD: An, Bình — để trống nếu muốn AI tự nhận diện"
+                  className="esg-input mt-1.5 w-full px-3 py-2.5 text-sm"
+                />
+              </div>
+            )}
 
             {/* Optional Video Compression */}
             <div className="border-t border-line-subtle pt-3">
@@ -1489,24 +1873,26 @@ export function GradePage({
                 </>
               )}
 
-              <div>
-                <label className="block text-xs font-semibold text-ink-secondary">
-                  Tên học sinh (tùy chọn)
-                </label>
-                <input
-                  type="text"
-                  value={studentNames}
-                  onChange={(e) => setStudentNames(e.target.value)}
-                  placeholder="VD: An, Bình"
-                  className="esg-input mt-1 w-full px-3 py-2 text-xs"
-                />
-              </div>
+              {videoQueue.length < 2 && (
+                <div>
+                  <label className="block text-xs font-semibold text-ink-secondary">
+                    Tên học sinh (tùy chọn)
+                  </label>
+                  <input
+                    type="text"
+                    value={studentNames}
+                    onChange={(e) => updateStudentNamesWithQueue(e.target.value)}
+                    placeholder="VD: An, Bình"
+                    className="esg-input mt-1 w-full px-3 py-2 text-xs"
+                  />
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   variant="secondary"
                   size="sm"
-                  disabled={!videoInfo || busyTaskId !== null}
+                  disabled={!videoInfo || busyTaskId !== null || autoBatchRunning}
                   leftIcon={<Rocket className="h-3.5 w-3.5" />}
                   onClick={handleGrade}
                   title="Chấm lại video này với cấu hình mới (Ctrl+Enter)"
@@ -1518,14 +1904,47 @@ export function GradePage({
                 <Button
                   variant="primary"
                   size="sm"
-                  disabled={busyTaskId !== null}
+                  disabled={busyTaskId !== null || autoBatchRunning}
                   leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
                   onClick={handleGradeNextVideo}
                 >
-                  Video tiếp theo
+                  {activeQueueIndex >= 0 &&
+                  activeQueueIndex + 1 < videoQueue.length
+                    ? `Video tiếp (${activeQueueIndex + 2}/${videoQueue.length})`
+                    : "Video tiếp theo"}
                 </Button>
               </div>
             </div>
+
+            {videoQueue.length >= 2 && (
+              <VideoQueuePanel
+                items={videoQueue}
+                activeIndex={activeQueueIndex}
+                autoRunning={autoBatchRunning}
+                autoStatusText={autoStatusText}
+                delaySeconds={interVideoDelaySecs}
+                onDelaySecondsChange={setInterVideoDelaySecs}
+                isBusy={busyTaskId !== null}
+                exportingBatch={exportingBatch}
+                onSelectItem={(idx) => selectQueueItem(idx)}
+                onUpdateItemStudentNames={(idx, name) => {
+                  updateQueueItem(idx, { studentNames: name });
+                  if (idx === activeQueueIndex) {
+                    setStudentNames(name);
+                  }
+                }}
+                onAddVideos={() => void handlePickVideo(true)}
+                onRemoveItem={handleRemoveQueueItem}
+                onClearQueue={handleClearQueue}
+                onStartAutoBatch={() => void handleStartAutoBatch()}
+                onStopAutoBatch={handleStopAutoBatch}
+                onRetryItem={(idx) => {
+                  selectQueueItem(idx);
+                  void gradeQueueItemAt(idx, false);
+                }}
+                onExportBatchExcel={() => void handleExportBatchExcel()}
+              />
+            )}
           </div>
 
           <div className="space-y-3.5 md:col-span-7 xl:col-span-8">
@@ -1581,7 +2000,12 @@ export function GradePage({
                   <ResultView
                     detail={resultDetail}
                     excelPath={excelPath}
-                    onDetailUpdated={(updated) => setResultDetail(updated)}
+                    onDetailUpdated={(updated) => {
+                      setResultDetail(updated);
+                      if (activeQueueIndex >= 0) {
+                        updateQueueItem(activeQueueIndex, { detail: updated });
+                      }
+                    }}
                     onSeekVideo={handleSeek}
                   />
                 ) : (
