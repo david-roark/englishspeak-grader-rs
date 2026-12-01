@@ -55,6 +55,7 @@ fn sample_result() -> AssessmentResult {
                 sentence_upgrades: vec![],
                 pronunciation_notes: vec![],
                 coach_summary: String::new(),
+                deep_analysis_md: String::new(),
             },
             StudentAssessment {
                 student_name: "Học sinh 2".into(),
@@ -76,6 +77,7 @@ fn sample_result() -> AssessmentResult {
                 sentence_upgrades: vec![],
                 pronunciation_notes: vec![],
                 coach_summary: String::new(),
+                deep_analysis_md: String::new(),
             },
         ],
     }
@@ -311,6 +313,7 @@ fn test_flexible_rubric_scoring_normalization_and_prompt() {
                 sentence_upgrades: vec![],
                 pronunciation_notes: vec![],
                 coach_summary: String::new(),
+                deep_analysis_md: String::new(),
             },
             StudentAssessment {
                 student_name: "Bình".into(),
@@ -327,6 +330,7 @@ fn test_flexible_rubric_scoring_normalization_and_prompt() {
                 sentence_upgrades: vec![],
                 pronunciation_notes: vec![],
                 coach_summary: String::new(),
+                deep_analysis_md: String::new(),
             },
         ],
     };

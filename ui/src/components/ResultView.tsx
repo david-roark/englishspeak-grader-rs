@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
+  BookmarkPlus,
   Check,
   CheckCircle2,
   Compass,
@@ -15,12 +16,20 @@ import {
   MessageSquarePlus,
   Mic,
   Play,
+  RotateCcw,
   Sparkles,
+  Trash2,
   TrendingUp,
   UserCheck,
   Wand2,
 } from "lucide-react";
 import { api } from "../lib/api";
+import {
+  loadPromptSnippets,
+  resetPromptSnippets,
+  savePromptSnippets,
+  type PromptSnippet,
+} from "../lib/promptSnippets";
 import { MarkdownContent } from "./MarkdownContent";
 import type {
   AssessmentDetail,
@@ -139,6 +148,7 @@ function StudentCard({
   mediaResolution,
   feedbackLang,
   onRenamed,
+  onDeepAnalysisSaved,
   onSeekVideo,
 }: {
   index: number;
@@ -149,6 +159,7 @@ function StudentCard({
   mediaResolution: string;
   feedbackLang: string;
   onRenamed: (updated: AssessmentDetail) => void;
+  onDeepAnalysisSaved: (studentId: number, markdown: string) => void;
   onSeekVideo?: (timestamp: string) => void;
 }) {
   const toast = useToast();
@@ -163,36 +174,83 @@ function StudentCard({
   const [copiedEval, setCopiedEval] = useState(false);
   const [copiedCoach, setCopiedCoach] = useState(false);
 
-  // Lớp 2: Phân tích mở rộng tự do (Markdown)
-  const [deepOpen, setDeepOpen] = useState(false);
+  // Lớp 2: Phân tích mở rộng tự do (Markdown) + Snippets mẫu prompt
+  const [deepOpen, setDeepOpen] = useState(() =>
+    Boolean(s.deep_analysis_md?.trim())
+  );
   const [deepPrompt, setDeepPrompt] = useState("");
   const [deepLoading, setDeepLoading] = useState(false);
-  const [deepResult, setDeepResult] = useState("");
+  const [deepResult, setDeepResult] = useState(s.deep_analysis_md ?? "");
   const [deepErr, setDeepErr] = useState("");
   const [copiedDeep, setCopiedDeep] = useState(false);
 
-  const DEEP_PRESETS = [
-    {
-      label: "Soạn nhận xét gửi phụ huynh",
-      prompt:
-        "Hãy viết một đoạn nhận xét thân thiện, tinh tế và mang tính khích lệ (khoảng 120–180 chữ) để giáo viên gửi thẳng cho phụ huynh về bài nói này, nêu rõ điểm tốt và 1–2 hướng cần đồng hành luyện thêm ở nhà.",
-    },
-    {
-      label: "Lộ trình luyện nói 7 ngày",
-      prompt:
-        "Dựa trên các lỗi thực tế trong bài nói, hãy lập kế hoạch luyện nói 7 ngày (mỗi ngày 10–15 phút) với bài tập cụ thể giúp học sinh khắc phục điểm yếu nhanh nhất.",
-    },
-    {
-      label: "Phân tích sâu phát âm & ngữ điệu",
-      prompt:
-        "Hãy nghe kỹ lại và phân tích chuyên sâu về phát âm (âm cuối, nguyên âm/phụ âm dễ nhầm), trọng âm từ, nối âm và ngữ điệu câu của học sinh, kèm ví dụ luyện đọc.",
-    },
-    {
-      label: "Bài tập sửa lỗi ngữ pháp & từ vựng",
-      prompt:
-        "Tổng hợp các lỗi ngữ pháp và cách dùng từ chưa tự nhiên của học sinh, giải thích ngắn gọn và tạo 5 câu luyện tập/biến đổi câu để học sinh tự sửa.",
-    },
-  ];
+  const [snippets, setSnippets] = useState<PromptSnippet[]>(() =>
+    loadPromptSnippets()
+  );
+  const [manageSnippetsOpen, setManageSnippetsOpen] = useState(false);
+  const [editingSnippetId, setEditingSnippetId] = useState<string | null>(null);
+  const [draftSnippetLabel, setDraftSnippetLabel] = useState("");
+  const [draftSnippetPrompt, setDraftSnippetPrompt] = useState("");
+
+  useEffect(() => {
+    const saved = s.deep_analysis_md ?? "";
+    setDeepResult(saved);
+    if (saved.trim()) {
+      setDeepOpen(true);
+    }
+  }, [record.id, s.deep_analysis_md]);
+
+  function handleStartEditSnippet(snippet?: PromptSnippet) {
+    if (snippet) {
+      setEditingSnippetId(snippet.id);
+      setDraftSnippetLabel(snippet.label);
+      setDraftSnippetPrompt(snippet.prompt);
+    } else {
+      setEditingSnippetId("__new__");
+      setDraftSnippetLabel("");
+      setDraftSnippetPrompt(deepPrompt.trim());
+    }
+    setManageSnippetsOpen(true);
+  }
+
+  function handleSaveSnippet() {
+    const label = draftSnippetLabel.trim();
+    const prompt = draftSnippetPrompt.trim();
+    if (!label || !prompt) {
+      toast.error("Cần nhập đủ tên mẫu và nội dung prompt.");
+      return;
+    }
+    const nextList =
+      editingSnippetId && editingSnippetId !== "__new__"
+        ? snippets.map((sn) =>
+            sn.id === editingSnippetId ? { ...sn, label, prompt } : sn
+          )
+        : [
+            ...snippets,
+            { id: `snip_${Date.now()}`, label, prompt },
+          ];
+    const saved = savePromptSnippets(nextList);
+    setSnippets(saved);
+    setEditingSnippetId(null);
+    setDraftSnippetLabel("");
+    setDraftSnippetPrompt("");
+    toast.success("Đã lưu mẫu prompt.");
+  }
+
+  function handleDeleteSnippet(id: string) {
+    const saved = savePromptSnippets(snippets.filter((sn) => sn.id !== id));
+    setSnippets(saved);
+    if (editingSnippetId === id) {
+      setEditingSnippetId(null);
+    }
+    toast.success("Đã xóa mẫu prompt.");
+  }
+
+  function handleResetSnippets() {
+    setSnippets(resetPromptSnippets());
+    setEditingSnippetId(null);
+    toast.success("Đã khôi phục các mẫu prompt mặc định.");
+  }
 
   async function handleRunDeepAnalysis(customPrompt?: string) {
     const query = (customPrompt ?? deepPrompt).trim();
@@ -211,10 +269,12 @@ function StudentCard({
         model: model || "gemini-flash-lite-latest",
         media_resolution: mediaResolution || "medium",
         feedback_lang: feedbackLang || "vi",
+        student_id: record.id,
         student: s,
         user_request: query,
       });
       setDeepResult(text);
+      onDeepAnalysisSaved(record.id, text);
     } catch (e) {
       setDeepErr(String(e));
     } finally {
@@ -812,19 +872,149 @@ function StudentCard({
 
         {deepOpen && (
           <div className="mt-3 space-y-3 border-t border-line-subtle pt-3">
-            <div className="flex flex-wrap gap-1.5">
-              {DEEP_PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  disabled={deepLoading}
-                  onClick={() => void handleRunDeepAnalysis(preset.prompt)}
-                  className="rounded-full border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink-secondary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent-text disabled:opacity-50"
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {snippets.map((snippet) => (
+                  <button
+                    key={snippet.id}
+                    type="button"
+                    disabled={deepLoading}
+                    onClick={() => void handleRunDeepAnalysis(snippet.prompt)}
+                    title={snippet.prompt}
+                    className="rounded-full border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink-secondary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent-text disabled:opacity-50"
+                  >
+                    + {snippet.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1.5">
+                {deepPrompt.trim() && (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    leftIcon={<BookmarkPlus className="h-3.5 w-3.5" />}
+                    onClick={() => handleStartEditSnippet()}
+                  >
+                    Lưu thành mẫu
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  leftIcon={<Edit3 className="h-3.5 w-3.5" />}
+                  onClick={() => setManageSnippetsOpen((v) => !v)}
                 >
-                  + {preset.label}
-                </button>
-              ))}
+                  {manageSnippetsOpen ? "Đóng mẫu" : "Sửa mẫu"}
+                </Button>
+              </div>
             </div>
+
+            {manageSnippetsOpen && (
+              <div className="space-y-2.5 rounded-xl border border-line-subtle bg-card/85 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-ink">
+                    Quản lý mẫu prompt gửi nhanh ({snippets.length})
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      leftIcon={<BookmarkPlus className="h-3 w-3" />}
+                      onClick={() => handleStartEditSnippet()}
+                    >
+                      Thêm mẫu
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      leftIcon={<RotateCcw className="h-3 w-3" />}
+                      onClick={handleResetSnippets}
+                    >
+                      Mặc định
+                    </Button>
+                  </div>
+                </div>
+
+                {editingSnippetId && (
+                  <div className="space-y-2 rounded-lg border border-accent-border/60 bg-accent-soft/20 p-2.5">
+                    <input
+                      type="text"
+                      value={draftSnippetLabel}
+                      onChange={(e) => setDraftSnippetLabel(e.target.value)}
+                      placeholder="Tên nút ngắn gọn (VD: Nhận xét phụ huynh)"
+                      className="esg-input w-full px-2.5 py-1.5 text-xs"
+                    />
+                    <textarea
+                      rows={2}
+                      value={draftSnippetPrompt}
+                      onChange={(e) => setDraftSnippetPrompt(e.target.value)}
+                      placeholder="Nội dung prompt chi tiết sẽ gửi cho AI..."
+                      className="esg-input w-full px-2.5 py-1.5 text-xs leading-relaxed"
+                    />
+                    <div className="flex justify-end gap-1.5">
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        onClick={() => setEditingSnippetId(null)}
+                      >
+                        Hủy
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="xs"
+                        onClick={handleSaveSnippet}
+                      >
+                        Lưu mẫu
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="divide-y divide-line-subtle rounded-lg border border-line-subtle">
+                  {snippets.map((sn) => (
+                    <div
+                      key={sn.id}
+                      className="flex items-start justify-between gap-2 px-2.5 py-2 text-xs"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-ink">{sn.label}</div>
+                        <div className="line-clamp-2 text-[11px] text-ink-muted">
+                          {sn.prompt}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDeepPrompt(sn.prompt);
+                            setManageSnippetsOpen(false);
+                          }}
+                          className="rounded px-2 py-1 text-[11px] font-semibold text-accent-text hover:bg-accent-soft"
+                        >
+                          Điền
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStartEditSnippet(sn)}
+                          className="rounded p-1 text-ink-muted hover:bg-hover hover:text-ink"
+                          aria-label={`Sửa mẫu ${sn.label}`}
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSnippet(sn.id)}
+                          className="rounded p-1 text-ink-muted hover:bg-hover hover:text-danger-text"
+                          aria-label={`Xóa mẫu ${sn.label}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="flex flex-col gap-2 sm:flex-row">
               <textarea
@@ -1118,6 +1308,23 @@ export function ResultView({
           mediaResolution={detail.media_resolution}
           feedbackLang={detail.feedback_lang}
           onRenamed={(updated) => onDetailUpdated?.(updated)}
+          onDeepAnalysisSaved={(studentId, markdown) => {
+            if (!onDetailUpdated) return;
+            onDetailUpdated({
+              ...detail,
+              students: detail.students.map((st) =>
+                st.id === studentId
+                  ? {
+                      ...st,
+                      assessment: {
+                        ...st.assessment,
+                        deep_analysis_md: markdown,
+                      },
+                    }
+                  : st
+              ),
+            });
+          }}
           onSeekVideo={onSeekVideo}
         />
       ))}

@@ -210,6 +210,7 @@ export const api = {
     model: string;
     media_resolution: string;
     feedback_lang: string;
+    student_id?: number;
     student: StudentAssessment;
     user_request: string;
   }) => invoke<string>("analyze_student_deeply_cmd", { req }),

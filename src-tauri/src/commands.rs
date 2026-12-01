@@ -100,6 +100,8 @@ pub struct AnalyzeStudentDeeplyRequest {
     pub model: String,
     pub media_resolution: String,
     pub feedback_lang: String,
+    #[serde(default)]
+    pub student_id: Option<i64>,
     pub student: grader_core::StudentAssessment,
     pub user_request: String,
 }
@@ -746,6 +748,9 @@ pub async fn analyze_student_deeply_cmd(
     state.finish_task(&req.task_id).await;
     match res {
         Ok(text) => {
+            if let Some(sid) = req.student_id {
+                let _ = state.db.update_student_deep_analysis(sid, &text);
+            }
             emit_progress(&app, &req.task_id, "Hoàn tất phân tích.", Some(100.0));
             Ok(text)
         }

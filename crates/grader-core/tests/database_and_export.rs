@@ -47,6 +47,7 @@ fn sample_result() -> AssessmentResult {
                     tip: "Cong nhẹ đầu lưỡi khi phát âm /r/.".into(),
                 }],
                 coach_summary: "An nói tự tin, cần chú ý dùng trạng từ phù hợp hơn.".into(),
+                deep_analysis_md: String::new(),
             },
             StudentAssessment {
                 student_name: "Học sinh 2".into(),
@@ -68,6 +69,7 @@ fn sample_result() -> AssessmentResult {
                 sentence_upgrades: vec![],
                 pronunciation_notes: vec![],
                 coach_summary: String::new(),
+                deep_analysis_md: String::new(),
             },
         ],
     }
@@ -251,6 +253,16 @@ fn test_assessment_roundtrip_search_rename_and_delete() {
 
     let no_hits = db.list_assessments(Some("Không tồn tại"), 50).unwrap();
     assert!(no_hits.is_empty());
+
+    // Save deep analysis markdown for student 1 and verify roundtrip
+    let hs1_id = detail.students[0].id;
+    db.update_student_deep_analysis(hs1_id, "## Lộ trình 7 ngày\n- Ngày 1: Luyện âm cuối.")
+        .unwrap();
+    let after_deep = db.get_assessment(id1).unwrap().unwrap();
+    assert_eq!(
+        after_deep.students[0].assessment.deep_analysis_md,
+        "## Lộ trình 7 ngày\n- Ngày 1: Luyện âm cuối."
+    );
 
     db.delete_assessment(id1).unwrap();
     assert!(db.get_assessment(id1).unwrap().is_none());

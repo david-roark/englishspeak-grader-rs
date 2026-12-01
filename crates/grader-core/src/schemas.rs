@@ -84,6 +84,9 @@ pub struct StudentAssessment {
     /// Nhận xét tổng hợp liền mạch kiểu gia sư 1-1 (khích lệ, chỉ rõ trọng tâm cần cải thiện, sẵn sàng gửi cho học sinh/phụ huynh).
     #[serde(default)]
     pub coach_summary: String,
+    /// Phân tích mở rộng (Markdown) từ tính năng Hỏi sâu AI; để trống ở lượt chấm đầu.
+    #[serde(default)]
+    pub deep_analysis_md: String,
 }
 
 /// Kết quả chấm cho toàn bộ video (có thể gồm nhiều học sinh).

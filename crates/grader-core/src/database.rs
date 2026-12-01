@@ -829,8 +829,9 @@ impl Database {
                     assessment_id, sort_order, student_name, original_ai_name,
                     name_confident, total_score, max_total_score, overall_level,
                     strengths_json, weaknesses_json, suggestions_json, practice_json,
-                    sentence_upgrades_json, pronunciation_notes_json, coach_summary
-                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
+                    sentence_upgrades_json, pronunciation_notes_json, coach_summary,
+                    deep_analysis_md
+                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
                 params![
                     assessment_id,
                     s_idx as i64,
@@ -847,6 +848,7 @@ impl Database {
                     serde_json::to_string(&s.sentence_upgrades)?,
                     serde_json::to_string(&s.pronunciation_notes)?,
                     s.coach_summary,
+                    s.deep_analysis_md,
                 ],
             )?;
             let student_id = tx.last_insert_rowid();
@@ -1009,7 +1011,8 @@ impl Database {
             "SELECT id, student_name, original_ai_name, name_confident,
                     total_score, max_total_score, overall_level,
                     strengths_json, weaknesses_json, suggestions_json, practice_json,
-                    sentence_upgrades_json, pronunciation_notes_json, coach_summary
+                    sentence_upgrades_json, pronunciation_notes_json, coach_summary,
+                    deep_analysis_md
              FROM student_assessments
              WHERE assessment_id = ?1
              ORDER BY sort_order ASC, id ASC",
@@ -1031,6 +1034,7 @@ impl Database {
                 row.get::<_, String>(11)?,
                 row.get::<_, String>(12)?,
                 row.get::<_, String>(13)?,
+                row.get::<_, String>(14)?,
             ))
         })?;
 
@@ -1051,6 +1055,7 @@ impl Database {
                 sentence_upgrades_json,
                 pronunciation_notes_json,
                 coach_summary,
+                deep_analysis_md,
             ) = s_row?;
 
             let criteria = load_criterion_scores(&conn, sid)?;
@@ -1080,6 +1085,7 @@ impl Database {
                     )
                     .unwrap_or_default(),
                     coach_summary,
+                    deep_analysis_md,
                 },
             });
         }
@@ -1118,6 +1124,27 @@ impl Database {
              SET student_name = ?1, name_confident = 1
              WHERE id = ?2",
             params![trimmed, student_assessment_id],
+        )?;
+        if affected == 0 {
+            return Err(GraderError::InvalidInput(format!(
+                "Không tìm thấy học sinh ID {student_assessment_id}."
+            )));
+        }
+        Ok(())
+    }
+
+    /// Lưu kết quả phân tích mở rộng (Markdown) từ Hỏi sâu AI cho học sinh.
+    pub fn update_student_deep_analysis(
+        &self,
+        student_assessment_id: i64,
+        deep_analysis_md: &str,
+    ) -> Result<()> {
+        let conn = self.connect()?;
+        let affected = conn.execute(
+            "UPDATE student_assessments
+             SET deep_analysis_md = ?1
+             WHERE id = ?2",
+            params![deep_analysis_md, student_assessment_id],
         )?;
         if affected == 0 {
             return Err(GraderError::InvalidInput(format!(
@@ -1350,6 +1377,12 @@ fn ensure_student_assessment_columns(conn: &Connection) -> Result<()> {
     if !cols.iter().any(|c| c == "coach_summary") {
         conn.execute(
             "ALTER TABLE student_assessments ADD COLUMN coach_summary TEXT NOT NULL DEFAULT ''",
+            [],
+        )?;
+    }
+    if !cols.iter().any(|c| c == "deep_analysis_md") {
+        conn.execute(
+            "ALTER TABLE student_assessments ADD COLUMN deep_analysis_md TEXT NOT NULL DEFAULT ''",
             [],
         )?;
     }

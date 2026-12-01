@@ -238,6 +238,7 @@ async fn test_grade_video_success_and_errors() {
             sentence_upgrades: vec![],
             pronunciation_notes: vec![],
             coach_summary: String::new(),
+            deep_analysis_md: String::new(),
         }],
     };
     let json_text = serde_json::to_string(&valid).unwrap();
@@ -470,6 +471,7 @@ async fn test_grade_video_with_images_sends_inline_data_and_normalizes_flexible(
             sentence_upgrades: vec![],
             pronunciation_notes: vec![],
             coach_summary: String::new(),
+            deep_analysis_md: String::new(),
         }],
     };
     let json_text = serde_json::to_string(&valid).unwrap();

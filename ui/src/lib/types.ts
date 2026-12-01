@@ -65,6 +65,7 @@ export interface StudentAssessment {
   sentence_upgrades?: SentenceUpgrade[];
   pronunciation_notes?: PronunciationNote[];
   coach_summary?: string;
+  deep_analysis_md?: string;
 }
 
 export interface StudentRecord {
