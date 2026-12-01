@@ -12,7 +12,7 @@ exclude = [
 debug = 0
 
 [workspace.package]
-version = "0.5.0"
+version = "0.5.1"
 edition = "2021"
 license-file = "LICENSE"
 authors = ["EnglishSpeak Grader Contributors"]
